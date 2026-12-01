@@ -305,10 +305,10 @@ The `auth_config` object is a top-level connector field. It supports the followi
 | `scope` | String | Optional | The value of the `scope` parameter of the token request. |
 | `audience` | String | Optional | The value of the `audience` parameter of the token request. To set the audience of a JWT, use `jwt.audience`. |
 | `token_request_params` | Object | Optional | Additional parameters to send with the token request, as string key-value pairs. Values that are not `${credential.<key>}` references are stored unencrypted. Cannot set `grant_type`, `client_id`, `client_secret`, `assertion`, `scope`, `audience`, or any parameter whose name starts with `client_assertion`. |
-| `token_response` | Object | Optional | The token response members that contain the token and its lifetime. See [The token_response object](#the-token_response-object). |
-| `jwt` | Object | Required for the JWT bearer grant and for `private_key_jwt` | The JWT that OpenSearch signs. See [The jwt object](#the-jwt-object). Not allowed otherwise. |
+| `token_response` | Object | Optional | The token response members that contain the token and its lifetime. See [The `token_response` object](#the-token_response-object). |
+| `jwt` | Object | Required for the JWT bearer grant and for `private_key_jwt` | The JWT that OpenSearch signs. See [The `jwt` object](#the-jwt-object). Not allowed otherwise. |
 
-### The jwt object
+### The `jwt` object
 
 The `jwt` object supports the following fields.
 
@@ -325,7 +325,7 @@ The `jwt` object supports the following fields.
 
 OpenSearch sets the `iat` and `exp` claims and a random `jti` claim in every JWT it signs.
 
-### The token_response object
+### The `token_response` object
 
 By default, OpenSearch reads the token from the `access_token` member of the token response and its lifetime from the `expires_in` member. If your token endpoint uses other member names, specify them in the `token_response` object. Each field names a top-level member of the response; nested paths are not supported.
 
