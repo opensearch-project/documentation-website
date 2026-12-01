@@ -7,7 +7,7 @@ nav_order: 120
 
 # ML cluster settings
 
-The following settings configure the ML Commons plugin. You can specify them in your `opensearch.yml` file or update them using the [Cluster Settings API]({{site.url}}{{site.baseurl}}/api-reference/cluster-api/cluster-settings/). All ML Commons settings on this page are dynamic.
+The following settings configure the ML Commons plugin. You can specify them in your `opensearch.yml` file or update them using the [Cluster Settings API]({{site.url}}{{site.baseurl}}/api-reference/cluster-api/cluster-settings/). Unless marked as static, the ML Commons settings on this page are dynamic.
 
 To learn more about static and dynamic settings, see [Configuring OpenSearch]({{site.url}}{{site.baseurl}}/install-and-configure/configuring-opensearch/index/).
 
@@ -81,7 +81,7 @@ The default value of `plugins.ml_commons.trusted_url_regex` is not secure. For s
 
 ## Connector endpoint settings
 
-ML Commons supports the following settings for controlling the endpoints to which connectors send requests. These settings apply to all connector requests, including streaming prediction requests:
+ML Commons supports the following settings for controlling the endpoints to which connectors send requests. These settings apply to all connector requests, including streaming prediction requests. Starting with OpenSearch 3.11, the `private_ip_enabled`, `trusted_connector_private_endpoints_regex`, and `restricted_ip_patterns` settings also apply to OAuth 2.0 token requests:
 
 - `plugins.ml_commons.trusted_connector_endpoints_regex` (Dynamic, list): A list of Java regular expressions. OpenSearch accepts a connector only if its endpoint URL matches one of these expressions. The value you provide replaces the entire default list. For the default list, see [Adding trusted endpoints]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/index/#adding-trusted-endpoints).
 
@@ -90,6 +90,18 @@ ML Commons supports the following settings for controlling the endpoints to whic
 - `plugins.ml_commons.trusted_connector_private_endpoints_regex` (Dynamic, list): A list of Java regular expressions that limits the private endpoints to which connectors can send requests. This setting applies only when `plugins.ml_commons.connector.private_ip_enabled` is `true`. If the list contains expressions, a connector URL whose host resolves to a private IP address must match one of them. If the list is empty, connectors can send requests to any private endpoint. To apply a change to a deployed model, redeploy the model. Default is `[]`.
 
 - `plugins.ml_commons.connector.restricted_ip_patterns` (Static, list): A list of Java regular expressions, each of which must match a whole IP address. OpenSearch matches them against every IP address to which a connector host resolves, in the format Java uses to print the address (for example, `10.0.0.1` or `fd00:ec2:0:0:0:0:0:254`), and against the dotted-decimal format of an IPv4 address carried in an IPv6 address. OpenSearch refuses requests to an address that matches any of the expressions, regardless of the `plugins.ml_commons.connector.private_ip_enabled` setting. Default is `[]`.
+
+- `plugins.ml_commons.connector.legacy_action_url_origin_enabled` (Dynamic, Boolean): **Deprecated.** Applies only to connectors whose `parameters` object provides no scheme or host for an action URL, which is possible only for connectors created before OpenSearch 3.10. When `true`, OpenSearch sends a request for such a connector if the resolved URL matches a trusted connector endpoint and logs a warning once per connector and action on each node. When `false`, OpenSearch rejects such requests. Changes apply to deployed models without redeploying them. This setting will be removed in OpenSearch 4.0. Default is `true`. For more information, see [Breaking changes]({{site.url}}{{site.baseurl}}/breaking-changes/#ml-commons-plugin-2).
+
+## Connector OAuth 2.0 settings
+
+The following settings control OAuth 2.0 authentication for connectors. For more information, see [OAuth 2.0 authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/):
+
+- `plugins.ml_commons.trusted_oauth2_token_endpoints_regex` (Dynamic, list): A list of Java regular expressions. A connector can request tokens only from a token endpoint whose URL fully matches one of these expressions. Each expression must spell out the host using literal labels or character classes such as `[a-z0-9-]+`; OpenSearch rejects an expression that uses a wildcard, such as `.*`, in the host. The value you provide replaces the entire default list. When you remove an expression, OpenSearch discards the cached tokens of the token endpoints that no longer match. For the default list, see [Prerequisites]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/#prerequisites).
+
+- `plugins.ml_commons.connector.oauth2_token_cache_max_seconds` (Dynamic, integer): The maximum amount of time, in seconds, for which OpenSearch uses a cached token, regardless of the token lifetime that the token endpoint states. A new value applies to tokens obtained after the change. Valid values are 60--86,400. Default is `3600`.
+
+- `plugins.ml_commons.connector.oauth2_extension_grants` (Dynamic, list): The extension grant URIs that connectors can specify in `auth_config.grant_type`. Each entry must be an absolute URI. Grants that act on behalf of a user, such as `password` and `authorization_code`, are not allowed. If you remove a grant, connectors that use it fail on their next request. Default is `["urn:ibm:params:oauth:grant-type:apikey"]`.
 
 ## Circuit breaker settings
 
@@ -139,9 +151,11 @@ ML Commons supports the following settings for enabling and disabling features:
 
 - `plugins.ml_commons.connector_access_control_enabled` (Dynamic, Boolean): When `true`, admins can control access to the Connector APIs using `backend_roles`. Default is `false`.
 
-- `plugins.ml_commons.connector.vertexai_enabled` (Dynamic, Boolean): When `true`, users can create connectors that use the `google_cloud` protocol. For more information, see [Google Cloud authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/google-cloud/). Default is `false`.
+- `plugins.ml_commons.connector.vertexai_enabled` (Dynamic, Boolean): When `true`, users can create connectors that use the `google_cloud` protocol. Starting with OpenSearch 3.11, when `false`, model requests that use a `google_cloud` connector also fail with a `403` error. For more information, see [Google Cloud authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/google-cloud/). Default is `false`.
 
 - `plugins.ml_commons.connector.mutual_tls_enabled` (Dynamic, Boolean): When `true`, users can create connectors that set `mutual_tls_enabled` to `true` in `client_config` to authenticate using a client certificate. For more information, see [Client certificate authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/http-authentication/#client-certificate-authentication). Default is `false`.
+
+- `plugins.ml_commons.connector.auth_enabled` (Dynamic, Boolean): When `true`, users can create and update connectors that contain an `auth_config` object, and connectors with an `auth_config` object of type `oauth2` obtain OAuth 2.0 access tokens. When `false`, OpenSearch rejects these requests and model requests that use such connectors with a `403` error and discards all cached tokens. Enable this setting only after every node in the cluster runs OpenSearch 3.11 or later. For more information, see [OAuth 2.0 authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/). Default is `false`.
 
 - `plugins.ml_commons.mcp_connector_enabled` (Dynamic, Boolean): When `true`, users can create connectors that use the `mcp_sse` or `mcp_streamable_http` protocol and register agents that use MCP connectors. For more information, see [Connecting to an external MCP server]({{site.url}}{{site.baseurl}}/ml-commons-plugin/agents-tools/mcp/mcp-connector/). Default is `false`.
 

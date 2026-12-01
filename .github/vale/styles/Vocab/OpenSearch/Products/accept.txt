@@ -55,6 +55,7 @@ Confluent Kafka
 cURL
 Dagre
 Dask
+Databricks
 Dashboards application
 DocumentDB
 DynamoDB
@@ -128,6 +129,7 @@ LangChain
 Langflow
 LangGraph
 Linux
+LiteLLM
 Log4j
 Logstash
 Lucene
@@ -194,6 +196,7 @@ Reporting CLI
 RMSProp
 RPM Package Manager
 Ruby
+Salesforce
 Scheduled Query Acceleration
 Security Analytics
 Search Relevance Workbench
@@ -225,7 +228,9 @@ Vega
 VisBuilder
 Visualize application
 Vizlib
+vLLM
 VPC Flow
+watsonx
 Wikimedia
 Wikitravel
 Wiktionary
