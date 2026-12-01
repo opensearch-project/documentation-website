@@ -41,9 +41,9 @@ Field | Type | Description
 `inputs.detector_input.pre_packaged_rules.id` | String | The rule ID for pre-packaged rules. See [Search Pre-Packaged Rules]({{site.url}}{{site.baseurl}}/security-analytics/api-tools/rule-api/#search-pre-packaged-rules) for information about using the API to search for rules and obtain rule IDs in results.
 `triggers` | Array | Trigger settings for alerts.
 `triggers.ids` | Array | A list of rule IDs that become part of the trigger condition.
-`triggers.tags` | Array | Tags are specified in a security rule. Tags can then be selected and applied to the alert trigger to focus the trigger conditions for alerts. See an example of how tags are used in a Sigma rule in Sigma's [Rule Creation Guide](https://github.com/SigmaHQ/sigma/wiki/Rule-Creation-Guide#tags).
+`triggers.tags` | Array | Tags are specified in a security rule. Tags can then be selected and applied to the alert trigger to focus the trigger conditions for alerts. See an example of how tags are used in a Sigma rule in Sigma's [Rule Creation Guide](https://github.com/SigmaHQ/sigma-specification/blob/main/specification/sigma-rules-specification.md#tags).
 `triggers.id` | String | The unique ID for the trigger.
-`triggers.sev_levels` | Array | Sigma rule severity levels: `informational`; `low`; `medium`; `high`; `criticial`. See [Level](https://github.com/SigmaHQ/sigma/wiki/Rule-Creation-Guide#level) in the Sigma Rule Creation Guide.
+`triggers.sev_levels` | Array | Sigma rule severity levels: `informational`; `low`; `medium`; `high`; `criticial`. See [Level](https://github.com/SigmaHQ/sigma-specification/blob/main/specification/sigma-rules-specification.md#level) in the Sigma Rule Creation Guide.
 `triggers.name` | String | The name of the trigger. Name should only consist of upper and lowercase letters, numbers 0--9, hyphens, spaces, and underscores. Use 5--50 characters. Required.
 `triggers.severity` | Integer | Severity level for the trigger expressed as an integer: 1 = highest; 2 = high; 3 = medium; 4 = low; 5 = lowest. Trigger severity is part of the alert definition.
 `triggers.actions` | Object | Actions send notifications when trigger conditions are met. Optional, as a notification message is not required as part of an alert.
@@ -238,8 +238,8 @@ Field | Type | Description
 `inputs.input.description` | String | Description of the detector.
 `inputs.input.indices` | Array | The log data source used for the detector. Only one source is allowed.
 `inputs.input.rules.id` | Array | A list of security rules for the detector definition.
-`triggers.sev_levels` | Array | Sigma rule severity levels: `informational`; `low`; `medium`; `high`; `criticial`. See [Level](https://github.com/SigmaHQ/sigma/wiki/Rule-Creation-Guide#level) in the Sigma Rule Creation Guide.
-`triggers.tags` | Array | Tags are specified in a security rule. Tags can then be selected and applied to the alert trigger to focus the trigger conditions for alerts. See an example of how tags are used in a Sigma rule in Sigma's [Rule Creation Guide](https://github.com/SigmaHQ/sigma/wiki/Rule-Creation-Guide#tags).
+`triggers.sev_levels` | Array | Sigma rule severity levels: `informational`; `low`; `medium`; `high`; `criticial`. See [Level](https://github.com/SigmaHQ/sigma-specification/blob/main/specification/sigma-rules-specification.md#level) in the Sigma Rule Creation Guide.
+`triggers.tags` | Array | Tags are specified in a security rule. Tags can then be selected and applied to the alert trigger to focus the trigger conditions for alerts. See an example of how tags are used in a Sigma rule in Sigma's [Rule Creation Guide](https://github.com/SigmaHQ/sigma-specification/blob/main/specification/sigma-rules-specification.md#tags).
 `triggers.actions` | Object | Actions send notifications when trigger conditions are met. See trigger actions for [Create detector]({{site.url}}{{site.baseurl}}/security-analytics/api-tools/detector-api/#create-detector).
 
 
