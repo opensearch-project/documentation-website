@@ -123,7 +123,7 @@ The JWKS endpoint returns the public keys in the following format:
 
 For more information about IdP endpoints, see the following:
 
-- [Okta](https://developer.okta.com/docs/api/resources/oidc#well-knownopenid-configuration)
+- [Okta](https://developer.okta.com/docs/api/openapi/okta-oauth/guides/overview)
 - [Keycloak](https://www.keycloak.org/guides.html#securing-apps)
 - [Auth0](https://auth0.com/docs/protocols/oidc/openid-connect-discovery)
 - [Connect2ID](https://connect2id.com/products/server/docs/api/discovery)
