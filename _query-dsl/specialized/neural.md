@@ -7,7 +7,7 @@ nav_order: 50
 
 # Neural query
 
-Use the `neural` query for vector field search by text or image in [vector search]({{site.url}}{{site.baseurl}}/vector-search/). 
+Use the `neural` query for vector field search by text, image, video, or audio in [vector search]({{site.url}}{{site.baseurl}}/vector-search/). 
 
 ## Request body fields
 
@@ -28,8 +28,8 @@ The top-level `vector_field` specifies the vector or semantic field against whic
 
 Field | Data type | Required/Optional | Description
 :--- | :--- | :--- 
-`query_text` | String | Optional | The query text from which to generate vector embeddings. You must specify at least one `query_text` or `query_image`.
-`query_image` | String | Optional | A Base64-encoded string that corresponds to the query image from which to generate vector embeddings. You must specify at least one `query_text` or `query_image`.
+`query_text` | String | Optional | The query text from which to generate vector embeddings. For models that accept one input type per request, such as Amazon Nova Multimodal Embeddings, you can instead provide a Base64-encoded image, video, or audio file. For more information, see [Searching using video, audio, or images for single-input models](#searching-using-video-audio-or-images-for-single-input-models). You must specify at least one `query_text` or `query_image`.
+`query_image` | String | Optional | A Base64-encoded string that corresponds to the query image from which to generate vector embeddings. Supported for models that embed text and images in one request, such as Amazon Titan Multimodal Embeddings or Cohere multimodal embedding models. For Amazon Nova Multimodal Embeddings, use `query_text`. You must specify at least one `query_text` or `query_image`.
 `model_id` | String | Optional if the target field is a semantic field. Required if the target field is a `knn_vector` field and the default model ID is not set. For more information, see [Setting a default model on an index or field]({{site.url}}{{site.baseurl}}/search-plugins/neural-text-search/#setting-a-default-model-on-an-index-or-field). | The ID of the model that will be used to generate vector embeddings from the query text. The model must be deployed in OpenSearch before it can be used. For more information, see [Using custom models within OpenSearch]({{site.url}}{{site.baseurl}}/ml-commons-plugin/using-ml-models/) and [AI search]({{site.url}}{{site.baseurl}}/vector-search/ai-search/index/). Cannot be provided together with the `semantic_field_search_analyzer`. 
 `k` | Integer | Optional | The number of results returned by the k-NN search. Only one variable, either `k`, `min_score`, or `max_distance`, can be specified. If a variable is not specified, the default is `k` with a value of `10`.
 `min_score` | Float | Optional | The minimum score threshold for the search results. Only one variable, either `k`, `min_score`, or `max_distance`, can be specified. For more information, see [Radial search]({{site.url}}{{site.baseurl}}/search-plugins/knn/radial-search-knn/).
@@ -190,3 +190,27 @@ GET /my-nlp-index/_search
 {% include copy-curl.html %}
 
 For more information, see [Semantic field type]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/semantic/).
+
+## Searching using video, audio, or images for single-input models
+
+Some multimodal models, such as [Amazon Nova Multimodal Embeddings](https://github.com/opensearch-project/ml-commons/blob/main/docs/remote_inference_blueprints/bedrock_connector_nova_multimodal_model_blueprint.md), accept one input type per request and use a separate connector for each modality. To search using an image, video, or audio file with such a model, provide the Base64-encoded file in the `query_text` field and specify a model whose connector processes that modality. The connector's pre-processing function sends the `query_text` value to the model as the media input. Don't use `query_image` with these connectors: they read only the first input, so the neural query ignores a `query_image` value sent alongside `query_text` and fails if `query_image` is the only input.
+
+The following example searches a video embedding field using a Base64-encoded video and a Nova Multimodal Embeddings video embedding model:
+
+```json
+GET /nova-multimodal-index/_search
+{
+  "query": {
+    "neural": {
+      "video_embedding": {
+        "query_text": "AAAAHGZ0eXBtcDQy...",
+        "model_id": "nV5fM6IBZzypD1MT5nfL",
+        "k": 5
+      }
+    }
+  }
+}
+```
+{% include copy-curl.html %}
+
+To search audio, provide a Base64-encoded audio file in `query_text` and specify a Nova Multimodal Embeddings audio embedding model. For a complete example, see [Multimodal search using Amazon Nova Multimodal Embeddings]({{site.url}}{{site.baseurl}}/tutorials/vector-search/semantic-search/multimodal-search-nova/).
