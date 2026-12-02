@@ -13,15 +13,19 @@ redirect_from:
 Introduced 2.11
 {: .label .label-purple }
 
-Use multimodal search to search text and image data using multimodal embedding models. 
+Use multimodal search to search text, image, video, and audio data using multimodal embedding models. 
 
 > **PREREQUISITE**<br>
 > Before using multimodal search, you must set up a multimodal embedding model. OpenSearch supports the following multimodal models:
 > 
-> - **Amazon Bedrock -- Titan Multimodal Embeddings**: See the [Titan Multimodal Embeddings blueprint](https://github.com/opensearch-project/ml-commons/blob/main/docs/remote_inference_blueprints/bedrock_connector_titan_multimodal_embedding_blueprint.md).
-> - **Cohere -- Multimodal embedding models**: See the [Cohere multimodal embedding blueprint](https://github.com/opensearch-project/ml-commons/blob/main/docs/remote_inference_blueprints/cohere_connector_image_embedding_blueprint.md).
+> - **Amazon Bedrock -- Titan Multimodal Embeddings**: Supports text and images. See the [Titan Multimodal Embeddings blueprint](https://github.com/opensearch-project/ml-commons/blob/main/docs/remote_inference_blueprints/bedrock_connector_titan_multimodal_embedding_blueprint.md).
+> - **Amazon Bedrock -- Nova Multimodal Embeddings**: Supports text, images, video, and audio. See the [Nova Multimodal Embeddings blueprint](https://github.com/opensearch-project/ml-commons/blob/main/docs/remote_inference_blueprints/bedrock_connector_nova_multimodal_model_blueprint.md).
+> - **Cohere -- Multimodal embedding models**: Supports text and images. See the [Cohere multimodal embedding blueprint](https://github.com/opensearch-project/ml-commons/blob/main/docs/remote_inference_blueprints/cohere_connector_image_embedding_blueprint.md).
 > 
 > For complete setup instructions, see [Integrating ML models]({{site.url}}{{site.baseurl}}/ml-commons-plugin/integrating-ml-models/) and [OpenSearch-provided connector blueprints]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/supported-connectors/).
+{: .note}
+
+The steps on this page use the `text_image_embedding` processor, which supports models that embed text and images together, such as Titan Multimodal Embeddings. Amazon Nova Multimodal Embeddings accepts one input type per request, so it requires a different setup: one model per modality, one `text_embedding` processor per field, and Base64-encoded media passed in the `query_text` field of a neural query. If you use the `text_image_embedding` processor with a Nova Multimodal Embeddings text model, the processor ignores the image. If you use it with an image model, the request fails. For a complete example, see [Multimodal search using Amazon Nova Multimodal Embeddings]({{site.url}}{{site.baseurl}}/tutorials/vector-search/semantic-search/multimodal-search-nova/).
 {: .note}
 
 ## Configuring multimodal search
@@ -146,4 +150,5 @@ To create the ingest pipeline and index in one step, you can use the [multimodal
 
 - To limit search results to documents that match a condition, see [Filtering vector search results]({{site.url}}{{site.baseurl}}/vector-search/filter-search-knn/index/).
 - To configure multimodal search using ML inference processors, see [Multimodal search using ML inference processors]({{site.url}}{{site.baseurl}}/tutorials/vector-search/semantic-search/multimodal-search-ml-inference/).
+- To search text, images, video, and audio using Amazon Nova Multimodal Embeddings, see [Multimodal search using Amazon Nova Multimodal Embeddings]({{site.url}}{{site.baseurl}}/tutorials/vector-search/semantic-search/multimodal-search-nova/).
 - To learn how to build AI search applications, explore our [tutorials]({{site.url}}{{site.baseurl}}/vector-search/tutorials/).
