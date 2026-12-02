@@ -20,7 +20,7 @@ The Cohere Embed v3 model supports several input types. This tutorial uses the f
 - `search_document`: Use this input type when you have text (in the form of documents) that you want to store in a vector database.
 - `search_query`: Use this input type when structuring search queries to find the most relevant documents in your vector database.
 
-For more information about input types, see the [Cohere documentation](https://docs.cohere.com/docs/embed-api#the-input_type-parameter).
+For more information about input types, see the [Cohere documentation](https://docs.cohere.com/docs/embed-api).
 
 In this tutorial, you will create two models:
 
