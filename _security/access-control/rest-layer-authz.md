@@ -41,7 +41,7 @@ protected_whoami_reader:
 
 ## Mapping users and roles
 
-You map users to roles the same way for named routes and for routes that declare legacy permissions. Use the permission name registered by the route in the version you are running.
+Named routes do not change how you map users to roles. Use the permission name registered by the route in the version you are running.
 
 When a user initiates a REST request, the user's roles are examined, and each permission associated with the user is evaluated to determine whether there is a match with the unique name assigned to the route or a match with any of the legacy actions defined during the route's registration. A user can be mapped to roles that contain permissions formatted for a unique name or a legacy action. Consider the following role for a fictional plugin `abc`:
 
