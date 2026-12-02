@@ -456,7 +456,7 @@ The response contains documents whose scores reflect both the initial hybrid que
 ```
 </details>
 
-Document 1 ranks highest because its `title` field contains the phrase "search engine", so the rescore query boosts its score in both subqueries. Documents 2 and 3 match the individual terms but not the phrase, so they receive no boost. Because the rescore query is applied independently to each subquery's results at the shard level before normalization, the phrase boost increases the distance between document 1 and the other documents before the scores are normalized.
+Document 1 ranks highest because its `title` field contains the phrase "search engine", so the rescore query boosts its score in both subqueries. The `title` fields of documents 2 and 3 each contain only one of the terms, so these documents receive no boost. Because the rescore query is applied independently to each subquery's results at the shard level before normalization, the phrase boost increases the distance between document 1 and the other documents before the scores are normalized.
 
 ## Filtering results by minimum score
 

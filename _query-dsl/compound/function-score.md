@@ -10,7 +10,7 @@ redirect_from:
 
 # Function score query
 
-Use a `function_score` query to change the relevance scores of documents returned in the results. A `function_score` query defines a query and one or more functions that can be applied to all results or subsets of the results to recalculate their relevance scores. A `function_score` query changes how documents are ranked and does not change which documents are returned. If you omit the top-level `query` parameter, `function_score` runs on `match_all`, so every document in the index matches and receives a base query score of `1`. To limit which documents are returned, provide an explicit top-level `query`, wrap `function_score` in a [`bool` query](#returning-only-documents-that-match-a-function-filter), or specify a [`min_score`](#filtering-documents-that-dont-meet-a-threshold).
+Use a `function_score` query to change the relevance scores of documents returned in the results. A `function_score` query defines a query and one or more functions that can be applied to all results or subsets of the results to recalculate their relevance scores. A `function_score` query changes how documents are ranked and does not change which documents are returned. If you omit the top-level `query` parameter, `function_score` runs on `match_all`, so every document in the index matches and receives a base query score of `1`. To limit which documents are returned, provide an explicit top-level `query`, such as a [`bool` query](#returning-only-documents-that-match-a-function-filter), or specify a [`min_score`](#filtering-documents-that-dont-meet-a-threshold).
 
 ## Parameters
 
@@ -1259,7 +1259,7 @@ GET testindex/_search
 ```
 {% include copy-curl.html %}
 
-The document is given a score of 1 because the maximum distance from the origin (1) is within the `offset` from the `origin`:
+The document is given a score of 1 because the maximum distance from the `origin` (5, for the value 1) does not exceed the `offset` of 5:
 
 <details markdown="block">
   <summary>
