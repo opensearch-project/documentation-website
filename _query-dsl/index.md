@@ -205,7 +205,7 @@ Expensive queries can consume a lot of memory and lead to a decline in cluster p
 - Queries on [derived fields]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/derived/)
 - [`geo_shape`]({{site.url}}{{site.baseurl}}/query-dsl/geo-and-xy/geoshape/) queries on geoshape fields that store shapes in a prefix tree
 
-To disallow expensive queries, set the `search.allow_expensive_queries` cluster setting to `false`. OpenSearch then rejects these queries:
+To disallow expensive queries, set the `search.allow_expensive_queries` cluster setting to `false`:
 
 ```json
 PUT _cluster/settings
@@ -217,7 +217,7 @@ PUT _cluster/settings
 ```
 {% include copy-curl.html %}
 
-For more information about this setting, see [Search settings]({{site.url}}{{site.baseurl}}/install-and-configure/configuring-opensearch/search-settings/).
+When this setting is `false`, OpenSearch rejects expensive queries. For more information about this setting, see [Search settings]({{site.url}}{{site.baseurl}}/install-and-configure/configuring-opensearch/search-settings/).
 
 To track expensive queries, enable [shard slow logs]({{site.url}}{{site.baseurl}}/install-and-configure/configuring-opensearch/logs/#shard-slow-logs).
 {: .tip}

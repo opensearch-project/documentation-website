@@ -250,7 +250,7 @@ Wildcard queries can use a significant amount of memory, which can degrade perfo
 
 For efficiency, pure wildcards such as `*` are rewritten as `exists` queries. Therefore, the `description: *` wildcard will match documents containing an empty value in the `description` field but will not match documents in which the `description` field is either missing or has a `null` value.
 
-By default, OpenSearch applies only the character-level parts of the field's analyzer, such as lowercasing, to wildcard terms. For example, `title.english: Rises*` searches the `title.english` field for terms that start with `rises`, without stemming. If you set the `analyze_wildcard` parameter to `true`, OpenSearch analyzes terms that end with `*` using the full analyzer. In the preceding example, the `english` analyzer stems `Rises` to `rise`, so the query matches terms that start with `rise`. If the analyzer produces multiple tokens, OpenSearch builds a Boolean query that requires exact matches on the first n-1 tokens and a prefix match on the last token.
+By default, OpenSearch applies only the character-level parts of the field's analyzer, such as lowercasing, to wildcard terms. For example, `title.english: Rises*` searches the `title.english` field for terms that start with `rises`, without stemming. If you set the `analyze_wildcard` parameter to `true`, OpenSearch analyzes terms that end with `*` using the full analyzer. In the preceding example, the `english` analyzer stems `Rises` to `rise`, so the query matches terms that start with `rise`. If the analyzer produces multiple tokens, OpenSearch builds a Boolean query containing term queries for the first n-1 tokens and a prefix query for the last token. The clauses are combined using the `default_operator`.
 
 ## Regular expressions
 
@@ -267,7 +267,7 @@ The query searches for documents containing terms that are similar to the search
 
 If you don't specify an edit distance after the `~` operator, the query uses the value of the `fuzziness` parameter, which defaults to `AUTO`. To set the edit distance for a term, specify it after the `~` operator. For example, to set the edit distance to `1`, use the query `title: rise~1`.
 
-Do not mix fuzzy and wildcard operators. If you specify both fuzzy and wildcard operators, one of the operators will not be applied. For example, if you search for `wnid*~1`, the wildcard operator `*` will be applied but the fuzzy operator `~1` will not be applied.
+Do not mix fuzzy and wildcard operators. If you specify both fuzzy and wildcard operators, one of the operators is not applied. For example, if you search for `wnid*~1`, the wildcard operator `*` is applied but the fuzzy operator `~1` is not.
 {: .important}
 
 ## Proximity queries
@@ -286,7 +286,7 @@ GET /testindex/_search
 ```
 {% include copy-curl.html %}
 
-The response contains the document whose title is `Gone with the wind`:
+The response contains document 2 (`Gone with the wind`):
 
 <details markdown="block">
   <summary>
@@ -1159,8 +1159,8 @@ Parameter | Data type | Description
 `phrase_slop` | Integer | The maximum number of words that are allowed between the matched words. If `phrase_slop` is 2, a maximum of two words is allowed between matched words in a phrase. Transposed words have a slop of 2. Default is `0` (an exact phrase match where matched words must be next to each other).
 `quote_analyzer` | String | The analyzer used to tokenize quoted text in the query string. Overrides the `analyzer` parameter for quoted text. Default is the `search_quote_analyzer` mapped for each searched field. 
 `quote_field_suffix` | String | This option supports searching for exact matches (surrounded with quotation marks) using a different analysis method than non-exact matches use. For example, if `quote_field_suffix` is `.exact` and you search for `\"lightly\"` in the `title` field, OpenSearch searches for the word `lightly` in the `title.exact` field. This second field might use a different type (for example, `keyword` rather than `text`) or a different analyzer.  
-`rewrite` | String | Determines how OpenSearch rewrites and scores multi-term queries, such as wildcard, prefix, and regular expression queries. For valid values, see [Rewrite parameter]({{site.url}}{{site.baseurl}}/query-dsl/rewrite-parameter/). Default is `constant_score_blended`.
-`time_zone` | String | The time zone used to convert date values in the query string to UTC. Valid values are ISO 8601 UTC offsets (for example, `-08:00`) and IANA time zone IDs (for example, `America/Los_Angeles`). For example, set `"time_zone": "-08:00"` for a query containing a date range such as `"query": "release_date:[2012-01-01 TO 2014-01-01]"`. The `time_zone` parameter does not change the value of `now` in [date math]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/date/#date-math), which is always the current time in UTC. However, it applies to dates rounded using date math, such as `now/d`.
+`rewrite` | String | Determines how OpenSearch rewrites and scores multi-term queries, such as wildcard, prefix, and regular expression queries. Valid values are `constant_score`, `constant_score_blended`, `constant_score_boolean`, `scoring_boolean`, `top_terms_N`, `top_terms_boost_N`, and `top_terms_blended_freqs_N`. Default is `constant_score_blended`. For more information, see [Rewrite parameter]({{site.url}}{{site.baseurl}}/query-dsl/rewrite-parameter/).
+`time_zone` | String | The time zone of the date values in the query string. OpenSearch converts these values to UTC. Specify a UTC offset, such as `-05:00`, or an IANA time zone ID, such as `Asia/Tokyo`. For example, set `"time_zone": "-08:00"` for a query containing a date range such as `"query": "release_date:[2012-01-01 TO 2014-01-01]"`. The `time_zone` parameter does not change the value of `now` in [date math]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/date/#date-math), which is always the current time in UTC. However, it applies to dates rounded using date math, such as `now/d`.
 
 Query string queries may be internally converted into [prefix queries]({{site.url}}{{site.baseurl}}/query-dsl/term/prefix/). If [`search.allow_expensive_queries`]({{site.url}}{{site.baseurl}}/query-dsl/#expensive-queries) is set to `false`, prefix queries are not executed. If `index_prefixes` is enabled, the `search.allow_expensive_queries` setting is ignored and an optimized query is built and executed.
 {: .important}

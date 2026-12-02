@@ -11,7 +11,7 @@ A `simple_query_string` query parses the query string using a [simple syntax](#s
 
 The query splits the query string into terms based on the operators. After parsing, the query analyzes each term independently and then returns matching documents.
 
-The examples on this page use an index named `testindex` containing documents with a `title` field. To create this index, follow the steps in [Query string query]({{site.url}}{{site.baseurl}}/query-dsl/full-text/query-string/#query-string-syntax). The following query searches the `title` field for the words `rises` and `wind`, which can be up to two positions apart, or for terms within an edit distance of 1 from `ctiy`:
+The following example uses the `testindex` index, which contains documents with a `title` field. To create this index, follow the steps in [Query string query]({{site.url}}{{site.baseurl}}/query-dsl/full-text/query-string/#query-string-syntax). The query searches the `title` field for the phrase `rises wind` with a slop of 2, which also matches the words in reverse order, or for terms within an edit distance of 1 from `ctiy`:
 
 ```json
 GET testindex/_search
