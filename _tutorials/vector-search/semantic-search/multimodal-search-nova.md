@@ -8,29 +8,29 @@ nav_order: 96
 
 # Multimodal search using Amazon Nova Multimodal Embeddings
 
-This tutorial shows you how to search text, images, video, and audio using the [Amazon Nova Multimodal Embeddings model](https://docs.aws.amazon.com/nova/latest/nova2-userguide/embeddings.html) (`amazon.nova-2-multimodal-embeddings-v1:0`) on Amazon Bedrock. Nova embeds all of these content types into a single semantic space, so you can search across modalities, for example, find videos using a text description. Optionally, you can use the search results as context for retrieval-augmented generation (RAG). For more information about multimodal search, see [Multimodal search]({{site.url}}{{site.baseurl}}/vector-search/ai-search/multimodal-search/).
+This tutorial shows you how to search text, images, video, and audio using the [Amazon Nova Multimodal Embeddings model](https://docs.aws.amazon.com/nova/latest/nova2-userguide/embeddings.html) (`amazon.nova-2-multimodal-embeddings-v1:0`) on Amazon Bedrock. The model embeds all of these content types into a single semantic space, so you can search across modalities, such as finding videos using a text description. Optionally, you can use the search results as context for retrieval-augmented generation (RAG). For more information about multimodal search, see [Multimodal search]({{site.url}}{{site.baseurl}}/vector-search/ai-search/multimodal-search/).
 
 In this tutorial, you'll use the following OpenSearch components:
 - [Text embedding processor]({{site.url}}{{site.baseurl}}/ingest-pipelines/processors/text-embedding/)
 - [Neural query]({{site.url}}{{site.baseurl}}/query-dsl/specialized/neural/)
 - [Retrieval-augmented generation processor]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/rag-processor/) (optional)
 
-The steps in this tutorial use self-managed OpenSearch 3.3 or later, with AWS access keys in the connector credentials. If using Amazon OpenSearch Service, see [Using Amazon OpenSearch Service](#using-amazon-opensearch-service).
+The steps in this tutorial use self-managed OpenSearch 3.3 or later, with AWS access keys in the connector credentials. If you use OpenSearch Service, see [Using Amazon OpenSearch Service](#using-amazon-opensearch-service).
 {: .note}
 
 Replace the placeholders beginning with the prefix `your_` with your own values.
 {: .note}
 
-## How Nova differs from other multimodal models
+## Considerations for using Nova Multimodal Embeddings
 
-Keep the following in mind when using Nova with OpenSearch:
+Note the following considerations when using Nova Multimodal Embeddings with OpenSearch:
 
-- **One model per modality**: Each Nova request accepts exactly one input type, so this tutorial creates a separate connector and model for text, images, video, and audio. Each connector uses a modality-specific pre-processing function. Starting with OpenSearch 3.5, you can instead use a single unified connector; see the [Nova connector blueprint](https://github.com/opensearch-project/ml-commons/blob/main/docs/remote_inference_blueprints/bedrock_connector_nova_multimodal_model_blueprint.md).
-- **One `text_embedding` processor per field**: The Nova pre-processing functions use only the first input they receive. The `text_image_embedding` processor sends text and an image together, so with a Nova text model the image is silently ignored, and with a Nova image model the request fails. Instead, use a separate `text_embedding` processor for each field.
-- **Media queries use `query_text`**: In a neural query, pass Base64-encoded images, video, or audio in the `query_text` field. The `query_image` field doesn't work with the Nova per-modality connectors.
-- **Fixed media format**: Each connector specifies one media format (for example, `jpeg` for images). Nova rejects input whose format doesn't match. If your content uses multiple formats, create one model per format or convert your media to a single format before ingestion.
-- **Embedding purpose**: Nova recommends using the `GENERIC_INDEX` purpose for content that you index and a retrieval purpose (for example, `VIDEO_RETRIEVAL`) for queries. Because a neural query uses the model's configured parameters, you'll register separate query models in [Step 2](#step-2-register-query-models).
-- **Input limits**: The connectors in this tutorial call the synchronous Nova API, which accepts up to 30 seconds of video or audio and up to 25 MB of inline content per request, measured after Base64 encoding. For longer files, split them before ingestion or use the Nova asynchronous API. For more information, see the [Nova embeddings request schema](https://docs.aws.amazon.com/nova/latest/userguide/embeddings-schema.html).
+- Each Nova Multimodal Embeddings request accepts exactly one input type, so this tutorial creates a separate connector and model for text, images, video, and audio. Each connector uses a modality-specific pre-processing function. Alternatively, you can use a single unified connector. For more information, see the [Nova Multimodal Embeddings connector blueprint](https://github.com/opensearch-project/ml-commons/blob/main/docs/remote_inference_blueprints/bedrock_connector_nova_multimodal_model_blueprint.md).
+- The Nova Multimodal Embeddings pre-processing functions use only the first input they receive, so use a separate `text_embedding` processor for each field. The `text_image_embedding` processor sends text and an image together: with a text model, the processor ignores the image, and with an image model, the request fails.
+- In a neural query, pass Base64-encoded images, video, or audio in the `query_text` field. The per-modality connectors don't support the `query_image` field.
+- Each connector specifies one media format (for example, `jpeg` for images), and the model rejects input whose format doesn't match. If your content uses multiple formats, create one model per format or convert your media to a single format before ingestion.
+- AWS recommends using the `GENERIC_INDEX` embedding purpose for content that you index and a retrieval purpose (for example, `VIDEO_RETRIEVAL`) for queries. Because a neural query uses the model's configured parameters, you'll register separate query models in [Step 2](#step-2-register-query-models).
+- The connectors in this tutorial call the synchronous Nova Multimodal Embeddings API, which accepts up to 30 seconds of video or audio and up to 25 MB of inline content per request, measured after Base64 encoding. For longer files, split them before ingestion or use the asynchronous API. For more information, see the [Nova Multimodal Embeddings request schema](https://docs.aws.amazon.com/nova/latest/userguide/embeddings-schema.html).
 
 ## Step 1: Register the embedding models
 
@@ -96,7 +96,7 @@ The response contains the model ID:
 }
 ```
 
-Note the `model_id`; you'll use it in the following steps. If the response doesn't contain a `model_id`, retrieve it using the [Get Task API]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/tasks-apis/get-task/) with the returned `task_id`.
+Note the `model_id` because you'll use it in the following steps. If the response doesn't contain a `model_id`, retrieve it using the [Get Task API]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/tasks-apis/get-task/) with the returned `task_id`.
 
 Test the model:
 
@@ -137,7 +137,7 @@ The response contains a 1,024-dimensional embedding:
 
 ### Step 1.2: Register an image embedding model
 
-Register the image embedding model. Set `imageFormat` to the format of your images (`png`, `jpeg`, `gif`, or `webp`). Use the `DOCUMENT_IMAGE` detail level instead of `STANDARD_IMAGE` for images of documents, such as scanned pages:
+Register the image embedding model. Set `imageFormat` to the format of your images (`png`, `jpeg`, `gif`, or `webp`). For images of documents, such as scanned pages, set `detailLevel` to `DOCUMENT_IMAGE`:
 
 ```json
 POST /_plugins/_ml/models/_register?deploy=true
@@ -384,7 +384,7 @@ POST /_plugins/_ml/models/_register?deploy=true
 
 ## Step 3: Create an ingest pipeline
 
-Create an ingest pipeline that generates embeddings for each modality. Each `text_embedding` processor sends one field to the corresponding Nova model and stores the result in a vector field. A processor skips documents that don't contain its field. The final `remove` processor deletes the Base64-encoded media so that it isn't stored in the index:
+Create an ingest pipeline that generates embeddings for each modality. Each `text_embedding` processor sends one field to the corresponding model and stores the result in a vector field. A processor skips documents that don't contain its field. The final `remove` processor deletes the Base64-encoded media so that it isn't stored in the index:
 
 ```json
 PUT /_ingest/pipeline/nova-multimodal-pipeline
@@ -436,7 +436,7 @@ PUT /_ingest/pipeline/nova-multimodal-pipeline
 
 ## Step 4: Create an index
 
-Create a vector index that uses the ingest pipeline by default. All four models produce 1,024-dimensional embeddings, so every vector field has the same dimension. Matching dimensions also make cross-modal search possible:
+Create a vector index that uses the ingest pipeline by default. All the models produce 1,024-dimensional embeddings in the same semantic space, so you can search any vector field using a query of a different modality:
 
 ```json
 PUT /nova-multimodal-index
@@ -481,23 +481,23 @@ POST /_bulk
 { "description": "Video of a running car", "video": "AAAAHGZ0eXBtcDQy..." }
 { "index": { "_index": "nova-multimodal-index", "_id": "video4" } }
 { "description": "Video of a police car", "video": "AAAAHGZ0eXBtcDQy..." }
-{ "index": { "_index": "nova-multimodal-index", "_id": "audio2" } }
+{ "index": { "_index": "nova-multimodal-index", "_id": "audio1" } }
 { "description": "Audio clip of a guitar", "audio": "//vQZAAG9qVou9GP..." }
-{ "index": { "_index": "nova-multimodal-index", "_id": "audio4" } }
+{ "index": { "_index": "nova-multimodal-index", "_id": "audio2" } }
 { "description": "Audio clip of a vehicle", "audio": "//vUZAAABjVFQJ1j..." }
 ```
 {% include copy-curl.html %}
 
-Base64-encoded video and audio can make bulk requests large. Keep each bulk request within the maximum HTTP request size of your cluster, and ingest large files in smaller batches.
+Base64-encoded video and audio can make bulk requests large. Ensure that each bulk request doesn't exceed the maximum HTTP request size of your cluster (`http.max_content_length`), and ingest large files in smaller batches.
 {: .tip}
 
 ## Step 6: Search the index
 
 Use a [neural query]({{site.url}}{{site.baseurl}}/query-dsl/specialized/neural/) with the query model that matches the query type and the vector field that you're searching. To search using an image, video, or audio file, pass the Base64-encoded file in the `query_text` field.
 
-### Search videos using text
+### Searching videos using text
 
-The following request searches the video embeddings using a text description. The `video_embedding` field contains only video embeddings, so the results are based on the video content rather than the `description` field:
+The following request searches the video embeddings using a text description. The `video_embedding` field contains only video embeddings, so the ranking reflects only the video content. The response includes the `description` field to identify each result:
 
 ```json
 GET /nova-multimodal-index/_search
@@ -565,7 +565,7 @@ The response contains the matching videos:
 }
 ```
 
-### Search images using an image
+### Searching images using an image
 
 The following request searches the image embeddings using a Base64-encoded image:
 
@@ -587,7 +587,7 @@ GET /nova-multimodal-index/_search
 ```
 {% include copy-curl.html %}
 
-### Search multiple modalities
+### Searching multiple modalities
 
 To search several vector fields in one request, combine neural queries in a `bool` query. The following request searches descriptions, images, and videos using the text "bike":
 
@@ -635,7 +635,7 @@ GET /nova-multimodal-index/_search
 
 ## Step 7 (Optional): Generate answers using RAG
 
-You can use the search results as context for an LLM. In this step, you'll use Anthropic Claude Haiku 4.5 on Amazon Bedrock through the [Converse API](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html).
+You can use the search results as context for a large language model (LLM). In this step, you'll use Anthropic Claude Haiku 4.5 on Amazon Bedrock using the [Converse API](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html).
 
 ### Step 7.1: Register an LLM
 
@@ -705,7 +705,7 @@ PUT /_search/pipeline/nova-rag-pipeline
 
 ### Step 7.3: Search and generate an answer
 
-Send a neural query with the search pipeline and provide the question in `generative_qa_parameters`. The `bedrock-converse/` prefix in `llm_model` tells the processor to format the request for the Converse API:
+Send a neural query with the search pipeline and provide the question in `generative_qa_parameters`. The `bedrock-converse/` prefix in `llm_model` specifies that the processor formats the request for the Converse API:
 
 ```json
 GET /nova-multimodal-index/_search?search_pipeline=nova-rag-pipeline
@@ -791,7 +791,7 @@ The response contains the search results and the generated answer in `ext.retrie
 In Amazon OpenSearch Service, connectors use an AWS Identity and Access Management (IAM) role to invoke models on Amazon Bedrock. The steps in this tutorial are the same, with the following changes:
 
 - Use Amazon OpenSearch Service 2.17 or later. To use the dedicated `audio_embedding` pre-processing function, use version 3.3 or later. In earlier versions, use `connector.pre_process.bedrock.nova.video_embedding` in the audio connector and use `inputVideo` instead of `inputAudio` in both the connector request body and the `_predict` request.
-- Create an IAM role that allows Amazon OpenSearch Service to invoke the Nova model and the LLM. For instructions, see [Amazon OpenSearch Service connectors for AWS services](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/ml-amazon-connector.html).
+- Create an IAM role that allows Amazon OpenSearch Service to invoke Nova Multimodal Embeddings and the LLM. For instructions, see [Amazon OpenSearch Service connectors for AWS services](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/ml-amazon-connector.html).
 - In each connector, replace the access keys with the IAM role Amazon Resource Name (ARN):
 
 ```json
