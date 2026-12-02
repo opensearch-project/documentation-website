@@ -77,7 +77,7 @@ If your SMTP server does not require authentication, omit `OPENSEARCH_SMTP_USERN
 To use Amazon SES as the email transport, the following prerequisites apply:
 
 - The sender's email address must be verified by [Amazon SES](https://aws.amazon.com/ses/).
-- The Reporting CLI reads AWS credentials and the AWS Region from your AWS configuration. To configure them using the [AWS Command Line Interface (AWS CLI)](https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-welcome.html), see [Quick configuration with `aws configure`](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-quickstart.html#cli-configure-quickstart-config) in the AWS Command Line Interface user guide.
+- The Reporting CLI reads AWS credentials and the AWS Region from your AWS configuration. To configure them using the [AWS Command Line Interface (AWS CLI)](https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-welcome.html), see [Configuring settings for the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-configure.html) in the AWS Command Line Interface user guide.
 - The AWS credentials must grant the `ses:SendRawEmail` permission:
 
   ```json

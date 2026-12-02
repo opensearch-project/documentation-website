@@ -55,6 +55,15 @@ module Jekyll::LinkChecker
   @external_matcher = %r{^https?://}.freeze
 
   ##
+  # Anchors that only JavaScript adds to the page, so the link checker can't find them.
+  # Maps URL patterns (matched without the fragment) to fragment patterns.
+  @fragments_to_skip = LinkChecker::Config::DEFAULT_FRAGMENTS_TO_SKIP.merge(
+    %r{\Ahttps://([a-z0-9-]+\.)?console\.aws\.amazon\.com/} => /./, # console app routes, such as #/functions
+    %r{\Ahttps://docs\.ogc\.org/} => /./, # section anchors added by JavaScript
+    %r{\Ahttps://kafka\.apache\.org/} => /./ # heading anchors added by JavaScript
+  ).freeze
+
+  ##
   # List of domains to ignore
   # playground.opensearch.org is causing an infinite redirect
   # LinkedIn mostly fails with 999 status codes
@@ -152,7 +161,8 @@ module Jekyll::LinkChecker
         logger: Jekyll.logger,
         hydra: { max_concurrency: 2 },
         retries: 3,
-        user_agent: 'OpenSearch Documentation Website Link Checker/1.0'
+        user_agent: 'OpenSearch Documentation Website Link Checker/1.0',
+        fragments_to_skip: @fragments_to_skip
       )
 
       @external_link_checker.on :failure, :error do |result|
