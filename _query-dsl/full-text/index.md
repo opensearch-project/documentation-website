@@ -108,12 +108,12 @@ The following table lists all full-text query types.
 
 Query type | Description
 :--- | :---
-[`match`]({{site.url}}{{site.baseurl}}/query-dsl/full-text/match/) | The standard query for full-text search on a single field. Matches documents that contain any of the analyzed terms, or all of them if you set the `operator` parameter to `and`. Supports fuzzy matching.
+[`match`]({{site.url}}{{site.baseurl}}/query-dsl/full-text/match/) | Searches a single field. Matches documents that contain any of the analyzed terms, or all of them if you set the `operator` parameter to `and`. Supports fuzzy matching.
 [`match_phrase`]({{site.url}}{{site.baseurl}}/query-dsl/full-text/match-phrase/) | Matches documents that contain the analyzed terms in the specified order. The `slop` parameter sets how far apart the terms can be.
 [`match_phrase_prefix`]({{site.url}}{{site.baseurl}}/query-dsl/full-text/match-phrase-prefix/) | Similar to the `match_phrase` query but treats the last term as a prefix.
 [`match_bool_prefix`]({{site.url}}{{site.baseurl}}/query-dsl/full-text/match-bool-prefix/) | Creates a [Boolean query]({{site.url}}{{site.baseurl}}/query-dsl/compound/bool/) that matches the terms in any position, treating the last term as a prefix.
-[`multi_match`]({{site.url}}{{site.baseurl}}/query-dsl/full-text/multi-match/) | Runs a `match`, `match_phrase`, `match_phrase_prefix`, or `match_bool_prefix` query on multiple fields and combines the per-field scores.
+[`multi_match`]({{site.url}}{{site.baseurl}}/query-dsl/full-text/multi-match/) | Searches multiple fields using one of several query types, such as `match` or `match_phrase`.
 [`combined_fields`]({{site.url}}{{site.baseurl}}/query-dsl/full-text/combined-fields/) | Searches multiple text fields as if they were a single field and scores the results using BM25F.
 [`simple_query_string`]({{site.url}}{{site.baseurl}}/query-dsl/full-text/simple-query-string/) | Parses a query string that uses a simple operator syntax. Discards invalid parts of the query string without returning an error.
 [`query_string`]({{site.url}}{{site.baseurl}}/query-dsl/full-text/query-string/) | Parses a query string that uses a strict syntax for Boolean conditions, wildcards, and searches across multiple fields.
-[`intervals`]({{site.url}}{{site.baseurl}}/query-dsl/full-text/intervals/) | Matches documents based on the order and proximity of matching terms, using rules that you can combine.
+[`intervals`]({{site.url}}{{site.baseurl}}/query-dsl/full-text/intervals/) | Matches documents based on how close together the matching terms are and the order in which they appear, using rules that you can combine.
