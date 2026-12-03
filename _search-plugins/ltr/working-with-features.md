@@ -72,7 +72,10 @@ These types of queries are the building blocks that the ranking `f` function you
 
 ## Using Mustache templates in LTR queries
 
-The features in LTR queries use Mustache templates. This allows you to insert variables into your search queries. For example, you could have a query that uses `{% raw %}{{keywords}}{% endraw %}` to insert your search terms. Or you could use `{% raw %}{{users_lat}}{% endraw %}` and `{% raw %}{{users_lon}}{% endraw %}` to include the location. This gives you the flexibility to personalize your search. 
+The features in LTR queries use Mustache templates. This allows you to insert variables into your search queries. For example, you could have a query that uses `{% raw %}{{keywords}}{% endraw %}` to insert your search terms. Or you could use `{% raw %}{{users_lat}}{% endraw %}` and `{% raw %}{{users_lon}}{% endraw %}` to include the location. This gives you the flexibility to personalize your search.
+
+Mustache partials (for example, `{% raw %}{{> name}}{% endraw %}`) are not supported in feature templates. A template that contains a partial fails with an error.
+{: .note}
 
 ## Uploading and naming features
 
