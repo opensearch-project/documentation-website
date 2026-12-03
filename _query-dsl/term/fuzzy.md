@@ -14,9 +14,15 @@ A fuzzy query searches for documents containing terms that are similar to the se
 - Deletions: **c**at to at
 - Transpositions: **ca**t to **ac**t
 
-A fuzzy query creates a list of all possible expansions of the search term that fall within the Damerau-Levenshtein distance. You can specify the maximum number of such expansions in the `max_expansions` field. The query then searches for documents that match any of the expansions. If you set the `transpositions` parameter to `false`, then your search will use the classic [Levenshtein distance](https://en.wikipedia.org/wiki/Levenshtein_distance). 
+A fuzzy query creates a list of all possible expansions of the search term that fall within the Damerau-Levenshtein distance. You can specify the maximum number of such expansions in the `max_expansions` parameter. The query then searches for documents that match any of the expansions. If you set the `transpositions` parameter to `false`, then your search uses the classic [Levenshtein distance](https://en.wikipedia.org/wiki/Levenshtein_distance), in which a transposition counts as two edits.
 
-The following example query searches for the speaker `HALET` (misspelled `HAMLET`). The maximum edit distance is not specified, so the default `AUTO` edit distance is used:
+The `fuzziness` parameter sets the maximum edit distance. By default, `fuzziness` is `AUTO`, which sets the number of allowed edits based on the length of the search term: terms of 0--2 characters must match exactly, terms of 3--5 characters allow 1 edit, and terms of 6 or more characters allow 2 edits. For more information, see [Fuzziness]({{site.url}}{{site.baseurl}}/query-dsl/fuzziness/).
+
+The fuzzy query does not analyze the search term. If the field has a [normalizer]({{site.url}}{{site.baseurl}}/analyzers/normalizers/), OpenSearch applies the normalizer to the search term before expanding it.
+
+## Example: Using the default fuzziness
+
+The following query searches for the speaker `HALET` (misspelled `HAMLET`). The maximum edit distance is not specified, so the default `AUTO` edit distance is used. Because `HALET` contains 5 characters, `AUTO` allows 1 edit, which is enough to insert the missing `M`:
 
 ```json
 GET shakespeare/_search
@@ -32,9 +38,61 @@ GET shakespeare/_search
 ```
 {% include copy-curl.html %}
 
-The response contains all documents in which `HAMLET` is the speaker.
+The response contains all documents in which `HAMLET` is the speaker:
 
-The following example query searches for the word `HALET` with advanced parameters:
+```json
+{
+  "took": 15,
+  "timed_out": false,
+  "_shards": {
+    "total": 1,
+    "successful": 1,
+    "skipped": 0,
+    "failed": 0
+  },
+  "hits": {
+    "total": {
+      "value": 1582,
+      "relation": "eq"
+    },
+    "max_score": 1.5469434,
+    "hits": [
+      {
+        "_index": "shakespeare",
+        "_id": "32700",
+        "_score": 1.5469434,
+        "_source": {
+          "type": "line",
+          "line_id": 32701,
+          "play_name": "Hamlet",
+          "speech_number": 9,
+          "line_number": "1.2.66",
+          "speaker": "HAMLET",
+          "text_entry": "[Aside]  A little more than kin, and less than kind."
+        }
+      }
+    ]
+  }
+}
+```
+
+If you don't need to specify any parameters other than the search term, you can use the following shorter syntax:
+
+```json
+GET shakespeare/_search
+{
+  "query": {
+    "fuzzy": {
+      "speaker": "HALET"
+    }
+  }
+}
+```
+{% include copy-curl.html %}
+
+## Example: Using advanced parameters
+
+The following query searches for `HALET` with a maximum edit distance of 2 and assigns the same score to all matching documents:
 
 ```json
 GET shakespeare/_search
@@ -54,6 +112,44 @@ GET shakespeare/_search
 }
 ```
 {% include copy-curl.html %}
+
+With 2 edits allowed, the query matches both `HAMLET` and `HELEN`, so the response contains more documents than the previous example. Because `rewrite` is set to `constant_score`, all matching documents have a score of `1.0`:
+
+```json
+{
+  "took": 18,
+  "timed_out": false,
+  "_shards": {
+    "total": 1,
+    "successful": 1,
+    "skipped": 0,
+    "failed": 0
+  },
+  "hits": {
+    "total": {
+      "value": 1606,
+      "relation": "eq"
+    },
+    "max_score": 1.0,
+    "hits": [
+      {
+        "_index": "shakespeare",
+        "_id": "32700",
+        "_score": 1.0,
+        "_source": {
+          "type": "line",
+          "line_id": 32701,
+          "play_name": "Hamlet",
+          "speech_number": 9,
+          "line_number": "1.2.66",
+          "speaker": "HAMLET",
+          "text_entry": "[Aside]  A little more than kin, and less than kind."
+        }
+      }
+    ]
+  }
+}
+```
 
 ## Parameters
 
@@ -79,12 +175,13 @@ The `<field>` accepts the following parameters. All parameters except `value` ar
 Parameter | Data type | Description
 :--- | :--- | :---
 `value` | String | The term to search for in the field specified in `<field>`.
-`boost` | Floating-point | A floating-point value that specifies the weight of this field toward the relevance score. Values above 1.0 increase the field’s relevance. Values between 0.0 and 1.0 decrease the field’s relevance. Default is 1.0.
-`fuzziness` | `AUTO`, `0`, or a positive integer | The maximum number of edits allowed when matching the term, specified as `0`, `1`, `2`, `AUTO`, or `AUTO:<low>,<high>`. Default is `AUTO`. For more information, see [Fuzziness]({{site.url}}{{site.baseurl}}/query-dsl/fuzziness/).
-`max_expansions` | Positive integer |  The maximum number of terms to which the query can expand. Fuzzy queries “expand to” a number of matching terms that are within the distance specified in `fuzziness`. Then OpenSearch tries to match those terms. Default is `50`.
-`prefix_length` | Non-negative integer | The number of leading characters that are not considered in fuzziness. Default is `0`.
-`rewrite` | String | Determines how OpenSearch rewrites and scores multi-term queries. Valid values are `constant_score`, `scoring_boolean`, `constant_score_boolean`, `top_terms_N`, `top_terms_boost_N`, and `top_terms_blended_freqs_N`. Default is `constant_score`.
+`boost` | Floating-point | A floating-point value that specifies the weight of this field toward the relevance score. Values above 1.0 increase the field's relevance. Values between 0.0 and 1.0 decrease the field's relevance. Default is 1.0.
+`fuzziness` | String | The maximum number of edits allowed when matching the term, specified as `0`, `1`, `2`, `AUTO`, or `AUTO:<low>,<high>`. Default is `AUTO`. For more information, see [Fuzziness]({{site.url}}{{site.baseurl}}/query-dsl/fuzziness/).
+`max_expansions` | Positive integer | The maximum number of terms to which the query can expand. Fuzzy queries expand to a number of matching terms that are within the distance specified in `fuzziness`. Then OpenSearch tries to match those terms. Default is `50`.
+`prefix_length` | Non-negative integer | The number of leading characters that must match exactly and are not considered in fuzziness. Default is `0`.
+`rewrite` | String | Determines how OpenSearch rewrites and scores multi-term queries. Valid values are `constant_score`, `constant_score_blended`, `scoring_boolean`, `constant_score_boolean`, `top_terms_N`, `top_terms_boost_N`, and `top_terms_blended_freqs_N`. Default is `top_terms_blended_freqs_N`, where `N` is the `max_expansions` value. For more information, see [Rewrite]({{site.url}}{{site.baseurl}}/query-dsl/rewrite-parameter/).
 `transpositions` | Boolean | Specifies whether to allow transpositions of two adjacent characters (`ab` to `ba`) as edits. Default is `true`.
+`_name` | String | The name of the query for query tagging. For more information, see [Named queries]({{site.url}}{{site.baseurl}}/query-dsl/named-queries/).
 
 Specifying a large value in `max_expansions` can lead to poor performance, especially if `prefix_length` is set to `0`, because of the large number of variations of the word that OpenSearch tries to match.
 {: .warning}
