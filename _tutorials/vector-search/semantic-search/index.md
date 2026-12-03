@@ -75,6 +75,12 @@ semantic_search:
       - "<b>Platform:</b> OpenSearch, Amazon OpenSearch Service"
       - "<b>Model:</b> Amazon Titan Multimodal Embeddings"
       - "<b>Deployment:</b> Amazon Bedrock"
+  - heading: "Multimodal search using Amazon Nova Multimodal Embeddings"
+    link: /tutorials/vector-search/semantic-search/multimodal-search-nova/
+    list:
+      - "<b>Platform:</b> OpenSearch, Amazon OpenSearch Service"
+      - "<b>Model:</b> Amazon Nova Multimodal Embeddings"
+      - "<b>Deployment:</b> Amazon Bedrock"
 ---
 
 # Semantic search tutorials

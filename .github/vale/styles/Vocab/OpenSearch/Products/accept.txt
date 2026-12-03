@@ -146,6 +146,7 @@ Minikube
 Mustache
 Nagle
 Nagios
+Nova Multimodal Embeddings
 NVMe
 OAuth
 Okta

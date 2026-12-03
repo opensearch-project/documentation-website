@@ -83,7 +83,7 @@ There are other ways to change log levels:
    ```
    {% include copy.html %}
 
-   This approach is extremely flexible but requires familiarity with the [Log4j 2 property file syntax](https://logging.apache.org/log4j/2.x/manual/configuration.html#Properties). In general, the other options offer a simpler configuration experience.
+   This approach is extremely flexible but requires familiarity with the [Log4j 2 property file syntax](https://logging.apache.org/log4j/2.x/manual/configuration.html#java-properties-features). In general, the other options offer a simpler configuration experience.
 
    If you examine the default `log4j2.properties` file in the configuration directory, you can see a few OpenSearch-specific variables:
 
