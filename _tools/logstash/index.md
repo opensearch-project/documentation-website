@@ -134,8 +134,8 @@ To run Logstash and OpenSearch in Docker, follow these steps:
 
     ```
     FROM docker.elastic.co/logstash/logstash-oss:8.19.23
-    RUN bin/logstash-plugin install logstash-output-opensearch
-    RUN bin/logstash-plugin install logstash-input-opensearch
+    RUN JRUBY_OPTS="-J-Xmx2g --dev" bin/logstash-plugin install logstash-output-opensearch
+    RUN JRUBY_OPTS="-J-Xmx2g --dev" bin/logstash-plugin install logstash-input-opensearch
     ```
     {% include copy.html %}
 
