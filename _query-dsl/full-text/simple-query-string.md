@@ -28,12 +28,6 @@ GET testindex/_search
 
 The response contains document 3 (`Windy city`), which matches the fuzzy term, and document 1 (`The wind rises`), which matches the phrase:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 11,
@@ -71,7 +65,6 @@ The response contains document 3 (`Windy city`), which matches the fuzzy term, a
   }
 }
 ```
-</details>
 
 ## Simple query string syntax
 
@@ -247,12 +240,6 @@ GET /customers/_search
 
 The response contains document 2:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 1,
@@ -284,7 +271,6 @@ The response contains document 2:
   }
 }
 ```
-</details>
 
 Alternatively, specify `AND` as the default operator and use disjunction for the words `street` and `st`:
 
@@ -304,12 +290,6 @@ GET /customers/_search
 
 The preceding query returns document 2:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 1,
@@ -341,7 +321,6 @@ The preceding query returns document 2:
   }
 }
 ```
-</details>
 
 ## Limit operators
 
@@ -362,12 +341,6 @@ GET /customers/_search
 {% include copy-curl.html %}
 
 The query matches documents that contain `bristol` or `madison` and contain a term within an edit distance of 2 from `stre` (`street` or `st`):
-
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
 
 ```json
 {
@@ -410,7 +383,6 @@ The query matches documents that contain `bristol` or `madison` and contain a te
   }
 }
 ```
-</details>
 
 If you remove `FUZZY` from the `flags` parameter, the query treats `~` as a regular character. The analyzer splits `stre~2` into the terms `stre` and `2`, and the query returns no documents.
 
@@ -531,12 +503,6 @@ GET /customers/_search
 
 Document 1, which contains `Amber` in the `first_name` field, has a higher relevance score than document 4, which contains `Amber` in the `last_name` field:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 0,
@@ -578,7 +544,6 @@ Document 1, which contains `Amber` in the `first_name` field, has a higher relev
   }
 }
 ```
-</details>
 
 ## Multi-position tokens
 

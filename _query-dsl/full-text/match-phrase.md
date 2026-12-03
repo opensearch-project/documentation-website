@@ -138,12 +138,6 @@ GET testindex/_search
 
 The `english` analyzer removes the stopword `the` and performs stemming, producing the token `wind`. Both documents match this token and are returned in the results:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 2,
@@ -181,7 +175,6 @@ The `english` analyzer removes the stopword `the` and performs stemming, produci
   }
 }
 ```
-</details>
 
 ## Slop
 
@@ -203,12 +196,6 @@ GET testindex/_search
 {% include copy-curl.html %}
 
 The query still returns the matching document:
-
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
 
 ```json
 {
@@ -239,7 +226,6 @@ The query still returns the matching document:
   }
 }
 ```
-</details>
 
 Swapping two adjacent terms requires a slop of 2. For example, the query `rises wind` matches document 1 only if the `slop` parameter is set to `2` or greater.
 

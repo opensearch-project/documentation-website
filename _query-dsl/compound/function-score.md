@@ -1261,12 +1261,6 @@ GET testindex/_search
 
 The document is given a score of 1 because the maximum distance from the `origin` (5, for the value 1) does not exceed the `offset` of 5:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 3,
@@ -1302,7 +1296,6 @@ The document is given a score of 1 because the maximum distance from the `origin
   }
 }
 ```
-</details>
 
 ### Decay curve calculation
 

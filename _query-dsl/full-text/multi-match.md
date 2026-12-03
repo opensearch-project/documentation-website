@@ -126,12 +126,6 @@ GET /articles/_search
 
 The results contain both documents, but document 1 is scored higher because both words are in the `description` field:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 5,
@@ -171,7 +165,6 @@ The results contain both documents, but document 1 is scored higher because both
   }
 }
 ```
-</details>
 
 The `best_fields` query uses the score of the best-matching field. If you specify the `tie_breaker` parameter, OpenSearch also adds the score of each other matching field multiplied by the `tie_breaker` value. For more information, see [The `tie_breaker` parameter](#the-tie_breaker-parameter).
 
@@ -260,12 +253,6 @@ To calculate the relevance score, OpenSearch adds together the scores of all `ma
 
 Both documents match the `title.english` field equally because their stemmed tokens are identical. In the `title` field, document 1 matches the term `buttered` and document 2 matches the term `toast`. Each term appears in only one document, but the `title` field of document 1 contains fewer tokens, so its match scores higher. Without the `title.english` field, documents that use a different form of a word, such as `buttering`, would match only on the remaining terms:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 2,
@@ -303,7 +290,6 @@ Both documents match the `title.english` field equally because their stemmed tok
   }
 }
 ```
-</details>
 
 Document 1 scores `0.34314215` for the `title` field and `0.16574687` for the `title.english` field, and its final score is the sum of the two, `0.508889`.
 
@@ -367,12 +353,6 @@ GET customers/_validate/query?explain
 
 From the response, you can see that the query is trying to match both `John` and `Doe` to either the `first_name` or `last_name` field:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "_shards": {
@@ -390,7 +370,6 @@ From the response, you can see that the query is trying to match both `John` and
   ]
 }
 ```
-</details>
 
 Because neither field contains both words, no results are returned.
 
@@ -428,12 +407,6 @@ GET /customers/_search
 
 The response contains the only document in which both `John` and `Doe` are present:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 1,
@@ -464,7 +437,6 @@ The response contains the only document in which both `John` and `Doe` are prese
   }
 }
 ```
-</details>
 
 Use the Validate Query API to see how the preceding query is executed:
 
@@ -485,12 +457,6 @@ GET /customers/_validate/query?explain
 
 From the response, you can see that each term must be present in at least one of the fields:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "_shards": {
@@ -508,7 +474,6 @@ From the response, you can see that each term must be present in at least one of
   ]
 }
 ```
-</details>
 
 Each `blended` clause scores a term as if all of its fields were one field. To do this, OpenSearch adjusts the document frequency of the term in each field. The field in which the term is most common keeps its document frequency, and every other field receives that frequency plus one. For example, if `doe` appears in the `last_name` field of 3 documents and in the `first_name` field of 1 document, the [Explain API]({{site.url}}{{site.baseurl}}/api-reference/search-apis/explain/) reports a document frequency of 3 for `last_name:doe` and 4 for `first_name:doe`. As a result, a rare occurrence of `doe` in the `first_name` field no longer outscores the common occurrence in the `last_name` field, and matches in `last_name`, the field most likely to contain `doe`, score slightly higher.
 
@@ -620,12 +585,6 @@ GET /customer-names/_validate/query?explain
 
 The response shows two groups separated by the `|` (`dis_max`) operator. The `last_name` and `first_name` fields form one group, and the `last_name.edge` and `first_name.edge` fields form another. Within the second group, the edge n-gram analyzer splits `John` into the terms `Jo`, `Joh`, and `John`. Because the custom analyzer has no `lowercase` filter, these terms keep their original case:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "_shards": {
@@ -643,7 +602,6 @@ The response shows two groups separated by the `|` (`dis_max`) operator. The `la
   ]
 }
 ```
-</details>
 
 The `operator` and `minimum_should_match` parameters apply to each field group separately. When groups produce different numbers of terms, this can lead to the problem described in [`operator` and `minimum_should_match`](#operator-and-minimum-should-match). For example, with `"operator": "and"`, the query `John Doe` requires the `edge` group to match every n-gram of `John Doe`, including `John D` and `John Do`, which never occur in the index. The document can then match only through the `standard` group.
 
@@ -685,12 +643,6 @@ GET /customer-names/_search
 
 The document matches both subqueries, and its score is the sum of their scores:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 3,
@@ -721,7 +673,6 @@ The document matches both subqueries, and its score is the sum of their scores:
   }
 }
 ```
-</details>
 
 Alternatively, to place all fields in one group, specify an `analyzer` in the query. OpenSearch then analyzes the query string once using that analyzer and searches for the resulting terms in every field:
 
@@ -801,12 +752,6 @@ GET articles/_search
 
 By default, a `phrase` query matches only when the terms appear next to each other in the same order. Document 2 contains both terms but not as a phrase, so only document 1 is returned in the results:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 1,
@@ -837,7 +782,6 @@ By default, a `phrase` query matches only when the terms appear next to each oth
   }
 }
 ```
-</details>
 
 Use the `slop` parameter to allow other words between the words in the query phrase. For example, the following query accepts text as a match if up to two words are between `fluorescent` and `therapy`:
 
@@ -857,12 +801,6 @@ GET articles/_search
 {% include copy-curl.html %}
 
 The response contains document 2:
-
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
 
 ```json
 {
@@ -894,7 +832,6 @@ The response contains document 2:
   }
 }
 ```
-</details>
 
 For `slop` values less than 2, no documents are returned.
 
@@ -939,12 +876,6 @@ GET articles/_search
 
 Document 1 contains `northern` followed by a term that starts with `light`, so it is the only document returned:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 20,
@@ -975,7 +906,6 @@ Document 1 contains `northern` followed by a term that starts with `light`, so i
   }
 }
 ```
-</details>
 
 The `phrase_prefix` type accepts the `slop` parameter, which works the same way as for the `phrase` type. It also accepts the `max_expansions` parameter, which limits the number of terms to which the last term in the query is expanded. Default is `50`.
 
@@ -1020,12 +950,6 @@ GET articles/_search
 
 Both documents are returned. Document 1 matches `northern` and the prefix `li` (`lights`) in the `description` field. Document 2 matches `northern` in the `title` field and the prefix `li` in the `description` field:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 2,
@@ -1065,7 +989,6 @@ Both documents are returned. Document 1 matches `northern` and the prefix `li` (
   }
 }
 ```
-</details>
 
 The `fuzziness`, `prefix_length`, `max_expansions`, `fuzzy_rewrite`, and `fuzzy_transpositions` parameters are supported for the terms that are used to construct term queries, but they do not have an effect on the prefix query constructed from the final term. The `slop` parameter is not supported for `bool_prefix` queries.
 {: .note}

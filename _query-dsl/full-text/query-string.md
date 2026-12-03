@@ -134,12 +134,6 @@ GET /testindex/_search
 
 The escaped `*` is treated as a literal character, so the query does not run a wildcard search. The `title` field uses the standard analyzer, which removes the `*` and splits the text into the terms `2` and `3`. No documents contain these terms, so the query returns no results:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 8,
@@ -160,7 +154,6 @@ The escaped `*` is treated as a literal character, so the query does not run a w
   }
 }
 ```
-</details>
 
 To treat all reserved characters in the query string as literal characters, set the `escape` parameter to `true`.
 
@@ -207,12 +200,6 @@ GET /testindex/_search
 
 The response contains the matching document:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 10,
@@ -243,7 +230,6 @@ The response contains the matching document:
   }
 }
 ```
-</details>
 
 Wildcard queries can use a significant amount of memory, which can degrade performance. Wildcards at the beginning of a word (for example, `*cal`) are the most expensive because matching documents on such wildcards requires examining all terms in the index. To disable leading wildcards, set the `allow_leading_wildcard` parameter to `false`.
 {: .warning}
@@ -288,12 +274,6 @@ GET /testindex/_search
 
 The response contains document 2 (`Gone with the wind`):
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 2,
@@ -324,7 +304,6 @@ The response contains document 2 (`Gone with the wind`):
   }
 }
 ```
-</details>
 
 When OpenSearch matches documents, the closer the words in the document to the word order specified in the query (the less the edit distance), the higher the document's relevance score.  
 
@@ -383,12 +362,6 @@ GET /testindex/_search
 
 The query returns two matching documents:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 2,
@@ -427,7 +400,6 @@ The query returns two matching documents:
   }
 }
 ```
-</details>
 
 The preceding query is equivalent to the following Boolean query:
 
@@ -481,12 +453,6 @@ GET testindex/_search
 
 The query returns the same documents as the query that uses the `+` and `-` operators. However, the relevance scores of the matching documents differ from the previous results:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 2,
@@ -525,7 +491,6 @@ The query returns the same documents as the query that uses the `+` and `-` oper
   }
 }
 ```
-</details>
 
 ### Grouping
 
@@ -544,12 +509,6 @@ GET testindex/_search
 {% include copy-curl.html %}
 
 The results contain the two matching documents:
-
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
 
 ```json
 {
@@ -589,7 +548,6 @@ The results contain the two matching documents:
   }
 }
 ```
-</details>
 
 You can also use grouping to boost subquery results or to target the specified field, for example `title:(gone AND wind) description:(historical film)^2`.
 
@@ -615,12 +573,6 @@ GET testindex/_search
 {% include copy-curl.html %}
 
 The response contains the matching document:
-
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
 
 ```json
 {
@@ -652,7 +604,6 @@ The response contains the matching document:
   }
 }
 ```
-</details>
 
 The preceding query is equivalent to the following query that does not provide the `fields` parameter:
 
@@ -690,12 +641,6 @@ GET /testindex/_search
 
 The `title.english` field uses the `english` analyzer, which stems `rises` to `rise`, so the response contains document 1:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 1,
@@ -725,7 +670,6 @@ The `title.english` field uses the `english` analyzer, which stems `rises` to `r
   }
 }
 ```
-</details>
 
 The preceding query is equivalent to the following query that does not provide the `fields` parameter (note that the `*` is escaped with `\\`):
 
@@ -760,12 +704,6 @@ GET testindex/_search
 
 Compare the score in the response to the score in the preceding `fields` example:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 2,
@@ -796,7 +734,6 @@ Compare the score in the response to the score in the preceding `fields` example
   }
 }
 ```
-</details>
 
 To boost all subfields of a field, specify the boost operator after the wildcard:
 
@@ -814,12 +751,6 @@ GET /testindex/_search
 {% include copy-curl.html %}
 
 The response contains document 1:
-
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
 
 ```json
 {
@@ -850,7 +781,6 @@ The response contains document 1:
   }
 }
 ```
-</details>
 
 ### Parameters for multiple field searches
 
@@ -909,12 +839,6 @@ GET /testindex/_search
 
 For this query, OpenSearch creates the following Boolean query: `(description:historical description:epic description:film)~2`. The response contains document 2:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 3,
@@ -945,7 +869,6 @@ For this query, OpenSearch creates the following Boolean query: `(description:hi
   }
 }
 ```
-</details>
 
 ### Minimum should match with multiple fields
 
@@ -972,12 +895,6 @@ GET /testindex/_search
 
 For this query, OpenSearch creates the following Boolean query: `((description:historical description:epic description:heroic) | (title:historical title:epic title:heroic))`. Document 2 matches because its `description` field contains at least one of the terms:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 1,
@@ -1008,7 +925,6 @@ For this query, OpenSearch creates the following Boolean query: `((description:h
   }
 }
 ```
-</details>
 
 If you add explicit operators (`AND` or `OR`) to the query terms, each term is considered a separate clause, to which the `minimum_should_match` parameter can be applied. For example, in the following query, `historical`, `epic`, and `heroic` are considered separate clauses:
 
@@ -1031,12 +947,6 @@ GET /testindex/_search
 
 For this query, OpenSearch creates the following Boolean query: `((description:historical | title:historical) (description:epic | title:epic) (description:heroic | title:heroic))~2`. The query matches at least two of the three clauses. Each clause represents a `dis_max` query on both the `title` and `description` fields for each term. Document 2 matches because its `description` field contains `historical` and `epic`:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 1,
@@ -1067,7 +977,6 @@ For this query, OpenSearch creates the following Boolean query: `((description:h
   }
 }
 ```
-</details>
 
 Alternatively, to ensure that `minimum_should_match` can be applied, you can set the `type` parameter to `cross_fields`. This indicates that the fields with the same analyzer should be grouped together when the input text is analyzed:
 
@@ -1091,12 +1000,6 @@ GET /testindex/_search
 
 For this query, OpenSearch creates the following Boolean query: `(blended(terms:[description:historical, title:historical]) blended(terms:[description:epic, title:epic]) blended(terms:[description:heroic, title:heroic]))~2`. Each clause is a blended query that searches for one term in both fields as if they were one field. The response contains document 2:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 1,
@@ -1127,7 +1030,6 @@ For this query, OpenSearch creates the following Boolean query: `(blended(terms:
   }
 }
 ```
-</details>
 
 However, if you use different analyzers, you must use explicit operators in the query to ensure that the `minimum_should_match` parameter is applied to each term.
 

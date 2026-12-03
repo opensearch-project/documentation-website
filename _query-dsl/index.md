@@ -138,12 +138,6 @@ GET users/_search
 
 Both documents match because they both contain the `user` token:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 6,
@@ -185,7 +179,6 @@ Both documents match because they both contain the `user` token:
   }
 }
 ```
-</details>
 
 To match the exact value, use a custom analyzer or map the field as `keyword`. For more information, see [Keyword field type]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/keyword/). For a list of characters that are treated as word boundaries, see [Word Boundaries](https://unicode.org/reports/tr29/#Word_Boundaries).
 

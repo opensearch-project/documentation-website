@@ -127,12 +127,6 @@ GET /my-vector-index/_search
 
 For the `l2` space type, the score is calculated as `1 / (1 + d)`, where `d` is the squared Euclidean distance. Document 1 contains the query vector itself, so its score is `1.0`:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 1,
@@ -169,7 +163,6 @@ For the `l2` space type, the score is calculated as `1 / (1 + d)`, where `d` is 
   }
 }
 ```
-</details>
 
 ## Example request: Nested fields
 
@@ -343,11 +336,7 @@ GET /my-vector-index/_search
 ```
 {% include copy-curl.html %}
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
+The response contains documents `5` and `6`, which are within the maximum distance of the query vector:
 
 ```json
 {
@@ -380,7 +369,6 @@ GET /my-vector-index/_search
   }
 }
 ```
-</details>
 
 ## Example request: Radial search with min_score
 
@@ -403,12 +391,6 @@ GET /my-vector-index/_search
 {% include copy-curl.html %}
 
 Only document 5 has a score of at least `0.95`:
-
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
 
 ```json
 {
@@ -436,7 +418,6 @@ Only document 5 has a score of at least `0.95`:
   }
 }
 ```
-</details>
 
 ## Specifying method parameters in the query
 
@@ -462,11 +443,7 @@ GET /my-vector-index/_search
 ```
 {% include copy-curl.html %}
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
+The response contains documents `1` and `2`:
 
 ```json
 {
@@ -499,7 +476,6 @@ GET /my-vector-index/_search
   }
 }
 ```
-</details>
 
 These parameters are dependent on the combination of engine and method used to create the index. The following sections provide information about the supported `method_parameters`.
 
@@ -596,12 +572,6 @@ GET /my-disk-index/_search
 
 The scores in the response are calculated using the full-precision vectors:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 6,
@@ -633,7 +603,6 @@ The scores in the response are calculated using the full-precision vectors:
   }
 }
 ```
-</details>
 
 ## Next steps
 

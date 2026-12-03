@@ -42,7 +42,7 @@ GET _search
 
 ## Examples
 
-The examples on this page use an index containing the following documents:
+In the following examples, you'll use the index that contains the following documents:
 
 ```json
 PUT testindex/_doc/1
@@ -209,12 +209,6 @@ GET testindex/_search
 
 The `english` analyzer removes the stopword `the` and performs stemming, producing the tokens `wind` and `rise`. Both tokens are in document 1, so it is returned in the results:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 1,
@@ -244,7 +238,6 @@ The `english` analyzer removes the stopword `the` and performs stemming, produci
   }
 }
 ```
-</details>
 
 ## Empty query
 
@@ -261,18 +254,11 @@ GET testindex/_analyze
 
 The response contains no tokens:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "tokens": []
 }
 ```
-</details>
 
 The `zero_terms_query` parameter specifies which documents to return when the analyzer removes all tokens. Set it to `all` to return all documents in the index or to `none` (default) to return no documents:
 
@@ -370,12 +356,6 @@ GET testindex/_search
 
 The token `wnid` matches `wind` and the query returns documents 1 and 2:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 2,
@@ -413,7 +393,6 @@ The token `wnid` matches `wind` and the query returns documents 1 and 2:
   }
 }
 ```
-</details>
 
 ### Prefix length
 
@@ -539,12 +518,6 @@ GET furniture/_search
 
 The query is rewritten as `sleeper OR (sofa AND bed)`, so it returns document 3 and document 5, which contains both `sofa` and `bed` but not as a phrase:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 1,
@@ -582,7 +555,6 @@ The query is rewritten as `sleeper OR (sofa AND bed)`, so it returns document 3 
   }
 }
 ```
-</details>
 
 To see how OpenSearch rewrites a query, use the [Validate Query API]({{site.url}}{{site.baseurl}}/api-reference/search-apis/validate/) with the `explain` parameter. For the preceding query, the explanation is `((+name:sofa +name:bed) name:sleeper)`.
 
@@ -605,12 +577,6 @@ GET furniture/_validate/query?explain
 
 The explanation shows a synonym query for `sofa` and `couch` with no fuzzy expansion:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "_shards": {
@@ -628,7 +594,6 @@ The explanation shows a synonym query for `sofa` and `couch` with no fuzzy expan
   ]
 }
 ```
-</details>
 
 Fuzziness still applies to the other terms in the query. For example, in the query `leathr sofa`, the term `leathr` is expanded to the fuzzy query `leathr~2`, while `sofa` is expanded only to its synonyms.
 

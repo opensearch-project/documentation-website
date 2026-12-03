@@ -53,12 +53,6 @@ GET movies/_search
 
 Both documents contain the term `wind`, so both are returned. Document 1 contains both terms and receives a higher relevance score:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 1,
@@ -96,7 +90,6 @@ Both documents contain the term `wind`, so both are returned. Document 1 contain
   }
 }
 ```
-</details>
 
 A [`term`]({{site.url}}{{site.baseurl}}/query-dsl/term/term/) query for `Wind` returns no results for the same index because term-level queries do not analyze the query string, and the index contains only the lowercase term `wind`.
 

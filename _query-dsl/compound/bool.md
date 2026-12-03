@@ -115,12 +115,6 @@ GET shakespeare/_search
 
 The response contains matching documents:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 8,
@@ -156,7 +150,6 @@ The response contains matching documents:
   }
 }
 ```
-</details>
 
 To identify which clauses matched each document, name each query using the `_name` parameter. For more information, see [Named queries]({{site.url}}{{site.baseurl}}/query-dsl/named-queries/).
 
@@ -219,12 +212,6 @@ GET shakespeare/_search
 
 The response contains a `matched_queries` array that lists the queries that matched each document:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 22,
@@ -264,7 +251,6 @@ The response contains a `matched_queries` array that lists the queries that matc
   }
 }
 ```
-</details>
 
 Removing the queries that are not in this list does not change the results. Examining which `should` clause matched helps you understand the relevance score of each result.
 
@@ -443,12 +429,6 @@ GET support-tickets/_search
 ```
 {% include copy-curl.html %}
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 2,
@@ -482,7 +462,6 @@ GET support-tickets/_search
   }
 }
 ```
-</details>
 
 The following query adds a `match_all` query in a `must` clause. The `match_all` query assigns a score of `1` to every document, so both open tickets receive a score of `1`:
 
@@ -504,12 +483,6 @@ GET support-tickets/_search
 }
 ```
 {% include copy-curl.html %}
-
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
 
 ```json
 {
@@ -544,7 +517,6 @@ GET support-tickets/_search
   }
 }
 ```
-</details>
 
 The following [`constant_score`]({{site.url}}{{site.baseurl}}/query-dsl/compound/constant-score/) query returns the same results as the preceding query. It assigns a score of `1` to every document that matches its filter:
 
@@ -563,12 +535,6 @@ GET support-tickets/_search
 }
 ```
 {% include copy-curl.html %}
-
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
 
 ```json
 {
@@ -603,6 +569,5 @@ GET support-tickets/_search
   }
 }
 ```
-</details>
 
 When the `must` clause contains a full-text query, the filter still does not change the score. For example, a `match` query for `login` in the `title` field assigns ticket 1 a score of `0.44583148`, whether or not the query also contains the `status` filter.
