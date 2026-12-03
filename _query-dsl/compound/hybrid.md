@@ -602,6 +602,8 @@ GET /tech-articles/_search
 ```
 {% include copy-curl.html %}
 
+In the response, the scores of the `should` clauses are summed and multiplied by each document's `popularity` value:
+
 <details markdown="block">
   <summary>
     Response

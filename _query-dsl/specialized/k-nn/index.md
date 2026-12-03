@@ -195,6 +195,8 @@ GET /my-vector-index/_search
 ```
 {% include copy-curl.html %}
 
+The response contains documents `1` and `3`. The `inner_hits` object for each document contains its matching nested objects:
+
 <details markdown="block">
   <summary>
     Response

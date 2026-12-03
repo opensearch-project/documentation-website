@@ -384,6 +384,8 @@ GET blogs/_search
 ```
 {% include copy-curl.html %}
 
+In the response, each of the four blog posts has a score of `2`:
+
 <details markdown="block">
   <summary>
     Response
@@ -721,6 +723,8 @@ GET blogs/_search
 ```
 {% include copy-curl.html %}
 
+The response contains the two matching blog posts, sorted by their calculated scores:
+
 <details markdown="block">
   <summary>
     Response
@@ -797,6 +801,8 @@ GET blogs/_search
 }
 ```
 {% include copy-curl.html %}
+
+The response contains the same scores as the preceding query:
 
 <details markdown="block">
   <summary>

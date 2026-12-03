@@ -429,6 +429,8 @@ GET support-tickets/_search
 ```
 {% include copy-curl.html %}
 
+The response contains both open tickets, each with a score of `0`:
+
 ```json
 {
   "took": 2,
@@ -484,6 +486,8 @@ GET support-tickets/_search
 ```
 {% include copy-curl.html %}
 
+The response contains both open tickets, each with a score of `1`:
+
 ```json
 {
   "took": 2,
@@ -535,6 +539,8 @@ GET support-tickets/_search
 }
 ```
 {% include copy-curl.html %}
+
+The response contains both open tickets, each with a score of `1`:
 
 ```json
 {
