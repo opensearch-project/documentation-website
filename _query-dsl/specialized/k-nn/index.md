@@ -36,7 +36,7 @@ Field | Data type | Required/Optional | Description
 `min_score` | Float | Optional | The minimum score threshold for search results. Must be greater than 0. Must be 1 or less unless the field uses the `innerproduct` space type. Specify exactly one of `k`, `max_distance`, or `min_score`. For more information, see [Radial search]({{site.url}}{{site.baseurl}}/vector-search/specialized-operations/radial-search-knn/).
 `filter` | Object | Optional | A filter to apply to the k-NN search. Filters can be used only with the `faiss` and `lucene` engines. For more information, see [Vector search with filters]({{site.url}}{{site.baseurl}}/vector-search/filter-search-knn/).
 `method_parameters` | Object | Optional | Additional parameters for fine-tuning the search:<br>- `ef_search` (Integer): The number of vectors to examine (for the `hnsw` method)<br>- `nprobes` (Integer): The number of buckets to examine (for the `ivf` method). For more information, see [Specifying method parameters in the query](#specifying-method-parameters-in-the-query).
-`rescore` | Object or Boolean | Optional | Parameters for configuring rescoring functionality:<br>- `oversample_factor` (Float): Controls how many candidate vectors are retrieved before rescoring. Valid values are in the `[1.0, 100.0]` range. Default is `false` for fields with `in_memory` mode (no rescoring) and enabled (with dynamic values) for fields with `on_disk` mode. In `on_disk` mode, the default `oversample_factor` is determined by the `compression_level`. For more information, see the [compression level table]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-memory-optimized/#rescoring-quantized-results-to-full-precision). To explicitly enable rescoring with the default `oversample_factor` of `1.0`, set `rescore` to `true`. For more information, see [Rescoring results](#rescoring-results).
+`rescore` | Object or Boolean | Optional | Parameters for configuring rescoring functionality:<br>- `oversample_factor` (Float): Controls how many candidate vectors are retrieved before rescoring. Valid values are in the `[1.0, 100.0]` range. Rescoring is enabled by default for fields with a `compression_level` of `4x` or higher, and the default `oversample_factor` is determined by the `compression_level`. Fields with a `compression_level` of `1x` or `2x` are not rescored by default. For more information, see the [compression level table]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-memory-optimized/#rescoring-quantized-results-to-full-precision). If you set `rescore` to `true`, the `oversample_factor` is determined by the vector dimension: `3.0` for fewer than 768 dimensions, `2.0` for 768--999 dimensions, and `1.0` for 1,000 or more dimensions. For more information, see [Rescoring results](#rescoring-results).
 `expand_nested_docs` | Boolean | Optional | When `true`, retrieves scores for all nested field documents within each parent document. Used with nested queries. For more information, see [Vector search with nested fields]({{site.url}}{{site.baseurl}}/vector-search/specialized-operations/nested-search-knn/).
 `ignore_unmapped` | Boolean | Optional | If `true`, the query returns no results for indexes in which the vector field is not mapped. If `false`, the query fails on any index in which the vector field is not mapped. Default is `false`.
 `boost` | Float | Optional | A multiplier applied to the relevance score of the query. Default is `1.0`.
@@ -510,7 +510,7 @@ You can fine-tune search by providing the `ef_search` and `oversample_factor` pa
 
 The `oversample_factor` parameter controls the factor by which the search oversamples the candidate vectors before ranking them. Using a higher oversample factor means that more candidates are considered before ranking, improving accuracy but also increasing search time. When selecting the `oversample_factor` value, consider the trade-off between accuracy and efficiency. For example, setting the `oversample_factor` to `2.0` doubles the number of candidates considered during the ranking phase, which may help achieve better results.
 
-Rescoring applies to vector fields that store quantized vectors, such as fields that use [disk-based vector search]({{site.url}}{{site.baseurl}}/vector-search/optimizing-storage/disk-based-vector-search/). The following request creates an index containing a vector field in `on_disk` mode:
+Rescoring applies to vector fields that store quantized vectors, such as fields that use [disk-based vector search]({{site.url}}{{site.baseurl}}/vector-search/optimizing-storage/disk-based-vector-search/). The following request creates an index containing a vector field that uses `32x` compression:
 
 ```json
 PUT /my-disk-index
@@ -524,7 +524,7 @@ PUT /my-disk-index
         "type": "knn_vector",
         "dimension": 8,
         "space_type": "l2",
-        "mode": "on_disk"
+        "compression_level": "32x"
       }
     }
   }

@@ -316,3 +316,75 @@ POST _bulk
 {% include copy-curl.html %}
 
 You can search the `target-field` field in the same way as any other `knn_vector` field.
+
+The IVF method divides the vectors into `nlist` lists (default `4`) and, at search time, examines only `nprobes` lists in each shard. Because `nprobes` defaults to `1`, a search might return fewer than `k` results. To examine more lists, set `nprobes` in the `method_parameters` of the query. The following request examines all four lists in each shard:
+
+```json
+GET /target-index/_search
+{
+  "query": {
+    "knn": {
+      "target-field": {
+        "vector": [2.5, 3.5, 5.6, 6.7],
+        "k": 2,
+        "method_parameters": {
+          "nprobes": 4
+        }
+      }
+    }
+  }
+}
+```
+{% include copy-curl.html %}
+
+The response contains three results, which is more than `k`:
+
+```json
+{
+  "took": 20,
+  "timed_out": false,
+  "_shards": {
+    "total": 3,
+    "successful": 3,
+    "skipped": 0,
+    "failed": 0
+  },
+  "hits": {
+    "total": {
+      "value": 3,
+      "relation": "eq"
+    },
+    "max_score": 1.0,
+    "hits": [
+      {
+        "_index": "target-index",
+        "_id": "2",
+        "_score": 1.0,
+        "_source": {
+          "target-field": [2.5, 3.5, 5.6, 6.7]
+        }
+      },
+      {
+        "_index": "target-index",
+        "_id": "4",
+        "_score": 0.1369863,
+        "_source": {
+          "target-field": [1.5, 5.5, 4.5, 6.4]
+        }
+      },
+      {
+        "_index": "target-index",
+        "_id": "1",
+        "_score": 0.1369863,
+        "_source": {
+          "target-field": [1.5, 5.5, 4.5, 6.4]
+        }
+      }
+    ]
+  }
+}
+```
+
+The number of results exceeds `k` because `k` limits the results of each segment separately, and the coordinating node merges the results from all shards. For more information, see [Number of returned results](#number-of-returned-results).
+
+Without `method_parameters`, the same query examines one list in each shard and returns only one result. For more information, see [Specifying method parameters in the query]({{site.url}}{{site.baseurl}}/query-dsl/specialized/k-nn/#specifying-method-parameters-in-the-query).

@@ -185,14 +185,11 @@ For information about the processor fields, see [Retrieval-augmented generation 
 
 RAG supplements the LLM knowledge with data stored in an index.
 
-First, create an index for this data and set its default search pipeline to the pipeline created in the previous step:
+First, create an index for this data:
 
 ```json
 PUT /my-rag-test-data
 {
-  "settings": {
-    "index.search.default_pipeline" : "rag-pipeline"
-  },
   "mappings": {
     "properties": {
       "text": {
@@ -239,7 +236,7 @@ You provide this `memory_id` in RAG search requests to store the messages in the
 
 ### Step 6: Use the pipeline for RAG
 
-To use the RAG pipeline, send a query to OpenSearch and provide additional parameters in the `generative_qa_parameters` object in the `ext` object.
+To use the RAG pipeline, send a query to OpenSearch, specify the pipeline in the `search_pipeline` query parameter, and provide additional parameters in the `generative_qa_parameters` object in the `ext` object.
 
 The `generative_qa_parameters` object supports the following parameters.
 
@@ -262,7 +259,7 @@ If your LLM has a token limit, set the `size` field in your query to limit the n
 An LLM cannot answer questions about events that occurred after its training data was collected. If you add current information as context, the LLM can generate a response. For example, you can ask the LLM about the population of the New York City metro area in 2023. The following request contains a `match` query and the LLM question. It provides the `memory_id` so that the message is stored in the memory:
 
 ```json
-GET /my-rag-test-data/_search
+GET /my-rag-test-data/_search?search_pipeline=rag-pipeline
 {
   "query": {
     "match": {
@@ -332,7 +329,7 @@ Because the context included a document containing the population of New York Ci
 Next, ask a follow-up question in the same conversation. Provide the same `memory_id` in the request:
 
 ```json
-GET /my-rag-test-data/_search
+GET /my-rag-test-data/_search?search_pipeline=rag-pipeline
 {
   "query": {
     "match": {

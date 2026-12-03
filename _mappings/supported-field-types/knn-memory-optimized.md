@@ -10,20 +10,22 @@ nav_order: 30
 
 # Memory-optimized vectors
 
-Vector search operations can be memory intensive, particularly when dealing with large-scale deployments. OpenSearch provides several strategies for optimizing memory usage while maintaining search performance. You can choose between different workload modes that prioritize either low latency or low cost, apply various compression levels to reduce memory footprint, or use alternative vector representations like byte or binary vectors. These optimization techniques allow you to balance memory consumption, search performance, and cost based on your specific use case requirements.
+Vector search operations can be memory intensive, particularly when dealing with large-scale deployments. OpenSearch provides several strategies for optimizing memory usage while maintaining search performance. You can apply compression levels that prioritize either low latency or low cost, or use alternative vector representations like byte or binary vectors. These optimization techniques allow you to balance memory consumption, search performance, and cost based on your specific use case requirements.
 
-## Vector workload modes
+## In-memory and disk-based search
 
-Vector search requires balancing search performance and operational costs. While in-memory search provides the lowest latency, [disk-based search]({{site.url}}{{site.baseurl}}/vector-search/optimizing-storage/disk-based-vector-search/) offers a more cost-effective approach by reducing memory usage, though it results in slightly higher search latency. To choose between these approaches, use the `mode` mapping parameter in your `knn_vector` field configuration. This parameter sets appropriate default values for k-NN parameters based on your priority: either low latency or low cost. For additional optimization, you can override these default parameter values in your k-NN field mapping.
+Vector search requires balancing search performance and operational costs. In-memory search provides the lowest latency. [Disk-based search]({{site.url}}{{site.baseurl}}/vector-search/optimizing-storage/disk-based-vector-search/) reduces memory usage and cost, with slightly higher search latency. To choose between these approaches, set the [`compression_level`](#compression-levels) mapping parameter in your `knn_vector` field configuration.
 
-OpenSearch supports the following vector workload modes.
+The following table lists the compression levels for each approach.
 
-| Mode    | Default engine | Description                                                                                                                                                                                                                                             |
+| Search type | Compression levels | Description |
 |:---|:---|:---|
-| `in_memory` (Default) | `faiss`        | Prioritizes low-latency search. This mode uses the `faiss` engine without any quantization applied. It is configured with the default parameter values for vector search in OpenSearch.                                                                 |
-| `on_disk`             | `faiss`        | Prioritizes low-cost vector search while maintaining strong recall. By default, the `on_disk` mode uses quantization and rescoring to execute a two-phase approach in order to retrieve the top neighbors. The `on_disk` mode supports only `float` and `half_float` vector types. |
+| In-memory | `1x` and `2x` | Prioritizes low-latency search. A field that doesn't specify a `compression_level` uses in-memory search with the `faiss` engine and no quantization. |
+| Disk-based | `4x`, `8x`, `16x`, and `32x` | Prioritizes low-cost search while maintaining strong recall. Disk-based search keeps quantized vectors in memory and full-precision vectors on disk. It uses a two-phase approach: it searches the quantized vectors and then rescores the results using the full-precision vectors. Disk-based search supports only `float` and `half_float` vectors. |
 
-To create a vector index that uses the `on_disk` mode for low-cost search, send the following request:
+For the `8x`, `16x`, and `32x` compression levels, the `ef_construction` and `ef_search` parameters default to `256`. You can override these default values in your k-NN field mapping.
+
+To create a vector index that uses disk-based search, set the `compression_level` to `32x`:
 
 ```json
 PUT test-index
@@ -39,13 +41,26 @@ PUT test-index
         "type": "knn_vector",
         "dimension": 3,
         "space_type": "l2",
-        "mode": "on_disk"
+        "compression_level": "32x"
       }
     }
   }
 }
 ```
 {% include copy-curl.html %}
+
+### The deprecated `mode` parameter
+
+Starting with OpenSearch 3.9, the `mode` mapping parameter is deprecated and will be removed in a future release. Specify the `compression_level` parameter instead.
+{: .warning}
+
+Existing mappings that explicitly set the `mode` parameter to `in_memory` or `on_disk` continue to function. An explicit `mode` value changes the field configuration in the following cases:
+
+- If you set `mode` to `on_disk` without a `compression_level`, the field uses 1-bit quantization: `32x` compression for `float` vectors and `16x` compression for `half_float` vectors.
+- If you set `mode` to `on_disk` and `compression_level` to `1x`, the field uses [memory-optimized search]({{site.url}}{{site.baseurl}}/vector-search/optimizing-storage/memory-optimized-search/). In this mode, the engine loads data on demand during search instead of loading all data into memory at once. This combination requires the `faiss` engine and applies even if the `index.knn.memory_optimized_search` setting is disabled.
+- If you set `mode` to `in_memory` and `compression_level` to `4x`, the field is not rescored by default. For more information, see [Rescoring quantized results to full precision](#rescoring-quantized-results-to-full-precision).
+
+In all other cases, an explicit `mode` value doesn't change the field configuration.
 
 ### Compression levels
 
@@ -60,23 +75,12 @@ The `compression_level` mapping parameter selects a quantization encoder that re
 | `16x`             | `faiss` and `lucene`                         | 2-bit                            | 1-bit                                 |
 | `32x`             | `faiss` and `lucene`                         | 1-bit                            | Not supported                         |
 
-For example, if a `compression_level` of `32x` is passed for a `float32` index of 768-dimensional vectors, the per-vector memory is reduced from `4 * 768 = 3072` bytes to `3072 / 32 = 96` bytes. Internally, binary quantization (which maps a `float` to a `bit`) may be used to achieve this compression.
+For example, if a `compression_level` of `32x` is passed for a `float32` index of 768-dimensional vectors, the per-vector memory is reduced from `4 * 768 = 3072` bytes to `3072 / 32 = 96` bytes. Internally, 1-bit quantization, which maps each `float` dimension to a single bit, achieves this compression.
 
 If you set the `compression_level` parameter, then you cannot specify an `encoder` in the `method` mapping. The `compression_level` parameter is supported only for `float` and [`half_float`](#half-float-vectors) vectors. For `half_float` vectors, the compression level is measured against their 16-bit baseline.
 {: .note}
 
-Enabling `on_disk` mode with a `1x` compression level activates [memory-optimized search]({{site.url}}{{site.baseurl}}/vector-search/optimizing-storage/memory-optimized-search/). In this mode, the engine loads data on demand during search instead of loading all data into memory at once.
-{: .important}
-
-The following table lists the default `compression_level` values for the available workload modes. For both data types, the `on_disk` default applies 1-bit quantization; the level differs because the compression factor is measured against the data type's storage size.
-
-| Mode | Default compression level for `float` | Default compression level for `half_float` |
-|:------------------|:-------------------------------|:-------------------------------|
-| `in_memory`       | `1x` | `1x` |
-| `on_disk`         | `32x` | `16x` |
-
-
-To create a vector field with a `compression_level` of `16x`, specify the `compression_level` parameter in the mappings. This parameter overrides the default compression level for the `on_disk` mode from `32x` to `16x`, producing higher recall and accuracy at the expense of a larger memory footprint:
+To create a vector field with a `compression_level` of `16x`, specify the `compression_level` parameter in the mappings. Compared to `32x`, the `16x` compression level produces higher recall and accuracy at the expense of a larger memory footprint:
 
 ```json
 PUT test-index
@@ -92,7 +96,6 @@ PUT test-index
         "type": "knn_vector",
         "dimension": 3,
         "space_type": "l2",
-        "mode": "on_disk",
         "compression_level": "16x"
       }
     }
@@ -105,18 +108,19 @@ PUT test-index
 
 To improve recall while maintaining the memory savings of quantization, you can use a two-phase search approach. In the first phase, `oversample_factor * k` results are retrieved from an index using quantized vectors and the scores are approximated. In the second phase, the full-precision vectors of those `oversample_factor * k` results are loaded into memory from disk, and scores are recomputed against the full-precision query vector. The results are then reduced to the top k.
 
-The default rescoring behavior is determined by the `mode` and `compression_level` of the backing k-NN vector field:
-
-- For `in_memory` mode, no rescoring is applied by default.
-- For `on_disk` mode, default rescoring is based on the configured `compression_level`. Each `compression_level` provides a default `oversample_factor`, specified in the following table.
+The default rescoring is determined by the `compression_level` of the backing k-NN vector field. Each `compression_level` provides a default `oversample_factor`, specified in the following table.
 
 | Compression level | Default rescore `oversample_factor` |
 |:------------------|:------------------------------------|
-| `32x` (default)   | 2.0                                 |
+| `32x`             | 2.0                                 |
 | `16x`             | 1.0                                 |
 | `8x`              | 1.0                                 |
-| `4x`              | 1.0                                 |
+| `4x`              | Depends on the vector dimension     |
 | `2x`              | No default rescoring                |
+
+For `4x` fields, the default `oversample_factor` is `3.0` for vectors with fewer than 768 dimensions, `2.0` for vectors with 768--999 dimensions, and `1.0` for vectors with 1,000 or more dimensions.
+
+If you explicitly set the deprecated `mode` parameter to `in_memory`, `4x` fields are not rescored by default.
 
 To explicitly apply rescoring, provide the `rescore` parameter in a query on a quantized index and specify the `oversample_factor`:
 
@@ -139,7 +143,7 @@ GET /my-vector-index/_search
 ```
 {% include copy-curl.html %}
 
-Alternatively, set the `rescore` parameter to `true` to use the default `oversample_factor` of `1.0`:
+Alternatively, set the `rescore` parameter to `true`. In this case, the `oversample_factor` is determined by the vector dimension: `3.0` for fewer than 768 dimensions, `2.0` for 768--999 dimensions, and `1.0` for 1,000 or more dimensions. This value replaces the field's default `oversample_factor`:
 
 ```json
 GET /my-vector-index/_search

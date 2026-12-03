@@ -126,7 +126,7 @@ PUT /_ingest/pipeline/nlp-ingest-pipeline
 
 ## Step 3: Create a vector index
 
-Create a vector index by setting `index.knn` to `true`. In the index, the `passage` field contains an image description, and the [`knn_vector`]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-vector/) field named `passage_embedding` contains the vector embedding of the text. The vector field `dimension` must match the dimensionality of the model you deployed in Step 1. Additionally, set the default ingest pipeline to the `nlp-ingest-pipeline` you created in the previous step:
+Create a vector index by setting `index.knn` to `true`. In the index, the `passage` field contains an image description, and the [`knn_vector`]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-vector/) field named `passage_embedding` contains the vector embedding of the text. The vector field `dimension` must match the dimensionality of the model you deployed in Step 1. Set the `space_type` to the similarity function that the model is trained for. The `msmarco-distilbert-base-tas-b` model is trained for inner product similarity, so use `innerproduct`. Additionally, set the default ingest pipeline to the `nlp-ingest-pipeline` you created in the previous step:
 
 ```json
 PUT /my-nlp-index
@@ -140,7 +140,7 @@ PUT /my-nlp-index
       "passage_embedding": {
         "type": "knn_vector",
         "dimension": 768,
-        "space_type": "l2"
+        "space_type": "innerproduct"
       },
       "passage": {
         "type": "text"
@@ -208,7 +208,7 @@ The response contains the matching documents:
 
 ```json
 {
-  "took": 194,
+  "took": 200,
   "timed_out": false,
   "_shards": {
     "total": 1,
@@ -221,12 +221,12 @@ The response contains the matching documents:
       "value": 3,
       "relation": "eq"
     },
-    "max_score": 0.015851952,
+    "max_score": 90.61972,
     "hits": [
       {
         "_index": "my-nlp-index",
         "_id": "1",
-        "_score": 0.015851952,
+        "_score": 90.61972,
         "_source": {
           "passage": "A man who is riding a wild horse in the rodeo is very near to falling off ."
         }
@@ -234,7 +234,7 @@ The response contains the matching documents:
       {
         "_index": "my-nlp-index",
         "_id": "2",
-        "_score": 0.015177961,
+        "_score": 89.07708,
         "_source": {
           "passage": "A rodeo cowboy , wearing a cowboy hat , is being thrown off of a wild white horse ."
         }
@@ -242,7 +242,7 @@ The response contains the matching documents:
       {
         "_index": "my-nlp-index",
         "_id": "3",
-        "_score": 0.01134773,
+        "_score": 85.137886,
         "_source": {
           "passage": "People line the stands which advertise Freemont 's orthopedics , a cowboy rides a light brown bucking bronco ."
         }

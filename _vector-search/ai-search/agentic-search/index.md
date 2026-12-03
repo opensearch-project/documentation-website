@@ -136,7 +136,7 @@ Create a `conversational` agent containing the `QueryPlanningTool`, which is req
 
 ### Create an agent with a conversation index memory
 
-The following request creates a `conversational` agent that uses a `conversation_index` memory. The `embedding_model_id` parameter is optional. Provide it if you want the agent to generate semantic (`neural`) queries:
+The following request creates a `conversational` agent that uses a `conversation_index` memory:
 
 ```json
 POST /_plugins/_ml/agents/_register
@@ -147,8 +147,7 @@ POST /_plugins/_ml/agents/_register
   "llm": {
     "model_id": "<model ID from step 3>",
     "parameters": {
-      "max_iteration": 15,
-      "embedding_model_id": "<embedding model ID for semantic search>"
+      "max_iteration": 15
     }
   },
   "memory": {
@@ -180,8 +179,7 @@ POST /_plugins/_ml/agents/_register
   "llm": {
     "model_id": "<model ID from step 3>",
     "parameters": {
-      "max_iteration": 15,
-      "embedding_model_id": "<embedding model ID for semantic search>"
+      "max_iteration": 15
     }
   },
   "memory": {
@@ -213,7 +211,7 @@ Both requests return the agent ID:
 
 ## Step 5: Create a search pipeline
 
-Create a search pipeline containing an [`agentic_query_translator`]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/agentic-query-translator-processor/) search request processor and provide the agent ID from the previous step:
+Create a search pipeline containing an [`agentic_query_translator`]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/agentic-query-translator-processor/) search request processor and provide the agent ID from the previous step. The `embedding_model_id` parameter is optional. Provide it if you want the agent to generate semantic (`neural`) queries:
 
 ```json
 PUT _search/pipeline/agentic-pipeline
@@ -221,13 +219,16 @@ PUT _search/pipeline/agentic-pipeline
   "request_processors": [
     {
       "agentic_query_translator": {
-        "agent_id": "<Agent ID from Step 4>"
+        "agent_id": "<Agent ID from Step 4>",
+        "embedding_model_id": "<embedding model ID for semantic search>"
       }
     }
   ]
 }
 ```
 {% include copy-curl.html %}
+
+For more information, see [Configuring agents for semantic search]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/neural-search/).
 
 ## Step 6: Search the index
 
