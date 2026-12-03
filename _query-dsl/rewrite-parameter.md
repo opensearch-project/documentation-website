@@ -6,24 +6,21 @@ nav_order: 85
 
 # Rewrite parameter
 
-Multi-term queries like `wildcard`, `prefix`, `regexp`, `fuzzy`, and `range` expand internally into sets of terms. The `rewrite` parameter allows you to control how these term expansions are executed and scored.
+Multi-term queries like `wildcard`, `prefix`, `regexp`, and `fuzzy` expand internally into sets of terms. The `rewrite` parameter allows you to control how these term expansions are executed and scored.
 
-When a multi-term query expands into many terms (for example, `prefix: "error*"` matching hundreds of terms), they are internally converted into `term` queries. This process can have the following drawbacks:
-
-* Exceed the `indices.query.bool.max_clause_count` limit (default is `1024`).
-* Affect how scores are calculated for matching documents.
-* Impact memory and latency depending on the rewrite method used.
+When a multi-term query expands into many terms (for example, `prefix: "error*"` matching hundreds of terms), they are internally converted into `term` queries. The resulting query can exceed the `indices.query.bool.max_clause_count` limit (default is `1024`), and the rewrite method affects how matching documents are scored and how much memory and time the query uses.
 
 The `rewrite` parameter gives you control over how multi-term queries behave internally.
 
 | Mode                        | Scores                                 | Performance | Notes                                         |
 | --------------------------- | -------------------------------------- | ----------- | --------------------------------------------- |
-| `constant_score`            | Same score for all matches             | Best        | Default mode, ideal for filters               |
-| `scoring_boolean`           | TF/IDF-based                           | Moderate    | Full relevance scoring                        |
+| `constant_score_blended`    | Same score for all matches             | Best        | Default for `wildcard`, `prefix`, and `regexp` |
+| `constant_score`            | Same score for all matches             | Best        | Ideal for filters                             |
+| `scoring_boolean`           | Relevance-based                        | Moderate    | Full relevance scoring                        |
 | `constant_score_boolean`    | Same score but with Boolean structure | Moderate    | Use with `must_not` or `minimum_should_match` |
-| `top_terms_N`               | TF/IDF on top N terms                  | Efficient   | Truncates expansion                           |
+| `top_terms_N`               | Relevance on top N terms               | Efficient   | Truncates expansion                           |
 | `top_terms_boost_N`         | Static boosts                          | Fast        | Less accurate                                 |
-| `top_terms_blended_freqs_N` | Blended score                          | Balanced    | Best scoring/efficiency trade-off              |
+| `top_terms_blended_freqs_N` | Blended score                          | Balanced    | Default for `fuzzy`, balances scoring and efficiency |
 
 
 ## Available rewrite methods
@@ -31,12 +28,14 @@ The `rewrite` parameter gives you control over how multi-term queries behave int
 The following table summarizes the available rewrite methods.
 
 | Rewrite method | Description |
-| [`constant_score`](#constant-score) | (Default) All expanded terms are evaluated together as a single unit, assigning the same score to every match. Matching documents are not scored individually, making it very efficient for filtering use cases. |
+|:---|:---|
+| [`constant_score_blended`](#constant-score-blended) | (Default for `wildcard`, `prefix`, and `regexp` queries) Assigns the same score to every match. Combines the approaches of `constant_score` and `constant_score_boolean` based on how many documents each term matches. |
+| [`constant_score`](#constant-score) | All expanded terms are evaluated together as a single unit, assigning the same score to every match. Matching documents are not scored individually, making it very efficient for filtering use cases. |
 | [`scoring_boolean`](#scoring-boolean) | Breaks the query into a Boolean `should` clause with one term query per match. Each result is scored individually based on relevance. |
-| [`constant_score_boolean`](#constant-score-boolean) | Similar to `scoring_boolean`, but all documents receive a fixed score regardless of term frequency. Maintains Boolean structure without TF/IDF weighting. |
-| [`top_terms_N`](#top-terms-n) | Restricts scoring and execution to the N most frequent terms. Reduces resource usage and prevents clause overload. |
+| [`constant_score_boolean`](#constant-score-boolean) | Similar to `scoring_boolean`, but all documents receive a fixed score regardless of term frequency. Maintains Boolean structure without relevance weighting. |
+| [`top_terms_N`](#top-terms-n) | Restricts scoring and execution to at most N of the expanded terms. Reduces resource usage and prevents clause overload. |
 | [`top_terms_boost_N`](#top-terms-boost-n) | Like `top_terms_N` but uses static boosting instead of full scoring. Offers performance improvements with simplified relevance. |
-| [`top_terms_blended_freqs_N`](#top-terms-blended-frequencies-n) | Chooses the top N matching terms and averages their document frequencies for scoring. Produces balanced scores without full term explosion. |
+| [`top_terms_blended_freqs_N`](#top-terms-blended-frequencies-n) | (Default for `fuzzy` queries, where N is the `max_expansions` value) Chooses the top N matching terms and averages their document frequencies for scoring. Produces balanced scores without full term explosion. |
 
 ## Boolean-based rewrite limits
 
@@ -51,7 +50,7 @@ This setting controls the maximum number of allowed Boolean `should` clauses (de
 For example, a wildcard, such as "error*", might expand to hundreds or thousands of matching terms, which could include "error", "errors", "error_log", "error404", and others. Each of these terms turns into a separate `term` query. If the number of terms exceeds the `indices.query.bool.max_clause_count` limit, the query fails:
 
 ```json
-POST /logs/_search
+GET /logs/_search
 {
   "query": {
     "wildcard": {
@@ -81,18 +80,17 @@ The query is expanded internally as follows:
 }
 ```
 
-## Constant score 
+## Constant score blended
 
-The default `constant_score` rewrite method wraps all expanded terms into a single query and skips the scoring phase entirely. This approach has the following characteristics:
+The `constant_score_blended` rewrite method is the default for `wildcard`, `prefix`, and `regexp` queries. Like `constant_score`, it assigns every matching document a `_score` of `1.0`. It runs the terms that match the most documents as individual term queries and collects the matches for the remaining terms into a single bit array. Searching the terms that match the most documents separately lets OpenSearch skip documents and stop early when possible.
 
-* Executes all term matches as a single [bit array](https://en.wikipedia.org/wiki/Bit_array) query.
-* Ignores scoring altogether; every document gets a `_score` of `1.0`.
-* Fastest option; ideal for filtering.
+Starting with OpenSearch 3.0, `constant_score_blended` is the default rewrite method for `wildcard`, `prefix`, and `regexp` queries. In earlier versions, the default is `constant_score`.
+{: .note}
 
-The following example runs a `wildcard` query using the default `constant_score` rewrite method to efficiently filter documents matching the pattern `warning*` in the `message` field:
+The following example runs a `wildcard` query using the default rewrite method:
 
 ```json
-POST /logs/_search
+GET /logs/_search
 {
   "query": {
     "wildcard": {
@@ -105,17 +103,35 @@ POST /logs/_search
 ```
 {% include copy-curl.html %}
 
+## Constant score
+
+The `constant_score` rewrite method wraps all expanded terms into a single query and skips the scoring phase entirely. It collects the documents that match any of the terms into a single [bit array](https://en.wikipedia.org/wiki/Bit_array), and every matching document receives a `_score` of `1.0`. Use this method for filtering.
+
+The following example runs a `wildcard` query using the `constant_score` rewrite method to filter documents matching the pattern `warning*` in the `message` field:
+
+```json
+GET /logs/_search
+{
+  "query": {
+    "wildcard": {
+      "message": {
+        "value": "warning*",
+        "rewrite": "constant_score"
+      }
+    }
+  }
+}
+```
+{% include copy-curl.html %}
+
 ## Scoring Boolean
 
-The `scoring_boolean` rewrite method breaks the expanded terms into separate `term` queries combined under a Boolean `should` clause. This approach works as follows:
-
-* Expands the wildcard into individual `term` queries inside a Boolean `should` clause.
-* Each document's score reflects how many terms it matches and the terms' frequency.
+The `scoring_boolean` rewrite method breaks the expanded terms into separate `term` queries combined under a Boolean `should` clause. Each document is scored individually, so its score depends on which terms it matches and how often those terms occur. Because each term becomes a clause, this method is subject to the `indices.query.bool.max_clause_count` limit.
 
 The following example uses a `scoring_boolean` rewrite configuration:
 
 ```json
-POST /logs/_search
+GET /logs/_search
 {
   "query": {
     "wildcard": {
@@ -131,16 +147,12 @@ POST /logs/_search
 
 ## Constant score Boolean
 
-The `constant_score_boolean` rewrite method uses the same Boolean structure as `scoring_boolean` but disables scoring, making it useful when clause logic is needed without relevance ranking. This method has the following characteristics:
-
-* Similar structure to `scoring_boolean`, but documents are not ranked.
-* All matching documents receive the same score.
-* Retains Boolean clause flexibility, such as using `must_not`, without ranking.
+The `constant_score_boolean` rewrite method uses the same Boolean structure as `scoring_boolean` but disables scoring, making it useful when you need Boolean clause logic, such as a `must_not` clause, without relevance ranking. All matching documents receive the same score.
 
 The following example query uses a `must_not` Boolean clause:
 
 ```json
-POST /logs/_search
+GET /logs/_search
 {
   "query": {
     "bool": {
@@ -179,16 +191,12 @@ This query is internally expanded as follows:
 
 ## Top terms N
 
-The `top_terms_N` method is one of several rewrite options designed to balance scoring accuracy and performance when expanding multi-term queries. It works as follows:
+The `top_terms_N` method is one of several rewrite options designed to balance scoring accuracy and performance when expanding multi-term queries. It selects at most N of the expanded terms, scores documents for those terms as `scoring_boolean` does, and ignores the remaining terms. For `fuzzy` queries, the selected terms are the ones closest to the search term. Use this method when you expect a large term expansion and want to limit the load.
 
-* Only the N most frequently matching terms are selected and scored.
-* Useful when you expect a large term expansion and want to limit the load.
-* Other valid terms are ignored to preserve performance.
-
-The following query uses the `top_terms_2` rewrite method to score only the two most frequent terms that match the `warning*` pattern in the `message` field:
+The following query uses the `top_terms_2` rewrite method to score at most two of the terms that match the `warning*` pattern in the `message` field:
 
 ```json
-POST /logs/_search
+GET /logs/_search
 {
   "query": {
     "wildcard": {
@@ -204,16 +212,12 @@ POST /logs/_search
 
 ## Top terms boost N
 
-The `top_terms_boost_N` rewrite method selects the top N matching terms and applies static `boost` values instead of computing full relevance scores. It works as follows:
-
-* Limits expansion to the top N terms like `top_terms_N`.
-* Rather than computing TF/IDF, it assigns a preset boost to each term.
-* Provides faster execution with predictable relevance weights.
+The `top_terms_boost_N` rewrite method selects the top N matching terms and scores each matching document using only the boost of the term it matches. Term frequency and document frequency don't affect the score, which makes the query faster and the scores predictable.
 
 The following example uses a `top_terms_boost_2` rewrite parameter:
 
 ```json
-POST /logs/_search
+GET /logs/_search
 {
   "query": {
     "wildcard": {
@@ -229,16 +233,12 @@ POST /logs/_search
 
 ## Top terms blended frequencies N
 
-The `top_terms_blended_freqs_N` rewrite method selects the top N matching terms and blends their document frequencies to produce more balanced relevance scores. This approach has the following characteristics:
-
-* Picks the top N matching terms and applies a blended frequency to all.
-* Blending makes scoring smoother across terms that differ in frequency.
-* Good trade-off when you want performance with realistic scoring.
+The `top_terms_blended_freqs_N` rewrite method selects the top N matching terms and blends their document frequencies to produce more balanced relevance scores. Because all selected terms are scored using the same blended document frequency, rare terms, such as misspellings matched by a `fuzzy` query, don't score higher than common terms. This method balances scoring quality and performance.
 
 The following example uses a `top_terms_blended_freqs_2` rewrite parameter:
 
 ```json
-POST /logs/_search
+GET /logs/_search
 {
   "query": {
     "wildcard": {

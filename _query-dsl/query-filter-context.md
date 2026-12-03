@@ -13,7 +13,7 @@ Queries consist of query clauses, which can be run in a [_filter context_](#filt
 
 ## Relevance score
 
-A _relevance score_ measures how well a document matches a query. It is a positive floating-point number that OpenSearch records in the `_score` metadata field for each document:
+A _relevance score_ measures how well a document matches a query. It is a non-negative floating-point number that OpenSearch records in the `_score` metadata field for each document:
 
 ```json
 "hits": [
@@ -82,7 +82,7 @@ A query clause in a filter context asks the question "_Does_ the document match 
 
 With a filter context, OpenSearch returns matching documents without calculating a relevance score. Thus, you should use a filter context for fields with exact values.
 
-To run a query clause in a filter context, pass it to a `filter` parameter. For example, the following Boolean query searches for posts published in 2025:
+To run a query clause in a filter context, pass it to a parameter that runs in a filter context, such as the `filter` or `must_not` parameter of a [Boolean query]({{site.url}}{{site.baseurl}}/query-dsl/compound/bool/), the `filter` parameter of a [constant score query]({{site.url}}{{site.baseurl}}/query-dsl/compound/constant-score/), or a [filter aggregation]({{site.url}}{{site.baseurl}}/aggregations/bucket/filter/). For example, the following Boolean query searches for posts published in 2025:
 
 ```json
 GET blog-posts/_search
