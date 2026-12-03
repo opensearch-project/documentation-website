@@ -9,14 +9,14 @@ redirect_from:
 
 # Creating a vector index
 
-Creating a vector index in OpenSearch involves a common core process with some variations depending on the type of vector search. This guide outlines the key elements shared across all vector indexes and the differences specific to supported use cases.
+A vector index stores vectors in `knn_vector` fields so that you can run vector search on them. All vector indexes share the same core configuration. The remaining configuration depends on whether you ingest vectors that you generate yourself or let OpenSearch generate embeddings from your data during ingestion.
 
 Before you start, review the options for generating embeddings to help you decide on the option suitable for your use case. For more information, see [Preparing vectors]({{site.url}}{{site.baseurl}}/vector-search/getting-started/vector-search-options/).
 {: .tip}
 
 ## Basic vector index
 
-To create a vector index, set the `index.knn` parameter to `true`in the `settings`:
+To create a vector index, set the `index.knn` setting to `true` in the index `settings` and define a `knn_vector` field:
 
 ```json
 PUT /test-index
@@ -30,10 +30,10 @@ PUT /test-index
         "type": "knn_vector",
         "dimension": 3,
         "space_type": "l2",
-        "mode": "on_disk",
+        "compression_level": "32x",
         "method": {
           "name": "hnsw"
-        }     
+        }
       }
     }
   }
@@ -41,40 +41,28 @@ PUT /test-index
 ```
 {% include copy-curl.html %}
 
+The preceding request configures the following elements of a vector index:
 
-Creating a vector index involves the following key steps:
-
-1. **Enable k-nearest neighbors (k-NN) search**:
-   Set `index.knn` to `true` in the index settings to enable k-NN search functionality.
-
-1. **Define a vector field**:
-   Specify the field that will store the vector data. When defining a `knn_vector` field in OpenSearch, you can select from different data types to balance storage requirements and performance. By default, k-NN vectors are float vectors, but you can also choose half-float, byte, or binary vectors for more efficient storage. For more information, see [k-NN vector]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-vector/).
-
-1. **Specify the dimension**:
-   Set the `dimension` property to match the size of the vectors used.
-
-1. (Optional) **Choose a space type**:
-   Select a distance metric for similarity comparisons, such as `l2` (Euclidean distance) or `cosinesimil`. For more information, see [Spaces]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-spaces/).
-
-1. (Optional) **Select a workload mode and/or compression level**:
-   Select a workload mode and/or compression level in order to optimize vector storage. For more information, see [Optimizing vector storage]({{site.url}}{{site.baseurl}}/vector-search/optimizing-storage/).
-
-1. (Optional, advanced) **Select a method**:
-   Configure the indexing method, such as HNSW or IVF, used to optimize vector search performance. For more information, see [Methods and engines]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-methods-engines/).
+1. The `index.knn` index setting enables k-nearest neighbors (k-NN) search for the index.
+1. The `knn_vector` field stores the vector data. By default, a `knn_vector` field stores float vectors. To reduce storage, you can set the field's `data_type` to `half_float`, `byte`, or `binary`. For more information, see [k-NN vector]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-vector/).
+1. The `dimension` parameter must match the number of dimensions in the vectors that you ingest.
+1. The optional `space_type` parameter specifies the distance metric for similarity comparisons, such as `l2` (Euclidean distance) or `cosinesimil`. For more information, see [Spaces]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-spaces/).
+1. The optional `compression_level` parameter reduces the memory that the vectors use. For more information, see [Optimizing vector storage]({{site.url}}{{site.baseurl}}/vector-search/optimizing-storage/).
+1. The optional `method` parameter specifies the indexing algorithm, such as HNSW or IVF. This is an advanced setting. For more information, see [Methods and engines]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-methods-engines/).
 
 ## Implementation options
 
-Based on your vector generation approach, choose one of the following implementation options:
+Based on how you generate vectors, choose one of the following implementation options:
 
-- [Store raw vectors or embeddings generated outside of OpenSearch](#storing-raw-vectors-or-embeddings-generated-outside-of-opensearch): Ingest pregenerated embeddings or raw vectors into your index for raw vector search.  
-- [Convert data to embeddings during ingestion](#converting-data-to-embeddings-during-ingestion): Ingest text that will be converted into vector embeddings in OpenSearch in order to perform semantic search using machine learning (ML) models. 
+- [Store raw vectors or embeddings generated outside of OpenSearch](#storing-raw-vectors-or-embeddings-generated-outside-of-opensearch): Ingest pregenerated embeddings or raw vectors into your index for raw vector search.
+- [Convert data to embeddings during ingestion](#converting-data-to-embeddings-during-ingestion): Ingest text that will be converted into vector embeddings in OpenSearch in order to perform semantic search using machine learning (ML) models.
 
 The following table summarizes key index configuration differences for the supported use cases.
 
-| Feature                  | Vector field type | Ingest pipeline | Transformation     | Use case   |
-|--------------------------|-----------------------|---------------------|-------------------------|-------------------------|
-| **Store raw vectors or embeddings generated outside of OpenSearch**   | [`knn_vector`]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-vector/)         | Not required        | Direct ingestion        | Raw vector search   |
-| **Convert data to embeddings during ingestion**      | [`knn_vector`]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-vector/)         | Required            | Auto-generated vectors  | AI search <br><br> Automating embedding generation reduces data preprocessing and provides a more managed vector search experience.     |
+| Option | Vector field type | Ingest pipeline | Transformation | Use case |
+| :--- | :--- | :--- | :--- | :--- |
+| Store raw vectors or embeddings generated outside of OpenSearch | [`knn_vector`]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-vector/) | Not required | Direct ingestion | Raw vector search |
+| Convert data to embeddings during ingestion | [`knn_vector`]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-vector/) | Required | Auto-generated vectors | AI search. Generating embeddings in OpenSearch reduces the data preprocessing that you need to perform. |
 
 ## Storing raw vectors or embeddings generated outside of OpenSearch
 
@@ -100,7 +88,7 @@ PUT /my-raw-vector-index
 
 ## Converting data to embeddings during ingestion
 
-To automatically generate embeddings during ingestion, configure an [ingest pipeline]({{site.url}}{{site.baseurl}}/api-reference/ingest-apis/index/) with the model ID of the embedding model. For more information about configuring a model, see [Integrating ML models]({{site.url}}{{site.baseurl}}/ml-commons-plugin/integrating-ml-models/).
+To automatically generate embeddings during ingestion, configure an [ingest pipeline]({{site.url}}{{site.baseurl}}/ingest-pipelines/) containing the model ID of the embedding model. For more information about configuring a model, see [Integrating ML models]({{site.url}}{{site.baseurl}}/ml-commons-plugin/integrating-ml-models/).
 
 Specify the `field_map` to define the source field for input text and the target field for storing embeddings. In this example, text from the `input_text` field is converted into embeddings and stored in `output_embedding`:
 
@@ -111,7 +99,7 @@ PUT /_ingest/pipeline/auto-embed-pipeline
   "processors": [
     {
       "text_embedding": {
-        "model_id": "mBGzipQB2gmRjlv_dOoB",
+        "model_id": "<model_id>",
         "field_map": {
           "input_text": "output_embedding"
         }
@@ -122,9 +110,9 @@ PUT /_ingest/pipeline/auto-embed-pipeline
 ```
 {% include copy-curl.html %}
 
-For more information, see [Text embedding processor]({{site.url}}{{site.baseurl}}/api-reference/ingest-apis/processors/text-embedding/).
+For more information, see [Text embedding processor]({{site.url}}{{site.baseurl}}/ingest-pipelines/processors/text-embedding/).
 
-When creating an index, specify the pipeline as the `default_pipeline`. Ensure that `dimension` matches the dimensionality of the model configured in the pipeline:
+When creating an index, specify the pipeline as the `default_pipeline`. Set the `dimension` parameter to the number of dimensions in the embeddings that the model generates. The following example uses a model that generates 768-dimensional embeddings:
 
 ```json
 PUT /my-ai-search-index
@@ -150,7 +138,7 @@ PUT /my-ai-search-index
 
 ## Working with sparse vectors
 
-OpenSearch also supports sparse vectors. For more information, see [Neural sparse search]({{site.url}}{{site.baseurl}}/vector-search/ai-search/neural-sparse-search/).
+OpenSearch also supports sparse vectors, which you store in `rank_features` or `sparse_vector` fields. For more information, see [Neural sparse search]({{site.url}}{{site.baseurl}}/vector-search/ai-search/neural-sparse-search/).
 
 ## Next steps
 

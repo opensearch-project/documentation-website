@@ -11,7 +11,7 @@ redirect_from:
 
 # Semantic search
 
-Semantic search considers the context and intent of a query. In OpenSearch, semantic search is facilitated by text embedding models. Semantic search creates a dense vector (a list of floats) and ingests data into a vector index. 
+Semantic search considers the context and intent of a query. In OpenSearch, semantic search uses a text embedding model to convert text into a dense vector (a list of floats). At ingestion time, OpenSearch generates a vector for each document and stores it in a vector index. At search time, OpenSearch converts the query text into a vector and returns the documents whose vectors are closest to the query vector.
 
 **PREREQUISITE**<br>
 Before using semantic search, you must set up a text embedding model. For more information, see [Choosing a model]({{site.url}}{{site.baseurl}}/ml-commons-plugin/integrating-ml-models/#choosing-a-model).
@@ -32,9 +32,9 @@ To manually configure semantic search, follow these steps:
 
 ### Step 1: Create an ingest pipeline
 
-To generate vector embeddings, you need to create an [ingest pipeline]({{site.url}}{{site.baseurl}}/api-reference/ingest-apis/index/) that contains a [`text_embedding` processor]({{site.url}}{{site.baseurl}}/api-reference/ingest-apis/processors/text-embedding/), which will convert the text in a document field to vector embeddings. The processor's `field_map` determines the input fields from which to generate vector embeddings and the output fields in which to store the embeddings.
+To generate vector embeddings, create an [ingest pipeline]({{site.url}}{{site.baseurl}}/api-reference/ingest-apis/index/) that contains a [`text_embedding` processor]({{site.url}}{{site.baseurl}}/api-reference/ingest-apis/processors/text-embedding/), which converts the text in a document field to vector embeddings. The processor's `field_map` determines the input fields from which to generate vector embeddings and the output fields in which to store the embeddings.
 
-The following example request creates an ingest pipeline where the text from `passage_text` will be converted into text embeddings and the embeddings will be stored in `passage_embedding`:
+The following example request creates an ingest pipeline that converts the text from `passage_text` to text embeddings and stores the embeddings in `passage_embedding`. Replace the model ID with the ID of your text embedding model:
 
 ```json
 PUT /_ingest/pipeline/nlp-ingest-pipeline
@@ -54,13 +54,13 @@ PUT /_ingest/pipeline/nlp-ingest-pipeline
 ```
 {% include copy-curl.html %}
 
-To split long text into passages, use the `text_chunking` ingest processor before the `text_embedding` processor. For more information, see [Text chunking]({{site.url}}{{site.baseurl}}/search-plugins/text-chunking/).
+To split long text into passages, use the `text_chunking` ingest processor before the `text_embedding` processor. For more information, see [Text chunking]({{site.url}}{{site.baseurl}}/vector-search/ingesting-data/text-chunking/).
 
 ### Step 2: Create an index for ingestion
 
-In order to use the text embedding processor defined in your pipeline, create a vector index, adding the pipeline created in the previous step as the default pipeline. Ensure that the fields defined in the `field_map` are mapped as correct types. Continuing with the example, the `passage_embedding` field must be mapped as a k-NN vector with a dimension that matches the model dimension. Similarly, the `passage_text` field should be mapped as `text`.
+To use the text embedding processor defined in your pipeline, create a vector index and set the pipeline created in the previous step as the default ingest pipeline. Map the fields defined in the `field_map` as the correct types. In this example, map the `passage_embedding` field as a `knn_vector` with a `dimension` that matches the model's embedding dimension, and map the `passage_text` field as `text`.
 
-The following example request creates a vector index that is set up with a default ingest pipeline:
+The following example request creates a vector index that uses the ingest pipeline as its default pipeline. The `dimension` is `768`, which matches the `huggingface/sentence-transformers/msmarco-distilbert-base-tas-b` model:
 
 ```json
 PUT /my-nlp-index
@@ -93,7 +93,7 @@ PUT /my-nlp-index
 ```
 {% include copy-curl.html %}
 
-For more information about creating a vector index and its supported methods, see [Creating a vector index]({{site.url}}{{site.baseurl}}/search-plugins/knn/knn-index/).
+For more information about creating a vector index and its supported methods, see [Creating a vector index]({{site.url}}{{site.baseurl}}/vector-search/creating-vector-index/).
 
 ### Step 3: Ingest documents into the index
 
@@ -121,9 +121,9 @@ Before the document is ingested into the index, the ingest pipeline runs the `te
 
 ### Step 4: Search the index
 
-To perform a vector search on your index, use the `neural` query clause in a [Query DSL]({{site.url}}{{site.baseurl}}/query-dsl/) query. To limit the search to documents that match a condition, use a [vector search filter]({{site.url}}{{site.baseurl}}/vector-search/filter-search-knn/index/).
+To run a semantic search, use a [`neural`]({{site.url}}{{site.baseurl}}/query-dsl/specialized/neural/) query. OpenSearch generates an embedding from the query text using the specified model and searches the vector field for the `k` nearest documents. To limit the search to documents that match a condition, use a [vector search filter]({{site.url}}{{site.baseurl}}/vector-search/filter-search-knn/index/).
 
-The following example request uses a Boolean query to combine two query clauses---a neural query and a `match` query. The `script_score` query assigns custom weights to the query clauses:
+The following example request uses a Boolean query to combine a `neural` query and a `match` query. Each clause is wrapped in a `script_score` query that multiplies the clause's score by a custom weight:
 
 ```json
 GET /my-nlp-index/_search
@@ -213,14 +213,14 @@ The response contains both documents, sorted by the combined score of the two cl
 }
 ```
 
-To create the ingest pipeline and index in one step, you can use the [semantic search workflow template]({{site.url}}{{site.baseurl}}/vector-search/ai-search/workflows/workflow-templates/#semantic-search).
+To create the ingest pipeline and index in one step, use the [semantic search workflow template]({{site.url}}{{site.baseurl}}/vector-search/ai-search/workflows/workflow-templates/#semantic-search).
 {: .tip}
 
 ### Setting a default model on an index or field
 
-A [`neural`]({{site.url}}{{site.baseurl}}/query-dsl/specialized/neural/) query requires a model ID for generating vector embeddings. To eliminate passing the model ID with each neural query request, you can set a default model on a vector index or a field. 
+A `neural` query requires a model ID for generating vector embeddings. To avoid passing the model ID in each `neural` query, you can set a default model for a vector index or a field.
 
-First, create a [search pipeline]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/index/) with a [`neural_query_enricher`]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/neural-query-enricher/) request processor. To set a default model for an index, provide the model ID in the `default_model_id` parameter. To set a default model for a specific field, provide the field name and the corresponding model ID in the `neural_field_default_id` map. If you provide both `default_model_id` and `neural_field_default_id`, `neural_field_default_id` takes precedence:
+First, create a [search pipeline]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/index/) with a [`neural_query_enricher`]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/neural-query-enricher/) request processor. To set a default model for an index, provide the model ID in the `default_model_id` parameter. To set a default model for a specific field, provide the field name and the corresponding model ID in the `neural_field_default_id` map. If you provide both `default_model_id` and `neural_field_default_id`, `neural_field_default_id` takes precedence for the fields it lists. A model ID specified in the query takes precedence over both:
 
 ```json
 PUT /_search/pipeline/default_model_pipeline 
@@ -240,7 +240,7 @@ PUT /_search/pipeline/default_model_pipeline
 ```
 {% include copy-curl.html %}
 
-Then set the default model for your index:
+Then set the search pipeline as the default search pipeline for your index:
 
 ```json
 PUT /my-nlp-index/_settings
@@ -276,7 +276,7 @@ The response contains both documents:
 
 ```json
 {
-  "took" : 41,
+  "took" : 156,
   "timed_out" : false,
   "_shards" : {
     "total" : 1,
@@ -289,12 +289,12 @@ The response contains both documents:
       "value" : 2,
       "relation" : "eq"
     },
-    "max_score" : 1.22762,
+    "max_score" : 0.032846622,
     "hits" : [
       {
         "_index" : "my-nlp-index",
         "_id" : "2",
-        "_score" : 1.22762,
+        "_score" : 0.032846622,
         "_source" : {
           "passage_text" : "Hi planet",
           "id" : "s2"
@@ -303,7 +303,7 @@ The response contains both documents:
       {
         "_index" : "my-nlp-index",
         "_id" : "1",
-        "_score" : 1.2251667,
+        "_score" : 0.0312111,
         "_source" : {
           "passage_text" : "Hello world",
           "id" : "s1"
@@ -316,11 +316,11 @@ The response contains both documents:
 
 ## Using a semantic field
 
-To manually configure semantic search using a `semantic` field, follow these steps. For more information, including about limitations when using `semantic` fields, see [Semantic field type]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/semantic/). 
+To configure semantic search using a `semantic` field, follow these steps. For more information, including the limitations of `semantic` fields, see [Semantic field type]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/semantic/). 
 
 ### Step 1: Create an index with a semantic field
 
-Create an index and specify the `model_id` in the `semantic` field. In this example, the `semantic` field is `passage_text`. OpenSearch automatically creates the corresponding embedding field based on the model configuration. An ingest pipeline is not required---OpenSearch automatically generates the embeddings using the specified model during indexing:
+Create an index and specify the `model_id` in the `semantic` field. In this example, the `semantic` field is `passage_text`, and the model is `huggingface/sentence-transformers/all-MiniLM-L6-v2`. OpenSearch creates the corresponding embedding field based on the model configuration and generates the embeddings at ingestion time, so you don't need to create an ingest pipeline:
 
 ```json
 PUT /my-nlp-index
@@ -343,14 +343,14 @@ PUT /my-nlp-index
 ```
 {% include copy-curl.html %}
 
-After creating the index, you can retrieve its mapping to verify that the embedding field was automatically created:
+To verify that OpenSearch created the embedding field, retrieve the index mapping:
 
 ```json
 GET /my-nlp-index/_mapping
 ```
 {% include copy-curl.html %}
 
-The response shows the automatically created `passage_text_semantic_info` field:
+The response contains the `passage_text_semantic_info` field, which OpenSearch created. The `dimension` and `space_type` of the `embedding` field are taken from the model configuration:
 
 ```json
 {
@@ -414,7 +414,7 @@ PUT /my-nlp-index/_doc/1
 ```
 {% include copy-curl.html %}
 
-Before the document is ingested into the index, OpenSearch runs a built-in ingest pipeline that generates embeddings and stores them in the `passage_text_semantic_info.embedding` field. To verify that the embedding is generated properly, retrieve the document:
+Before the document is ingested into the index, OpenSearch generates an embedding and stores it in the `embedding` field of the `passage_text_semantic_info` object. To verify that the embedding was generated, retrieve the document:
 
 ```json
 GET /my-nlp-index/_doc/1
@@ -440,7 +440,7 @@ The response contains the generated embedding in the `passage_text_semantic_info
         "type": "TEXT_EMBEDDING"
       },
       "embedding": [
-        -0.034477286,
+        -0.034477267,
         ...
       ]
     },
@@ -451,7 +451,7 @@ The response contains the generated embedding in the `passage_text_semantic_info
 
 ### Step 3: Search the index
 
-To query the embedding of the `semantic` field, provide the `semantic` field's name (in this example, `passage_text`) and the query text. There's no need to specify the `model_id`---OpenSearch automatically retrieves it from the field's configuration in the index mapping and rewrites the query to target the underlying embedding field:
+To search a `semantic` field, provide the field name (in this example, `passage_text`) and the query text in a `neural` query. You don't need to specify the `model_id`. OpenSearch reads the model ID from the field mapping and runs the query against the embedding field:
 
 ```json
 GET /my-nlp-index/_search
@@ -489,12 +489,12 @@ The response contains the matching document:
       "value": 1,
       "relation": "eq"
     },
-    "max_score": 0.7564365,
+    "max_score": 0.75643647,
     "hits": [
       {
         "_index": "my-nlp-index",
         "_id": "1",
-        "_score": 0.7564365,
+        "_score": 0.75643647,
         "_source": {
           "passage_text": "Hello world",
           "id": "s1"
@@ -508,4 +508,4 @@ The response contains the matching document:
 ## Next steps
 
 - To limit search results to documents that match a condition, see [Filtering vector search results]({{site.url}}{{site.baseurl}}/vector-search/filter-search-knn/index/).
-- To learn how to build AI search applications, explore our [semantic search tutorials]({{site.url}}{{site.baseurl}}/vector-search/tutorials/semantic-search/).
+- To learn how to build AI search applications, see the [semantic search tutorials]({{site.url}}{{site.baseurl}}/tutorials/vector-search/semantic-search/).
