@@ -43,7 +43,7 @@ PUT /test-index
 
 ## Optimizing vector storage
 
-To optimize vector storage, you can specify a [vector workload mode]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-memory-optimized/#vector-workload-modes) as `in_memory` (which optimizes for lowest latency) or `on_disk` (which optimizes for lowest cost). The `on_disk` mode reduces memory usage. Optionally, you can specify a [`compression_level`]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-memory-optimized/#compression-levels) to fine-tune the vector memory consumption:
+To optimize vector storage, specify a [`compression_level`]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-memory-optimized/#compression-levels). The `1x` and `2x` levels use in-memory search, which optimizes for lowest latency. Levels of `4x` and higher use disk-based search, which reduces memory usage and optimizes for lowest cost. For more information, see [In-memory and disk-based search]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-memory-optimized/#in-memory-and-disk-based-search). The following request creates a field that compresses vectors by a factor of 16:
 
 
 ```json
@@ -60,7 +60,6 @@ PUT test-index
         "type": "knn_vector",
         "dimension": 3,
         "space_type": "l2",
-        "mode": "on_disk",
         "compression_level": "16x"
       }
     }
@@ -168,7 +167,7 @@ Parameter | Data type | Description
 `dimension` | Integer | The size of the vectors used. Valid values are in the [1, 16,000] range. Required.
 `data_type` | String | The data type of the vector elements. Valid values are `binary`, `byte`, `float`, and `half_float`. Optional. Default is `float`.
 `space_type` | String | The vector space used to calculate the distance between vectors. Valid values are `l1`, `l2`, `linf`, `cosinesimil`, `innerproduct`, `hamming`, and `hammingbit`. Not every method/engine combination supports each of the spaces. For a list of supported spaces, see the section for a specific engine. Note: This value can also be specified within the `method`. Optional. For more information, see [Spaces]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-spaces/). 
-`mode` | String | Sets appropriate default values for k-NN parameters based on your priority: either low latency or low cost. Valid values are `in_memory` and `on_disk`. Optional. Default is `in_memory`. For more information, see [Memory-optimized vectors]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-memory-optimized/). 
+`mode` | String | Deprecated. Specify `compression_level` instead. Valid values are `in_memory` and `on_disk`. Optional. For more information, see [The `mode` parameter]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-memory-optimized/#the-mode-parameter). 
 `compression_level` | String | Selects a quantization encoder that reduces vector memory consumption by the given factor. Valid values are `1x`, `2x`, `4x`, `8x`, `16x`, and `32x`. Optional. For more information, see [Memory-optimized vectors]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-memory-optimized/). 
 `method` | Object | The algorithm used for organizing vector data at indexing time and searching it at search time. Used when the ANN algorithm does not require training. Optional. For more information, see [Methods and engines]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-methods-engines/). 
 `model_id` | String | The model ID of a trained model. Used when the ANN algorithm requires training. See [Model IDs](#model-ids). Optional.

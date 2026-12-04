@@ -7,7 +7,7 @@ nav_order: 30
 
 # Generating embeddings automatically
 
-You can generate embeddings dynamically during ingestion within OpenSearch. This method provides a simplified workflow by converting data to vectors automatically.
+OpenSearch can generate vector embeddings for you. You configure an embedding model and an ingest pipeline, and OpenSearch converts text to vectors when you ingest documents and when you run queries.
 
 ## Prerequisites
 
@@ -26,7 +26,7 @@ PUT _cluster/settings
 
 ### Choose an ML model
 
-Generating embeddings automatically requires configuring a language model that will convert text to embeddings both at ingestion time and query time. 
+Generating embeddings automatically requires a language model that converts text to embeddings both at ingestion time and at query time.
 
 When selecting a model, you have the following options:
 
@@ -36,15 +36,15 @@ When selecting a model, you have the following options:
 
 - Connect to a foundation model hosted on an external platform. For more information, see [Connecting to remote models]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/index/).
 
-In this example, you'll use the [DistilBERT](https://huggingface.co/docs/transformers/model_doc/distilbert) model from Hugging Face, which is one of the [pretrained models]({{site.url}}{{site.baseurl}}/ml-commons-plugin/pretrained-models/#sentence-transformers) available in OpenSearch. For more information, see [Integrating ML models]({{site.url}}{{site.baseurl}}/ml-commons-plugin/integrating-ml-models/).
+In this example, you'll use the `msmarco-distilbert-base-tas-b` model, a [DistilBERT](https://huggingface.co/docs/transformers/model_doc/distilbert)-based model from Hugging Face that is one of the [pretrained models]({{site.url}}{{site.baseurl}}/ml-commons-plugin/pretrained-models/#sentence-transformers) available in OpenSearch. For more information, see [Integrating ML models]({{site.url}}{{site.baseurl}}/ml-commons-plugin/integrating-ml-models/).
 
-Take note of the dimensionality of the model because you'll need it when you set up a vector index.
+Take note of the dimensionality of the model because you'll need it when you create a vector index. The `msmarco-distilbert-base-tas-b` model generates 768-dimensional embeddings.
 {: .important}
 
-**Token limits and truncation**: Text embedding models have maximum token limits (typically 512 tokens for BERT-based models). When a document exceeds this limit, the model automatically truncates the text, and the truncated content is not represented in the embeddings. This can significantly impact search relevance because documents may not be returned in search results if the relevant content was truncated. To avoid this issue, split long documents into smaller chunks before generating embeddings. 
+Text embedding models have a maximum input length, typically 512 tokens for BERT-based models. If a document exceeds this limit, the text is truncated, and the truncated content is not represented in the embedding. As a result, a search may not return a document if its relevant content was truncated. To avoid this, split long documents into shorter passages before generating embeddings. For more information, see [Text chunking]({{site.url}}{{site.baseurl}}/vector-search/ingesting-data/text-chunking/).
 {: .warning}
 
-## Step 1: Register and deploy the model 
+## Step 1: Register and deploy the model
 
 To register and deploy the model, send the following request:
 
@@ -62,41 +62,41 @@ Registering a model is an asynchronous task. OpenSearch returns a task ID for th
 
 ```json
 {
-  "task_id": "aFeif4oB5Vm0Tdw8yoN7",
+  "task_id": "LZfiPKIBK1VLdC00DBXK",
   "status": "CREATED"
 }
 ```
 
-You can check the status of the task by using the [Get ML Task API]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/tasks-apis/get-task/):
+To check the status of the task, use the [Get ML Task API]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/tasks-apis/get-task/):
 
 ```json
-GET /_plugins/_ml/tasks/aFeif4oB5Vm0Tdw8yoN7
+GET /_plugins/_ml/tasks/LZfiPKIBK1VLdC00DBXK
 ```
 {% include copy-curl.html %}
 
-Once the task is complete, the task state will change to `COMPLETED` and the ML Tasks API response will contain a model ID for the registered model:
+When the task completes, its `state` changes to `COMPLETED`, and the response contains the ID of the registered model:
 
 ```json
 {
-  "model_id": "aVeif4oB5Vm0Tdw8zYO2",
+  "model_id": "MJfiPKIBK1VLdC00DhVE",
   "task_type": "REGISTER_MODEL",
   "function_name": "TEXT_EMBEDDING",
   "state": "COMPLETED",
   "worker_node": [
-    "4p6FVOmJRtu3wehDD74hzQ"
+    "6It0uQ1AR06IDC4nMstPQw"
   ],
-  "create_time": 1694358489722,
-  "last_update_time": 1694358499139,
+  "create_time": 1796317777096,
+  "last_update_time": 1796317838118,
   "is_async": true
 }
 ```
 
-You'll need the model ID in order to use this model for several of the following steps.
+You'll need the model ID in the following steps.
 
 The register task completes before the model finishes deploying. Before you continue, check the model state using the [Get Model API]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/model-apis/get-model/):
 
 ```json
-GET /_plugins/_ml/models/aVeif4oB5Vm0Tdw8zYO2
+GET /_plugins/_ml/models/MJfiPKIBK1VLdC00DhVE
 ```
 {% include copy-curl.html %}
 
@@ -104,7 +104,7 @@ Continue to the next step after the `model_state` in the response changes from `
 
 ## Step 2: Create an ingest pipeline
 
-First, you need to create an [ingest pipeline]({{site.url}}{{site.baseurl}}/api-reference/ingest-apis/index/) that contains one processor: a task that transforms document fields before documents are ingested into an index. You'll set up a `text_embedding` processor that creates vector embeddings from text. You'll need the `model_id` of the model you set up in the previous section and a `field_map`, which specifies the name of the field from which to take the text (`passage`) and the name of the field in which to record embeddings (`passage_embedding`):
+Create an [ingest pipeline]({{site.url}}{{site.baseurl}}/api-reference/ingest-apis/index/) that contains a `text_embedding` processor. A processor transforms document fields before the documents are stored in an index. The `text_embedding` processor generates vector embeddings from text. In the processor, provide the `model_id` of the model you deployed in the previous step and a `field_map`. The `field_map` maps the field containing the text (`passage`) to the field in which to store the embeddings (`passage_embedding`):
 
 ```json
 PUT /_ingest/pipeline/nlp-ingest-pipeline
@@ -113,7 +113,7 @@ PUT /_ingest/pipeline/nlp-ingest-pipeline
   "processors": [
     {
       "text_embedding": {
-        "model_id": "aVeif4oB5Vm0Tdw8zYO2",
+        "model_id": "MJfiPKIBK1VLdC00DhVE",
         "field_map": {
           "passage": "passage_embedding"
         }
@@ -126,8 +126,7 @@ PUT /_ingest/pipeline/nlp-ingest-pipeline
 
 ## Step 3: Create a vector index
 
-Now you'll create a vector index by setting `index.knn` to `true`. In the index, the field named `passage` contains an image description, and a [`knn_vector`]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-vector/) field named `passage_embedding` contains the vector embedding of the text. The vector field `dimension` must match the dimensionality of the model you configured in Step 1. Additionally, set the default ingest pipeline to the `nlp-ingest-pipeline` you created in the previous step:
-
+Create a vector index by setting `index.knn` to `true`. In the index, the `passage` field contains an image description, and the [`knn_vector`]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-vector/) field named `passage_embedding` contains the vector embedding of the text. The vector field `dimension` must match the dimensionality of the model you deployed in Step 1. Set the `space_type` to the similarity function that the model is trained for. The `msmarco-distilbert-base-tas-b` model is trained for inner product similarity, so use `innerproduct`. Additionally, set the default ingest pipeline to the `nlp-ingest-pipeline` you created in the previous step:
 
 ```json
 PUT /my-nlp-index
@@ -141,7 +140,7 @@ PUT /my-nlp-index
       "passage_embedding": {
         "type": "knn_vector",
         "dimension": 768,
-        "space_type": "l2"
+        "space_type": "innerproduct"
       },
       "passage": {
         "type": "text"
@@ -152,11 +151,9 @@ PUT /my-nlp-index
 ```
 {% include copy-curl.html %}
 
-Setting up a vector index allows you to later perform a vector search on the `passage_embedding` field.
-
 ## Step 4: Ingest documents into the index
 
-In this step, you'll ingest several sample documents into the index. The sample data is taken from the [Flickr image dataset](https://www.kaggle.com/datasets/hsankesara/flickr-image-dataset). Each document contains a `passage` field corresponding to the image description:
+Ingest several sample documents into the index. The sample data is taken from the [Flickr image dataset](https://www.kaggle.com/datasets/hsankesara/flickr-image-dataset). Each document contains a `passage` field corresponding to the image description. When you ingest a document, the default ingest pipeline generates an embedding from the `passage` field and stores it in the `passage_embedding` field:
 
 ```json
 PUT /my-nlp-index/_doc/1
@@ -184,7 +181,7 @@ PUT /my-nlp-index/_doc/3
 
 ## Step 5: Search the data
 
-Now you'll search the index using semantic search. To automatically generate vector embeddings from query text, use a `neural` query and provide the model ID of the model you set up earlier so that vector embeddings for the query text are generated with the model used at ingestion time:
+To run a semantic search, use a `neural` query. Provide the query text and the ID of the model you used at ingestion time so that OpenSearch generates the query embedding using the same model:
 
 ```json
 GET /my-nlp-index/_search
@@ -198,7 +195,7 @@ GET /my-nlp-index/_search
     "neural": {
       "passage_embedding": {
         "query_text": "wild west",
-        "model_id": "aVeif4oB5Vm0Tdw8zYO2",
+        "model_id": "MJfiPKIBK1VLdC00DhVE",
         "k": 3
       }
     }
@@ -211,7 +208,7 @@ The response contains the matching documents:
 
 ```json
 {
-  "took": 127,
+  "took": 200,
   "timed_out": false,
   "_shards": {
     "total": 1,
@@ -224,12 +221,12 @@ The response contains the matching documents:
       "value": 3,
       "relation": "eq"
     },
-    "max_score": 0.015851952,
+    "max_score": 90.61972,
     "hits": [
       {
         "_index": "my-nlp-index",
         "_id": "1",
-        "_score": 0.015851952,
+        "_score": 90.61972,
         "_source": {
           "passage": "A man who is riding a wild horse in the rodeo is very near to falling off ."
         }
@@ -237,7 +234,7 @@ The response contains the matching documents:
       {
         "_index": "my-nlp-index",
         "_id": "2",
-        "_score": 0.015177963,
+        "_score": 89.07708,
         "_source": {
           "passage": "A rodeo cowboy , wearing a cowboy hat , is being thrown off of a wild white horse ."
         }
@@ -245,7 +242,7 @@ The response contains the matching documents:
       {
         "_index": "my-nlp-index",
         "_id": "3",
-        "_score": 0.011347729,
+        "_score": 85.137886,
         "_source": {
           "passage": "People line the stands which advertise Freemont 's orthopedics , a cowboy rides a light brown bucking bronco ."
         }
@@ -260,5 +257,5 @@ To deploy an externally hosted model in one step, you can use a [model deploymen
 
 ## Next steps
 
-- See [Getting started with semantic and hybrid search]({{site.url}}{{site.baseurl}}/vector-search/tutorials/neural-search-tutorial/) to learn about configuring semantic and hybrid search.
+- See [Getting started with semantic and hybrid search]({{site.url}}{{site.baseurl}}/tutorials/vector-search/neural-search-tutorial/) to learn about configuring semantic and hybrid search.
 - See [AI search]({{site.url}}{{site.baseurl}}/vector-search/ai-search/) to learn about the supported types of AI search.

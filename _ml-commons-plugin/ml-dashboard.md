@@ -11,61 +11,37 @@ redirect_from:
 **Introduced 2.9**
 {: .label .label-purple }
 
-Administrators of machine learning (ML) clusters can use OpenSearch Dashboards to manage and check the status of ML models running inside a cluster. This can help ML developers provision nodes to ensure their models run efficiently.
+Administrators of machine learning (ML) clusters can use OpenSearch Dashboards to check the status of the ML models deployed in a cluster. The status shows the nodes on which each model responds, which helps you find unresponsive nodes and provision nodes so that your models run efficiently.
 
-You can register and deploy models using the API only. For more information, see [Using ML models within OpenSearch]({{site.url}}{{site.baseurl}}/ml-commons-plugin/model-serving-framework/).
+You can register and deploy models using the API only. For more information, see [Using ML models within OpenSearch]({{site.url}}{{site.baseurl}}/ml-commons-plugin/using-ml-models/).
 
-## Enabling ML in OpenSearch Dashboards
+## Viewing deployed models
 
-In OpenSearch 2.6, ML functionality is disabled by default. To enable it, you need to edit the configuration in `opensearch_dashboards.yml` and then restart your cluster.
+To view the models deployed in your cluster, on the top menu, select **OpenSearch Plugins** > **Machine Learning**. The **Models** table on the **Overview** page lists every model that is deployed, partially deployed, or failed to deploy.
 
-To enable the feature:
+If the **Use New Home Page** advanced setting is enabled, select the **Settings** icon at the bottom of the left navigation, and then select **Data administration**. In the **Machine learning** section, select the **AI models** card. The **AI models** page lists the same models.
 
-1. In your OpenSearch cluster, navigate to your Dashboards home directory; for example, in Docker, `/usr/share/opensearch-dashboards`.
-2. Open your local copy of the Dashboards configuration file `opensearch_dashboards.yml`. If you don't have a copy, get one from GitHub: [`opensearch_dashboards.yml`](https://github.com/opensearch-project/OpenSearch-Dashboards/blob/main/config/opensearch_dashboards.yml).
-3. Add the setting `ml_commons_dashboards.enabled:` to `opensearch_dashboards.yml`. Then, set it to `ml_commons_dashboards.enabled: true` and save the configuration file.
-4. Restart the Dashboards container.
-5. Verify that the feature configuration settings were created and configured properly by launching OpenSearch Dashboards. The Machine Learning section should appear under **OpenSearch plugins**.
+The table contains the following columns.
 
-## Accessing ML functionality in OpenSearch Dashboards
+| Column | Description |
+| :--- | :--- |
+| **Name** | The model name. |
+| **Source** | **Local** for a model deployed in the cluster or **External** for an [externally hosted model]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/). |
+| **Connector name** | The name of the connector that an externally hosted model uses. |
+| **Status** | **Responding** if the model responds on all nodes to which it is deployed, **Partially responding** if it responds on some of these nodes, or **Not responding** if it doesn't respond on any node. |
+| **Model ID** | The model ID. |
+| **Action** | The actions that you can take for the model. |
 
-To access ML functionality in OpenSearch Dashboards, select **OpenSearch plugins** > **Machine Learning**.
+To find a model, enter its name or ID in the search box. To narrow the list, use the **Source**, **Connector name**, and **Status** filters. To update the table automatically, set a refresh interval.
 
-![Machine Learning section in OpenSearch dashboards]({{site.url}}{{site.baseurl}}/images/ml/ml-dashboard/ml-dashboard.png)
+## Viewing model status by node
 
-In the Machine Learning section, you now have access to the **Deployed models** dashboard.
+To view the details of a model, in the **Action** column, select the **View status details** icon. The details panel shows the model's status, source, and model ID.
 
-## Deployed models dashboard
+For a local model, the panel also contains the **Status by node** section, which shows the number of nodes on which the model responds and lists each node's ID and status. Use the node ID to investigate why a node is not responding.
 
-The deployed models dashboard gives admins the ability to check the status of any models stored inside your OpenSearch cluster. 
-
-![The deployed models view.]({{site.url}}{{site.baseurl}}/images/ml/ml-dashboard/deployed-models.png)
-
-The dashboard includes the following information about the model:
-
-- **Name**: The name of the model given upon upload.
-- **Status**: The number of nodes for which the model responds. 
-   - When all nodes are responsive, the status is **Green**.
-   - When some nodes are responsive, the status is **Yellow**.
-   - When all nodes are unresponsive, the status is **Red**.
-- **Model ID**: The model ID.
-- **Action**: What actions you can take with the model.
-
-The only available action is **View Status Details**, shown in the following image. 
-
-![You can view status details under actions.]({{site.url}}{{site.baseurl}}/images/ml/ml-dashboard/view-status-details.png)
-
-When selected, the Status Details panel appears.
-
-The panel provides the following details inside the panel:
-
-- **Model ID**
-- **Model status by node**: The number of nodes for which the model is responsive.
-
-A list of nodes gives you a view of each node the model is running on, including each node’s **Node ID** and status, as shown in the following image. This is useful if you want to use the node's **Node ID** to determine why a node is unresponsive.
-
-![The status of each node running the model.]({{site.url}}{{site.baseurl}}/images/ml/ml-dashboard/model-node-details.png)
+For an externally hosted model, the panel contains the **Connector details** section, which shows the connector's name, ID, and description.
 
 ## Next steps
 
-For more information about how to manage ML models in OpenSearch, see [Using ML models within OpenSearch]({{site.url}}{{site.baseurl}}/ml-commons-plugin/model-serving-framework/).
+For more information about how to manage ML models in OpenSearch, see [Using ML models within OpenSearch]({{site.url}}{{site.baseurl}}/ml-commons-plugin/using-ml-models/).
