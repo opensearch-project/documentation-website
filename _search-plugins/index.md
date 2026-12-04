@@ -22,7 +22,7 @@ search_methods:
 
 # Search
 
-OpenSearch supports keyword (BM25) search, vector search, and AI-powered search, along with tools for tuning relevance, reranking results, and building custom search pipelines. 
+OpenSearch supports keyword (BM25) search, vector search, and AI-powered search, along with tools for tuning relevance, reranking results, and building custom search pipelines.
 
 ## Search methods
 
@@ -36,12 +36,12 @@ In OpenSearch, you can use the following query languages to retrieve your data.
 
 Language | Where you can use it | Description
 :--- | :--- | :---
-[Query domain-specific language (DSL)]({{site.url}}{{site.baseurl}}/query-dsl/index/) | Search API, Dev Tools | The primary OpenSearch query language that supports creating complex, fully customizable queries.
+[Query domain-specific language (DSL)]({{site.url}}{{site.baseurl}}/query-dsl/) | Search API, Dev Tools | The primary OpenSearch query language that supports creating complex, fully customizable queries.
 [Query string query language]({{site.url}}{{site.baseurl}}/query-dsl/full-text/query-string/) | Search API `q` parameter, Discover and Dashboard search bar | A scaled-down query language whose syntax is based on Apache Lucene.
-[SQL]({{site.url}}{{site.baseurl}}/search-plugins/sql/sql/index/) | SQL API, Query Workbench | A traditional query language that bridges the gap between relational database concepts and the flexibility of OpenSearch's document-oriented data storage.
-[Piped Processing Language (PPL)]({{site.url}}{{site.baseurl}}/search-plugins/sql/ppl/index/) | PPL API, Query Workbench | The primary language used with observability in OpenSearch. PPL uses a pipe syntax that chains commands into a query.
+[SQL]({{site.url}}{{site.baseurl}}/sql-and-ppl/sql/) | SQL API, Query Workbench | A traditional query language that bridges the gap between relational database concepts and the flexibility of OpenSearch's document-oriented data storage.
+[Piped Processing Language (PPL)]({{site.url}}{{site.baseurl}}/sql-and-ppl/ppl/) | PPL API, Query Workbench | The primary language used with observability in OpenSearch. PPL uses a pipe syntax that chains commands into a query.
 
-For information about querying data in OpenSearch Dashboards, including the Dashboards Query Language (DQL), see [Analyzing data with Discover]({{site.url}}{{site.baseurl}}/dashboards/discover/index-discover/).
+For information about querying data in OpenSearch Dashboards, including the Dashboards Query Language (DQL), see [Exploring data with Discover]({{site.url}}{{site.baseurl}}/dashboards/discover/index-discover/).
 
 ## Customizing search results
 
@@ -49,7 +49,7 @@ OpenSearch provides fundamental result handling capabilities that work with all 
 
 ## Optimizing search quality
 
-OpenSearch provides comprehensive tools and features to help you measure, analyze, and improve the quality of your search results. These integrated features work together to optimize search relevance based on user behavior and machine learning. For more information, see [Optimizing search quality]({{site.url}}{{site.baseurl}}/search-plugins/search-relevance/).
+OpenSearch provides tools and features that help you measure, analyze, and improve the quality of your search results based on user behavior and machine learning. For more information, see [Optimizing search quality]({{site.url}}{{site.baseurl}}/search-plugins/search-relevance/).
 
 ## Search pipelines
 
