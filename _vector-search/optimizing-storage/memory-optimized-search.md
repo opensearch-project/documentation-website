@@ -75,7 +75,7 @@ POST /test_index/_open
 
 ## Integration with disk-based search
 
-When you configure a field with `1x` compression and explicitly set the deprecated `mode` parameter to `on_disk`, memory-optimized search is automatically enabled for that field, even if memory optimization isn't enabled at the index level. This combination requires the `faiss` engine. For more information, see [The deprecated mode parameter]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-memory-optimized/#the-deprecated-mode-parameter).
+When you configure a field with `1x` compression and explicitly set the deprecated `mode` parameter to `on_disk`, memory-optimized search is automatically enabled for that field, even if memory optimization isn't enabled at the index level. This combination requires the `faiss` engine. For more information, see [The `mode` parameter]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-memory-optimized/#the-mode-parameter).
 
 
 Memory-optimized search differs from [disk-based search]({{site.url}}{{site.baseurl}}/vector-search/optimizing-storage/disk-based-vector-search/) because it doesn't use compression or quantization. It only changes how vector data is loaded and accessed during search.

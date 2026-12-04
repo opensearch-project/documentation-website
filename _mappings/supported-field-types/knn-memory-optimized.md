@@ -49,9 +49,11 @@ PUT test-index
 ```
 {% include copy-curl.html %}
 
-### The deprecated `mode` parameter
+### The `mode` parameter
+**Deprecated 3.9**
+{: .label .label-red }
 
-Starting with OpenSearch 3.9, the `mode` mapping parameter is deprecated and will be removed in a future release. Specify the `compression_level` parameter instead.
+The `mode` mapping parameter is deprecated and will be removed in a future release. Specify the `compression_level` parameter instead.
 {: .warning}
 
 Existing mappings that explicitly set the `mode` parameter to `in_memory` or `on_disk` continue to function. An explicit `mode` value changes the field configuration in the following cases:

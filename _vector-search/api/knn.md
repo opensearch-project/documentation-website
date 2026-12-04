@@ -557,7 +557,7 @@ Request field |  Description
 `method` | The configuration of the approximate k-NN method used for search operations. For more information about the available methods, see [Methods and engines]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-methods-engines/). The method requires training in order to be valid. Required if neither `mode` nor `compression_level` is set.
 `space_type` | The space type for which this model is trained, for example, Euclidean or cosine. Note: This value can also be set in the `method` parameter.
 `engine` | The engine used to train the model. Default is `faiss`. Note: This value can also be set in the `method` parameter. Optional.
-`mode` | Deprecated. Specify `compression_level` instead. Valid values are `in_memory` and `on_disk`. For more information, see [The deprecated mode parameter]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-memory-optimized/#the-deprecated-mode-parameter). Optional.
+`mode` | Deprecated. Specify `compression_level` instead. Valid values are `in_memory` and `on_disk`. For more information, see [The `mode` parameter]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-memory-optimized/#the-mode-parameter). Optional.
 `compression_level` | The compression level for the vectors. For more information, see [Compression levels]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-memory-optimized/#compression-levels). Optional.
 `data_type` | The data type of the training vectors. Default is `float`. Optional.
    
