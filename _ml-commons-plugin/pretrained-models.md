@@ -497,7 +497,7 @@ The model calculates the similarity score of `query_text` and each document in `
 }
 ```
 
-A higher document score means higher similarity. In the preceding response, documents are scored as follows against the query text `today is sunny`:
+A higher document score means higher similarity. In the preceding response, documents are scored as follows against the query text `today is sunny`.
 
 Document text | Score
 :--- | :---
