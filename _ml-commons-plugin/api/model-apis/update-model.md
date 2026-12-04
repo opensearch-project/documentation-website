@@ -10,7 +10,7 @@ nav_order: 40
 **Introduced 2.12**
 {: .label .label-purple }
 
-Updates a model based on the model ID. You can update only text embedding models and externally hosted models. For any other model type, the API returns a `403` error. You cannot update a model while it is being deployed.
+Updates a model based on the model ID. You can update only text embedding models and externally hosted models. You cannot update a model while it is being deployed.
 
 For information about user access for this API, see [Model access control considerations]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/model-apis/index/#model-access-control-considerations).
 
