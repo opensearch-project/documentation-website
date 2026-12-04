@@ -249,3 +249,19 @@ The validation of private and internal IP addresses has been updated as follows:
 - The `plugins.ml_commons.connector.private_ip_enabled`, `plugins.ml_commons.trusted_connector_private_endpoints_regex`, and `plugins.ml_commons.connector.restricted_ip_patterns` settings also apply to streaming prediction requests that use the `openai/v1/chat/completions` or `gemini/v1beta/generatecontent` interface. These requests connect directly, without a JVM-wide HTTP proxy, and do not follow redirects.
 
 For more information, see [Connector endpoint settings]({{site.url}}{{site.baseurl}}/ml-commons-plugin/cluster-settings/#connector-endpoint-settings) and pull requests [#5204](https://github.com/opensearch-project/ml-commons/pull/5204) and [#5206](https://github.com/opensearch-project/ml-commons/pull/5206).
+
+## 3.11.0
+
+The following breaking changes were introduced in OpenSearch 3.11.0.
+
+### ML Commons plugin
+
+Connector action URLs and `google_cloud` connectors are validated as follows:
+
+- Parameters provided in a Predict API request can no longer change the scheme, host, or port of a connector action URL. These parts of the URL must come from the connector's own `parameters` object; request parameters can still provide values for placeholders in the path and query. Requests that change the scheme, host, or port fail with the error `The scheme, host and port of a connector action URL come from the connector's own parameters; request parameters cannot change them`. This applies to all connector protocols and to prediction, streaming prediction, batch prediction, and connector execution requests.
+- Connectors created before OpenSearch 3.10 whose `parameters` object provides no scheme or host for an action URL keep the previous behavior while the deprecated `plugins.ml_commons.connector.legacy_action_url_origin_enabled` setting is `true`, which is the default. OpenSearch logs a warning for each such connector. The setting will be removed in OpenSearch 4.0. To find and update these connectors, see [Connectors that store no scheme or host]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/connector-input-output/#connectors-that-store-no-scheme-or-host).
+- The `token_uri` credential field of a `google_cloud` connector must match a pattern in the `plugins.ml_commons.trusted_oauth2_token_endpoints_regex` setting. The default list admits only `https://oauth2.googleapis.com/token` for Google. Previously, any HTTPS URL on the `oauth2.googleapis.com` host was accepted.
+- New `google_cloud` connectors and connector updates can't define an `Authorization` header. Requests that use a `google_cloud` connector fail if an action URL doesn't use HTTPS or if the connector sets `client_config.skip_ssl_verification`.
+- When `plugins.ml_commons.connector.vertexai_enabled` is `false`, model requests that use a `google_cloud` connector fail with a `403` error. Previously, the setting applied only to creating and updating connectors.
+
+For more information, see [Action URL scheme, host, and port]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/connector-input-output/#action-url-scheme-host-and-port), [Google Cloud authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/google-cloud/), and pull requests [#5233](https://github.com/opensearch-project/ml-commons/pull/5233) and [#5244](https://github.com/opensearch-project/ml-commons/pull/5244).

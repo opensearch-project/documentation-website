@@ -22,7 +22,7 @@ To call a model, OpenSearch uses a _connector_, which stores the model endpoint 
 
 Before you create a connector, ensure that the model is deployed on its platform and that you have credentials that allow you to call the model API.
 
-If your model platform requires authentication, provide the credentials in the connector `credential` object. Depending on the platform, OpenSearch either signs requests using these credentials or sends them in a request header that refers to them, for example, `"Authorization": "Bearer ${credential.openAI_key}"`. For more information, see [Connector authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/connector-authentication/).
+If your model platform requires authentication, provide the credentials in the connector `credential` object. Depending on the platform, OpenSearch signs requests using these credentials, sends them in a request header that refers to them, for example, `"Authorization": "Bearer ${credential.openAI_key}"`, or uses them to obtain OAuth 2.0 access tokens. For more information, see [Connector authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/connector-authentication/).
 
 ### Adding trusted endpoints
 
@@ -58,6 +58,11 @@ This setting replaces the entire list of trusted endpoints, so include every pat
 If your model runs on a private network, for example, a model served by Ollama on the same host or on an internal server, also set `plugins.ml_commons.connector.private_ip_enabled` to `true`. If you change this setting after deploying a model, redeploy the model to apply the change. For more information, see [ML Commons cluster settings]({{site.url}}{{site.baseurl}}/ml-commons-plugin/cluster-settings/).
 
 Starting with OpenSearch 3.10, some addresses are always refused regardless of settings. For all endpoint address restrictions, see [Breaking changes]({{site.url}}{{site.baseurl}}/breaking-changes/#ml-commons-plugin-1).
+{: .important}
+
+Connectors that obtain OAuth 2.0 access tokens also require their token endpoint to match the `plugins.ml_commons.trusted_oauth2_token_endpoints_regex` setting, which is a separate list. For more information, see [OAuth 2.0 authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/#prerequisites).
+
+Starting with OpenSearch 3.11, a Predict API request can't change the scheme, host, or port of a connector action URL. For more information, see [Breaking changes]({{site.url}}{{site.baseurl}}/breaking-changes/#ml-commons-plugin-2).
 {: .important}
 
 ### Configuring connector access control
