@@ -59,7 +59,7 @@ The array passed to the `script` function is zero-indexed. Its values are access
 
 The `shift` parameter controls where the moving window is located relative to the current bucket. Set `shift` based on whether your analysis requires historical context, current data, or future prediction. The default is `0`, which shows only past values (excluding the current bucket). 
 
-Some commonly used values of `shift` are as follows:
+Some commonly used values of `shift` are as follows.
 
 | `shift` | Window description                            |                     |
 | :--           | :--                                           | :--                 |

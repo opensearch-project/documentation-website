@@ -131,7 +131,7 @@ POST /_bulk?refresh=true
 ```
 {% include copy-curl.html %}
 
-Run separately, the two query clauses produce scores on different scales. The `match` clause on `running shoes` returns two documents, and a `knn` clause on `[0.9, 0.1]` with `k` set to `3` returns three documents:
+Run separately, the two query clauses produce scores on different scales. The `match` clause on `running shoes` returns two documents, and a `knn` clause on `[0.9, 0.1]` with `k` set to `3` returns three documents.
 
 | Document ID | `item_name` | Keyword score | Vector score |
 | :--- | :--- | :--- | :--- |
@@ -195,7 +195,7 @@ GET /products/_search?search_pipeline=min-max-pipeline
 
 Because the `weights` parameter is omitted, `arithmetic_mean` weights both clauses equally. A document that one clause did not return contributes `0` to the numerator but still counts in the denominator, so a document matching only one of the two clauses has its normalized score halved.
 
-With `min_max`, document `1` normalizes to `1.0` because it is the highest-scoring document of the keyword clause, and document `2` normalizes to `0.001` because it is the lowest-scoring document of that clause. Document `2` still ranks first overall, but only narrowly:
+With `min_max`, document `1` normalizes to `1.0` because it is the highest-scoring document of the keyword clause, and document `2` normalizes to `0.001` because it is the lowest-scoring document of that clause. Document `2` still ranks first overall, but only narrowly.
 
 | Document ID | Keyword normalized | Vector normalized | `_score` |
 | :--- | :--- | :--- | :--- |
@@ -204,7 +204,7 @@ With `min_max`, document `1` normalizes to `1.0` because it is the highest-scori
 | `3` | -- | 0.9191176 | 0.4595588 |
 | `4` | -- | 0.001 | 0.0005 |
 
-With `l2`, each clause is divided by its own norm: 0.97674686 for the keyword clause and 1.5921966 for the vector clause. No score is forced to an endpoint, so document `2` retains a larger share of its keyword contribution and its lead over document `1` widens:
+With `l2`, each clause is divided by its own norm: 0.97674686 for the keyword clause and 1.5921966 for the vector clause. No score is forced to an endpoint, so document `2` retains a larger share of its keyword contribution and its lead over document `1` widens.
 
 | Document ID | Keyword normalized | Vector normalized | `_score` |
 | :--- | :--- | :--- | :--- |
@@ -213,7 +213,7 @@ With `l2`, each clause is divided by its own norm: 0.97674686 for the keyword cl
 | `3` | -- | 0.61574817 | 0.30787408 |
 | `4` | -- | 0.47580546 | 0.23790273 |
 
-With `z_score`, documents `2` and `4` fall at or below the mean of their respective clauses, so both receive `0.001` in that clause. Document `2` loses most of its keyword contribution as a result, and document `1` ranks first:
+With `z_score`, documents `2` and `4` fall at or below the mean of their respective clauses, so both receive `0.001` in that clause. Document `2` loses most of its keyword contribution as a result, and document `1` ranks first.
 
 | Document ID | Keyword normalized | Vector normalized | `_score` |
 | :--- | :--- | :--- | :--- |
