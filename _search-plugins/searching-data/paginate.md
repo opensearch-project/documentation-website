@@ -9,12 +9,12 @@ redirect_from:
 
 # Paginate results
 
-You can use the following methods to paginate search results in OpenSearch: 
+You can use the following methods to paginate search results in OpenSearch:
 
-1. The [`from` and `size` parameters](#the-from-and-size-parameters)
-1. The [scroll search](#scroll-search) operation
-1. The [`search_after` parameter](#the-search_after-parameter)
-1. [Point in Time with `search_after`](#point-in-time-with-search_after)
+- The [`from` and `size` parameters](#the-from-and-size-parameters)
+- The [scroll search](#scroll-search) operation
+- The [`search_after` parameter](#the-search_after-parameter)
+- [Point in Time with `search_after`](#point-in-time-with-search_after)
 
 ## The `from` and `size` parameters
 
@@ -36,10 +36,11 @@ GET shakespeare/_search
   }
 }
 ```
+{% include copy-curl.html %}
 
 Use the following formula to calculate the `from` parameter relative to the page number:
 
-```json
+```
 from = size * (page_number - 1)
 ```
 
@@ -50,6 +51,7 @@ You can also specify the `from` and `size` parameters in the search URI:
 ```json
 GET shakespeare/_search?from=0&size=10
 ```
+{% include copy-curl.html %}
 
 If you don't specify `size`, a search returns 10 hits. If you only specify the `size` parameter, the `from` parameter defaults to 0.
 
@@ -61,14 +63,13 @@ The `from` and `size` parameters are stateless, so the results are based on the 
 This can cause inconsistent pagination.
 For example, assume a user stays on the first page of the results and then navigates to the second page. During that time, a new document relevant to the user's search is indexed and shows up on the first page. In this scenario, the last result on the first page is pushed to the second page, and the user sees duplicate results (that is, the first and second pages both display that last result).
 
-Use the `scroll` operation for consistent pagination. The `scroll` operation keeps a search context open for a certain period of time. Any data changes do not affect the results during that time.
-
+To paginate consistently, use a [Point in Time with `search_after`](#point-in-time-with-search_after). A Point in Time (PIT) keeps a search context open for a specified period of time, so data changes don't affect the results during that time.
 
 ## Scroll search
 
 The `from` and `size` parameters cannot return results past the `index.max_result_window` limit (by default, 10,000). To retrieve a larger result set, for example, to export all documents that match a query or to process them in a batch job, use the `scroll` operation. The `scroll` operation can return any number of results.
 
-To use the scroll operation, add a `scroll` parameter to the request header with a search context telling OpenSearch for how long you need to keep scrolling. This search context needs to be long enough to process a single batch of results.
+To use the scroll operation, add the `scroll` query parameter to the search request. The `scroll` parameter specifies how long OpenSearch keeps the search context open. This period needs to be long enough to process a single batch of results.
 
 To set the number of results that you want returned for each batch, use the `size` parameter:
 
@@ -176,13 +177,13 @@ You can also slice a [Point in Time]({{site.url}}{{site.baseurl}}/search-plugins
 
 The maximum number of slices is controlled by the `index.max_slices_per_scroll` index setting for scrolls and by the `index.max_slices_per_pit` index setting for PIT searches. Default is `1024` for both settings. OpenSearch rejects a request whose `slice.max` value exceeds the limit. For more information, see [Index settings]({{site.url}}{{site.baseurl}}/install-and-configure/configuring-opensearch/index-settings/).
 
-Close the search context when you’re done scrolling, because it continues to consume computing resources until the timeout:
+Close the search context when you're done scrolling, because it continues to consume computing resources until the timeout:
 
 ```json
 DELETE _search/scroll/DXF1ZXJ5QW5kRmV0Y2gBAAAAAAAAAAcWdmpUZDhnRFBUcWFtV21nMmFwUGJEQQ==
 ```
 
-#### Example response
+The response contains the number of closed search contexts:
 
 ```json
 {
@@ -205,7 +206,7 @@ DELETE _search/scroll
 
 You can also specify a single ID in the `scroll_id` field or provide a comma-separated list of IDs in the request path, for example, `DELETE _search/scroll/<scroll_id_1>,<scroll_id_2>`.
 
-Use the following request to close all open scroll contexts:
+Use the following request to close all open scroll contexts in the cluster, including scroll contexts opened by other users and applications:
 
 ```json
 DELETE _search/scroll/_all
@@ -224,7 +225,7 @@ Because of this cost, don't use the `scroll` operation for frequent user queries
 
 ## The `search_after` parameter
 
-The `search_after` parameter provides a live cursor that uses the previous page's results to obtain the next page's results. It is similar to the `scroll` operation in that it is meant to scroll many queries in parallel. You can use `search_after` only when sorting is applied.
+The `search_after` parameter provides a live cursor that uses the previous page's results to obtain the next page's results. The `search_after` parameter does not keep a search context open, so you can use it for user-facing pagination. You can use `search_after` only when sorting is applied.
 
 For example, the following query sorts all lines from the play "Hamlet" by the speech number and then the line ID and retrieves the first three results:
 
@@ -243,6 +244,7 @@ GET shakespeare/_search
   ]
 }
 ```
+{% include copy-curl.html %}
 
 The response contains the `sort` array of values for each document:
 
@@ -333,13 +335,14 @@ GET shakespeare/_search
       "play_name": "Hamlet"
     }
   },
-  "search_after": [ 1, 32636],
+  "search_after": [1, 32636],
   "sort": [
     { "speech_number": "asc" },
     { "line_id": "asc" }
   ]
 }
 ```
+{% include copy-curl.html %}
 
 Unlike the `scroll` operation, the `search_after` parameter is stateless, so the document order may change because of documents being indexed or deleted. Because each request depends on the `sort` values of the previous page, `search_after` can only move forward one page at a time. You cannot use it to jump to an arbitrary page.
 
@@ -347,8 +350,8 @@ When you use `search_after`, the `from` parameter must be `0` or omitted. OpenSe
 
 Include a field that has a unique value for each document as the last field in the `sort` array. This field acts as a _tiebreaker_: without it, documents that have the same values for all other sort fields have no defined order, and pages can skip or repeat them. In the preceding example, `line_id` is unique for each line, so it acts as the tiebreaker for documents that have the same `speech_number`.
 
-Avoid using the `_id` field as the tiebreaker. The `_id` field has no doc values, so sorting on it loads all document IDs into memory. It is also unique only within an index, so it cannot break ties for documents from different indexes. Instead, copy the document ID into a `keyword` field when you index the document, either in your application or using a [`set` ingest processor]({{site.url}}{{site.baseurl}}/ingest-pipelines/processors/set/), and sort on that field.
+Avoid using the `_id` field as the tiebreaker. The `_id` field has no doc values, so sorting on it loads all document IDs into memory. It is also unique only within an index, so it cannot break ties for documents from different indexes. Instead, copy the document ID into a `keyword` field when you index the document, either in your application or using a [`set` ingest processor]({{site.url}}{{site.baseurl}}/ingest-pipelines/processors/set/), and sort on that field. If you paginate using a Point in Time, you can use the `_shard_doc` field as the tiebreaker. For more information, see [Using `_shard_doc` as a tiebreaker]({{site.url}}{{site.baseurl}}/search-plugins/searching-data/point-in-time/#using-_shard_doc-as-a-tiebreaker).
 
 ## Point in Time with `search_after`
 
-Point in Time (PIT) with `search_after` is the preferred pagination method in OpenSearch, especially for deep pagination. It bypasses the limitations of all other methods because it operates on a dataset that is frozen in time, it is not bound to a query, and it supports consistent pagination going forward and backward. To learn more, see [Point in Time]({{site.url}}{{site.baseurl}}/opensearch/point-in-time/).
+A PIT with `search_after` is the preferred pagination method in OpenSearch, especially for deep pagination. A PIT operates on a dataset that is frozen in time and is not bound to a query, so all pages are consistent with each other. For more information, see [Point in Time]({{site.url}}{{site.baseurl}}/search-plugins/searching-data/point-in-time/).
