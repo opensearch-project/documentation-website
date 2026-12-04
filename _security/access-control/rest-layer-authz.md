@@ -28,29 +28,20 @@ REST layer authorization provides cluster administrators with the ability to gra
 
 To facilitate REST layer authorization, the OpenSearch Project has introduced the idea of [`NamedRoute`](https://github.com/opensearch-project/OpenSearch/blob/main/server/src/main/java/org/opensearch/rest/NamedRoute.java) for route registration. For developers, this standard requires a new method of registering routes that uses a unique name. While transport actions typically consist of a method name, a part, and a corresponding transport action, this new implementation requires a method name, a part, and a unique name for the route. As the name suggests, it is essential that it be unique among all plugins and extensions or, in other words, not registered to any other route.
 
-For example, consider the following route for an Anomaly Detection resource:
+For new named routes, use a unique name that starts with `cluster:`. The Security plugin checks the route name against the caller's `cluster_permissions` and either allows or denies access to the entire endpoint. This check does not grant access to specific indexes, documents, or other resources. The action that handles the request must still authorize access to the actual targets.
 
-`_/detectors/<detectorId>/profile`
-
-For extensions, you can create a `NamedRoute` from this by referencing the `routeNamePrefix` value in the `settings.yml` file for the resource (`ad` in this case) and adding it to the route to complete a unique name. The result is shown in the following example:
-
-`ad:detectors/profile`
-
-For plugins, you can use the plugin's name instead of the `routeNamePrefix` value.
-
-The route name can then be mapped to a role in the same way a traditional permission is mapped. This is demonstrated in the following example:
+For example, the Security plugin registers `GET /_plugins/_security/whoamiprotected` with the unique name `cluster:admin/opendistro_security/whoamiprotected`. The following role grants access to the route by including its name in `cluster_permissions`:
 
 ```yml
-ad_role:
-  reserved: true
+protected_whoami_reader:
   cluster_permissions:
-    - 'ad:detectors/profile'
+    - 'cluster:admin/opendistro_security/whoamiprotected'
 ```
 
 
 ## Mapping users and roles
 
-There is no change to the way you map users and roles with `NamedRoute`. Also, the new format for the permission is compatible with existing configurations. This section provides an example of how user and role mappings appear for legacy and `NamedRoute` configurations and how they authorize registered routes for actions.
+Named routes do not change how you map users to roles. Use the permission name registered by the route in the version you are running.
 
 When a user initiates a REST request, the user's roles are examined, and each permission associated with the user is evaluated to determine whether there is a match with the unique name assigned to the route or a match with any of the legacy actions defined during the route's registration. A user can be mapped to roles that contain permissions formatted for a unique name or a legacy action. Consider the following role for a fictional plugin `abc`:
 
@@ -78,9 +69,9 @@ The same logic holds true for roles and role mappings that use a unique name for
 abcplugin_read_access_nr:
    reserved: true
    cluster_permissions:
-     - 'abcplugin:routeGet'
-     - 'abcplugin:routePut'
-     - 'abcplugin:routeDelete'
+     - 'cluster:admin/opensearch/abcplugin/route/get'
+     - 'cluster:admin/opensearch/abcplugin/route/put'
+     - 'cluster:admin/opensearch/abcplugin/route/delete'
 ```
 
 Also consider the following role mapping:
