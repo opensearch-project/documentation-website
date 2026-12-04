@@ -245,7 +245,7 @@ Shard allocation awareness attempts to separate primary and replica shards acros
 
 ### Forced awareness
 
-Another option is to require that primary and replica shards are never allocated to the same zone. This is called forced awareness.
+Another option is to keep the maximum number of shard copies per zone the same even when a zone is not available. This is called forced awareness.
 
 To configure forced awareness, specify all the possible values for your zone attributes:
 
