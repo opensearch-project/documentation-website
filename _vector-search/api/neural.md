@@ -426,7 +426,7 @@ These memory statistics report the Lucene engine cache only. The native engine k
 
 | Statistic name | Category | Statistic path within category | Description |
 | :--- | :--- | :--- | :--- |
-| `semantic_highlighting_request_count` | `nodes`, `all_nodes` | `semantic_highlighting.semantic_highlighting_request_count` | The number of single inference `semantic` highlighting requests (one inference call per document). See [Single inference mode]({{site.url}}{{site.baseurl}}/search-plugins/searching-data/highlight/#basic-usage-single-inference-mode). |
+| `semantic_highlighting_request_count` | `nodes`, `all_nodes` | `semantic_highlighting.semantic_highlighting_request_count` | The number of single inference `semantic` highlighting requests (one inference call per document). See [Single inference mode]({{site.url}}{{site.baseurl}}/search-plugins/searching-data/highlight/#single-inference-mode). |
 | `semantic_highlighting_batch_request_count` | `nodes`, `all_nodes` | `semantic_highlighting.semantic_highlighting_batch_request_count` | The number of batch inference `semantic` highlighting requests (multiple documents processed in a single inference call). See [Batch inference mode]({{site.url}}{{site.baseurl}}/search-plugins/searching-data/highlight/#batch-inference-mode). |
 
 #### Available metadata

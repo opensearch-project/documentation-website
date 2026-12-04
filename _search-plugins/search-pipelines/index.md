@@ -10,7 +10,7 @@ redirect_from:
 
 # Search pipelines
 
-You can use _search pipelines_ to build new or reuse existing result rerankers, query rewriters, and other components that operate on queries or results. Search pipelines make it easier for you to process search queries and search results within OpenSearch. Moving some of your application functionality into an OpenSearch search pipeline reduces the overall complexity of your application. As part of a search pipeline, you specify a list of search processors that perform modular tasks. You can then easily add or reorder these processors to customize search results for your application. 
+You can use _search pipelines_ to build new or reuse existing result rerankers, query rewriters, and other components that operate on queries or results. Search pipelines make it easier for you to process search queries and search results within OpenSearch. Moving some of your application functionality into an OpenSearch search pipeline reduces the overall complexity of your application. As part of a search pipeline, you specify a list of search processors that perform modular tasks. You can then add or reorder these processors to customize search results for your application.
 
 When defined, a search pipeline is an ordered list of search processors that is integrated into OpenSearch. The pipeline shown in the following diagram intercepts a query, performs processing on the query, sends it to OpenSearch, intercepts the results, performs processing on the results, and returns them to the calling application.
 
@@ -21,24 +21,24 @@ Both request and response processing for the pipeline are performed on the coord
 
 ## Search processors
 
-Search processors can be classified by **execution phase** (when they run):
+Search processors are classified by the execution phase in which they run:
 
-- [Search request processors]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/search-processors#search-request-processors): A _search request processor_ intercepts a search request (the query and the metadata passed in the request), performs an operation with or on the search request, and submits the search request to the index.
-- [Search response processors]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/search-processors#search-response-processors): A _search response processor_ intercepts a search response and search request (the query, results, and metadata passed in the request), performs an operation with or on the search response, and returns the search response.
-- [Search phase results processors]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/search-processors#search-phase-results-processors): A _search phase results processor_ runs between search phases at the coordinating node level. It intercepts the results retrieved from one search phase and transforms them before passing them to the next search phase.
+- [Search request processors]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/search-processors/#search-request-processors): A _search request processor_ intercepts a search request (the query and the metadata passed in the request), performs an operation with or on the search request, and submits the search request to the index.
+- [Search response processors]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/search-processors/#search-response-processors): A _search response processor_ intercepts a search response and search request (the query, results, and metadata passed in the request), performs an operation with or on the search response, and returns the search response.
+- [Search phase results processors]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/search-processors/#search-phase-results-processors): A _search phase results processor_ runs between search phases at the coordinating node level. It intercepts the results retrieved from one search phase and transforms them before passing them to the next search phase.
 
 ## Example
 
-To create a search pipeline, send a request to the search pipeline endpoint specifying an ordered list of processors, which will be applied sequentially:
+To create a search pipeline, send a request to the search pipeline endpoint and specify an ordered list of processors. The processors run in the order in which they are listed:
 
 ```json
-PUT /_search/pipeline/my_pipeline 
+PUT /_search/pipeline/my_pipeline
 {
   "request_processors": [
     {
       "filter_query" : {
         "tag" : "tag1",
-        "description" : "This processor is going to restrict to publicly visible documents",
+        "description" : "This processor returns only publicly visible documents",
         "query" : {
           "term": {
             "visibility": "public"
@@ -59,28 +59,28 @@ PUT /_search/pipeline/my_pipeline
 ```
 {% include copy-curl.html %}
 
-For more information about creating and updating a search pipeline, see [Creating a search pipeline]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/creating-search-pipeline/). 
+For more information about creating and updating a search pipeline, see [Creating a search pipeline]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/creating-search-pipeline/).
 
 To use a pipeline with a query, specify the pipeline name in the `search_pipeline` query parameter:
 
 ```json
-GET /my_index/_search?search_pipeline=my_pipeline
+GET /my-index/_search?search_pipeline=my_pipeline
 ```
 {% include copy-curl.html %}
 
-Alternatively, you can use a temporary pipeline with a request or set a default pipeline for an index. To learn more, see [Using a search pipeline]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/using-search-pipeline/).
+You can also use a temporary pipeline in a request or set a default pipeline for an index. For more information, see [Using a search pipeline]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/using-search-pipeline/).
 
-To learn about retrieving details for an existing search pipeline, see [Retrieving search pipelines]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/retrieving-search-pipeline/).
+For information about retrieving the details of an existing search pipeline, see [Retrieving search pipelines]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/retrieving-search-pipeline/).
 
-For information about troubleshooting search pipelines, see [Debugging search pipelines]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/debugging-search-pipeline/).
+For information about troubleshooting search pipelines, see [Debugging a search pipeline]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/debugging-search-pipeline/).
 
-To delete an existing search pipeline, see [Deleting search pipelines]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/deleting-search-pipeline/).
+For information about deleting a search pipeline, see [Deleting search pipelines]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/deleting-search-pipeline/).
 
 ## Manual and automatic processor creation
 
 Search processors can be created manually or automatically:
 
-- [User-defined processors]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/search-processors/): Processors configured manually in search pipelines, like in the preceding [example](#example).
+- [User-defined processors]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/search-processors/): Processors that you configure in a search pipeline, as in the preceding [example](#example).
 - [System-generated processors]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/system-generated-search-processors/): Processors automatically created by OpenSearch based on search request parameters.
 
 ## Search pipeline metrics
