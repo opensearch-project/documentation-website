@@ -12,8 +12,6 @@ nav_order: 60
 
 Returns an `OK` status with an empty `message` field. This endpoint accepts a `POST` request but does not issue a token.
 
-To generate an authorization token for a service account, use the [Generate User Token API]({{site.url}}{{site.baseurl}}/security/api/users/generate-user-token/).
-
 <!-- spec_insert_start
 api: security.authtoken
 component: endpoints
