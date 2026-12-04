@@ -10,34 +10,29 @@ redirect_from:
 
 # Optimizing search quality
 
-_Search quality_ refers to how well search results match user intent and expectations. OpenSearch provides several features and tools to help you measure, analyze, and improve the quality of your search results.
+_Search quality_ refers to how well search results match user intent and expectations. OpenSearch provides features and tools that help you measure, analyze, and improve the quality of your search results.
 
 OpenSearch offers the following features to help you optimize search quality:
 
-- **[User Behavior Insights (UBI)]({{site.url}}{{site.baseurl}}/search-plugins/ubi/)**: Capture and analyze user behavior data to understand how users interact with search results and identify areas for improvement.
-
-- **[Search Relevance Workbench]({{site.url}}{{site.baseurl}}/search-plugins/search-relevance/using-search-relevance-workbench/)**: A comprehensive suite of tools for experimenting with and improving search relevance through query comparison, result evaluation, and A/B testing.
-
-- **[Relevance agent]({{site.url}}{{site.baseurl}}/search-plugins/search-relevance/relevance-agent/)**: A specialized agent designed to continuously improve search relevance. 
-
-- **[Query rewriting]({{site.url}}{{site.baseurl}}/search-plugins/search-relevance/query-rewriting/)**: Transform user queries to improve search accuracy and handle synonyms, misspellings, and other query variations.
-
-- **[Learning to Rank (LTR)]({{site.url}}{{site.baseurl}}/search-plugins/ltr/)**: Use machine learning models trained on behavioral data to improve the ranking of search results.
-
-- **[Reranking search results]({{site.url}}{{site.baseurl}}/search-plugins/search-relevance/reranking-search-results/)**: Apply machine learning models to reorder search results for improved relevance.
+- [User Behavior Insights (UBI)]({{site.url}}{{site.baseurl}}/search-plugins/ubi/): Capture and analyze user behavior data to understand how users interact with search results and identify areas for improvement.
+- [Search Relevance Workbench]({{site.url}}{{site.baseurl}}/search-plugins/search-relevance/using-search-relevance-workbench/): Compare search results, evaluate search quality against judgment lists, and find the best parameters for hybrid search.
+- [Relevance agent]({{site.url}}{{site.baseurl}}/search-plugins/search-relevance/relevance-agent/): Diagnose and resolve search relevance issues through a natural language conversation in OpenSearch Dashboards. The relevance agent is an experimental feature.
+- [Query rewriting]({{site.url}}{{site.baseurl}}/search-plugins/search-relevance/query-rewriting/): Transform user queries before they run, using template queries or the Querqy community plugin.
+- [Learning to Rank (LTR)]({{site.url}}{{site.baseurl}}/search-plugins/ltr/): Use machine learning models trained on behavioral data to improve the ranking of search results.
+- [Reranking search results]({{site.url}}{{site.baseurl}}/search-plugins/search-relevance/reranking-search-results/): Reorder search results using machine learning models or document fields.
 
 ## Search quality workflow
 
-A typical search quality improvement workflow involves:
+A typical workflow for improving search quality includes the following steps:
 
-1. **Data collection**: Use UBI to capture user behavior and interaction data.
-2. **Analysis**: Analyze user behavior patterns to identify search quality issues.
-3. **Experimentation**: Use the Search Relevance Workbench to test different approaches.
-4. **Model training**: Train LTR models using behavioral data to improve ranking.
-5. **Query enhancement**: Apply query rewriting rules to improve query understanding.
-6. **Reranking**: Apply ML-based reranking to further optimize results.
-7. **Evaluation**: Continuously monitor and evaluate search performance.
+1. Collect user behavior and interaction data using UBI.
+1. Analyze user behavior patterns to identify search quality issues.
+1. Test different search approaches using Search Relevance Workbench.
+1. Train LTR models using behavioral data to improve ranking.
+1. Apply query rewriting to improve query understanding.
+1. Apply reranking to further optimize results.
+1. Continuously monitor and evaluate search quality.
 
 ## Related documentation
 
-- [Reranking search results tutorials]({{site.url}}{{site.baseurl}}/tutorials/reranking/): Learn how to implement search result reranking using various machine learning models and platforms.
+- [Reranking search results tutorials]({{site.url}}{{site.baseurl}}/tutorials/reranking/)

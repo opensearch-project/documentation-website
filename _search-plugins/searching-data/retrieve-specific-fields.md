@@ -7,227 +7,92 @@ nav_order: 50
 
 # Retrieve specific fields
 
-When you run a basic search in OpenSearch, by default, the original JSON objects that were used during indexing are also returned in the response for each hit in the `_source` object. This can lead to large amounts of data being transferred through the network, increasing latency and costs. There are several ways to limit the responses to only the required information.
+By default, each hit in a search response contains the `_source` field, which holds the original JSON document provided at index time. Returning entire documents increases the amount of data transferred over the network, which adds latency and cost. To return only the fields that you need, use the following search request options.
+
+| Option | Where the values come from | Use it to |
+| :--- | :--- | :--- |
+| [`_source`](#using-source-filtering) | The `_source` field | Return the whole document, a part of it, or no source at all. |
+| [`fields`](#specifying-the-fields-to-retrieve) | The `_source` field, interpreted using the index mappings | Return values in a consistent format, including values of multi-fields and field aliases. |
+| [`docvalue_fields`](#searching-with-doc-value-fields) | [Doc values]({{site.url}}{{site.baseurl}}/mappings/mapping-parameters/doc-values/) | Return values of fields such as `keyword`, numeric, `date`, and `knn_vector` without reading the `_source`. |
+| [`stored_fields`](#searching-with-stored-fields) | Fields mapped with [`store: true`]({{site.url}}{{site.baseurl}}/mappings/mapping-parameters/store/) | Return values that are stored separately from the `_source`. |
+| [`script_fields`](#using-scripted-fields) | A script | Return values computed for each hit. |
+
+You can combine these options in one request. Values returned by `fields`, `docvalue_fields`, `stored_fields`, and `script_fields` appear in the `fields` object of each hit and are always returned as arrays.
+
+## Example data
+
+The examples on this page use a `products` index. Create the index with the following mappings. The `name` and `brand` fields are stored separately from the `_source`, and the `name` field has a `name.raw` [multi-field]({{site.url}}{{site.baseurl}}/mappings/mapping-parameters/fields/):
+
+```json
+PUT /products
+{
+  "mappings": {
+    "properties": {
+      "name": {
+        "type": "text",
+        "store": true,
+        "fields": {
+          "raw": { "type": "keyword" }
+        }
+      },
+      "brand": { "type": "keyword", "store": true },
+      "category": { "type": "keyword" },
+      "price": { "type": "double" },
+      "discount_percentage": { "type": "integer" },
+      "release_date": { "type": "date" },
+      "restock_date": { "type": "date" },
+      "description": { "type": "text" },
+      "reviews": {
+        "type": "nested",
+        "properties": {
+          "user": { "type": "keyword", "store": true },
+          "rating": { "type": "integer", "store": true },
+          "comment": { "type": "text" },
+          "date": { "type": "date" }
+        }
+      },
+      "supplier": {
+        "properties": {
+          "name": { "type": "keyword" },
+          "contact_email": { "type": "keyword" },
+          "city": { "type": "keyword" }
+        }
+      }
+    }
+  }
+}
+```
+{% include copy-curl.html %}
+
+Index two products:
+
+```json
+POST /_bulk
+{ "index": { "_index": "products", "_id": "1" } }
+{ "name": "Trail running shoes", "brand": "Northpeak", "category": "Footwear", "price": 129.99, "discount_percentage": 20, "release_date": "2026-03-15", "restock_date": "2026-11-02T08:30:00Z", "description": "Lightweight shoes with a grippy outsole for rocky trails.", "reviews": [ { "user": "hiker42", "rating": 5, "comment": "Comfortable from the first run.", "date": "2026-04-02" }, { "user": "trailmix", "rating": 4, "comment": "Runs half a size small.", "date": "2026-05-10" } ], "supplier": { "name": "Summit Supply", "contact_email": "orders@summitsupply.example.com", "city": "Denver" } }
+{ "index": { "_index": "products", "_id": "2" } }
+{ "name": "Insulated water bottle", "brand": "Coldline", "category": "Accessories", "price": 34.5, "discount_percentage": 10, "release_date": "2025-09-01", "restock_date": "2026-10-20T14:00:00Z", "description": "Double-walled steel bottle that keeps drinks cold for 24 hours.", "reviews": [ { "user": "commuter7", "rating": 5, "comment": "No leaks in my bag.", "date": "2025-10-12" } ], "supplier": { "name": "Harbor Goods", "contact_email": "sales@harborgoods.example.com", "city": "Portland" } }
+```
+{% include copy-curl.html %}
 
 <!-- vale off -->
 ## Disabling _source
 <!-- vale on -->
-You can set `_source` to `false` in a search request to exclude the `_source` field from the response:
+
+To exclude the `_source` field from the response, set `_source` to `false` in the search request:
 
 ```json
-GET /index1/_search
+GET /products/_search
 {
-    "_source": false,
-    "query": {
-        "match_all": {}
-  }
-}
-```
-{% include copy-curl.html %}
-
-Because no fields were selected in the preceding search, the retrieved hits will only include the `_index`, `_id` and `_score` of the hits:
-
-```json
-{
-  "hits" : {
-    "total" : {
-      "value" : 2,
-      "relation" : "eq"
-    },
-    "max_score" : 1.0,
-    "hits" : [
-      {
-        "_index" : "index1",
-        "_id" : "41",
-        "_score" : 1.0
-      },
-      {
-        "_index" : "index1",
-        "_id" : "51",
-        "_score" : 1.0
-      }
-    ]
-  }
-}
-```
-
-The `_source` can also be disabled in index mappings by using the following configuration:
-
-```json
-"mappings": {
-  "_source": {
-    "enabled": false
-  }
-}
-```
-
-<!-- vale off -->
-If `_source` is disabled in the index mappings, [searching with docvalue fields]({{site.url}}{{site.baseurl}}/search-plugins/searching-data/retrieve-specific-fields/#searching-with-doc-value-fields) and [searching with stored fields]({{site.url}}{{site.baseurl}}/search-plugins/searching-data/retrieve-specific-fields/#searching-with-stored-fields) become extremely useful.
-<!-- vale on -->
-
-## Specifying the fields to retrieve
-
-You can list the fields you want to retrieve in the `fields` parameter. Wildcard patterns are also accepted:
-
-```json
-GET /index1/_search
-{
-    "_source": false,
-    "fields": ["age", "nam*"],
-    "query": {
-        "match_all": {}
-  }
-}
-```
-{% include copy-curl.html %}
-
-The response contains the `name` and `age` fields:
-
-```json
-{
-  "hits" : {
-    "total" : {
-      "value" : 2,
-      "relation" : "eq"
-    },
-    "max_score" : 1.0,
-    "hits" : [
-      {
-        "_index" : "index1",
-        "_id" : "41",
-        "_score" : 1.0,
-        "fields" : {
-          "name" : [
-            "John Doe"
-          ],
-          "age" : [
-            30
-          ]
-        }
-      },
-      {
-        "_index" : "index1",
-        "_id" : "51",
-        "_score" : 1.0,
-        "fields" : {
-          "name" : [
-            "Jane Smith"
-          ],
-          "age" : [
-            25
-          ]
-        }
-      }
-    ]
-  }
-}
-```
-
-### Extracting fields with a custom format
-
-You can also use object notation to apply a custom format to the chosen field.
-
-If you have the following document:
-
-```json
-{
-  "_index": "my_index",
-  "_type": "_doc",
-  "_id": "1",
-  "_source": {
-    "title": "Document 1",
-    "date": "2023-07-04T12:34:56Z"
-  }
-}
-```
-
-Then you can query using the `fields` parameter and a custom format:
-
-```json
-GET /my_index/_search
-{
+  "_source": false,
   "query": {
     "match_all": {}
-  },
-  "fields": [
-    {
-      "field": "date",
-      "format": "yyyy-MM-dd"
-    }
-  ],
-  "_source": false
+  }
 }
 ```
 {% include copy-curl.html %}
 
-Additionally, you can use [most fields]({{site.url}}{{site.baseurl}}/query-dsl/full-text/multi-match/#most-fields) and [field aliases]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/alias/) in the `fields` parameter because it queries both the document `_source` and `_mappings` of the index.
-
-## Searching with doc value fields
-
-To retrieve specific fields from the index, you can also use the `docvalue_fields` parameter. This parameter works slightly differently as compared to the `fields` parameter. It retrieves information from doc values rather than from the `_source` field, which is more efficient for fields that are not analyzed, like keyword, date, and numeric fields. Doc values have a columnar storage format optimized for efficient sorting and aggregations. It stores the values on disk in a way that is easy to read. When you use `docvalue_fields`, OpenSearch reads the values directly from this optimized storage format. It is useful for retrieving values of fields that are primarily used for sorting, aggregations, and for use in scripts.
-
-Because `text` fields do not have doc values, OpenSearch rejects a `docvalue_fields` request for a `text` field unless [field data]({{site.url}}{{site.baseurl}}/mappings/mapping-parameters/field-data/) is enabled for that field. If field data is enabled, OpenSearch loads the field's terms into the field data cache in heap memory to return them, which increases memory use. The returned values are the analyzed terms, for example, `["great", "tent"]`, not the original text. To return the original text of a `text` field, use the `fields` parameter or `_source`.
-{: .warning}
-
-The following example demonstrates how to use the `docvalue_fields` parameter.
-
-
-1. Create an index with the following mappings:
-
-    ```json
-    PUT /my_index
-    {
-      "mappings": {
-        "properties": {
-          "title": { "type": "text" },
-          "author": { "type": "keyword" },
-          "publication_date": { "type": "date" },
-          "price": { "type": "double" }
-        }
-      }
-    }
-    ```
-    {% include copy-curl.html %}
-
-2. Index the following documents into the newly created index:
-
-    ```json
-    POST /my_index/_doc/1
-    {
-      "title": "OpenSearch Basics",
-      "author": "John Doe",
-      "publication_date": "2021-01-01",
-      "price": 29.99
-    }
-    ```
-    {% include copy-curl.html %}
-    
-    ```json
-    POST /my_index/_doc/2
-    {
-      "title": "Advanced OpenSearch",
-      "author": "Jane Smith",
-      "publication_date": "2022-01-01",
-      "price": 39.99
-    }
-    ```
-    {% include copy-curl.html %}
-
-3. Retrieve only the `author` and `publication_date` fields using `docvalue_fields`:
-
-    ```json
-    POST /my_index/_search
-    {
-      "_source": false,
-      "docvalue_fields": ["author", "publication_date"],
-      "query": {
-        "match_all": {}
-      }
-    }
-    ```
-    {% include copy-curl.html %}
-
-The response contains the `author` and `publication_date` fields:
+Because the request does not select any fields, each hit contains only the `_index`, `_id`, and `_score` metadata fields:
 
 ```json
 {
@@ -239,61 +104,381 @@ The response contains the `author` and `publication_date` fields:
     "max_score": 1.0,
     "hits": [
       {
-        "_index": "my_index",
+        "_index": "products",
+        "_id": "1",
+        "_score": 1.0
+      },
+      {
+        "_index": "products",
+        "_id": "2",
+        "_score": 1.0
+      }
+    ]
+  }
+}
+```
+
+You can also disable the `_source` field in the index mappings so that OpenSearch does not store it at all. In this case, you can retrieve field values only by using `docvalue_fields` or `stored_fields`. If the `_source` field is disabled in the mappings, OpenSearch rejects requests that use the `fields` parameter. For more information, see [Source metadata field]({{site.url}}{{site.baseurl}}/mappings/metadata-fields/source/).
+
+## Using source filtering
+
+Source filtering controls which parts of the `_source` field are included in each hit. To return only some fields, set `_source` to a field name, a wildcard pattern, or an array of field names and patterns. The following request returns only the `name` and `price` fields:
+
+```json
+GET /products/_search
+{
+  "_source": ["name", "price"],
+  "query": {
+    "match_all": {}
+  }
+}
+```
+{% include copy-curl.html %}
+
+The response contains the filtered source of each product:
+
+```json
+{
+  "hits": {
+    "total": {
+      "value": 2,
+      "relation": "eq"
+    },
+    "max_score": 1.0,
+    "hits": [
+      {
+        "_index": "products",
         "_id": "1",
         "_score": 1.0,
-        "fields": {
-          "author": ["John Doe"],
-          "publication_date": ["2021-01-01T00:00:00.000Z"]
+        "_source": {
+          "price": 129.99,
+          "name": "Trail running shoes"
         }
       },
       {
-        "_index": "my_index",
+        "_index": "products",
         "_id": "2",
         "_score": 1.0,
-        "fields": {
-          "author": ["Jane Smith"],
-          "publication_date": ["2022-01-01T00:00:00.000Z"]
+        "_source": {
+          "price": 34.5,
+          "name": "Insulated water bottle"
         }
       }
     ]
   }
 }
 ```
-### Using wildcards and custom formats with doc value fields
 
-The `docvalue_fields` parameter accepts wildcard patterns, such as `*_date`, that match several fields. To format the returned values, specify an object containing the `field` and a `format`. For `date` fields, the format is a [date format]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/date/#formats). For numeric fields, the format is a [Java `DecimalFormat`](https://docs.oracle.com/javase/8/docs/api/java/text/DecimalFormat.html) pattern, such as `#.00`.
+Specifying an object field, such as `supplier`, returns the object and all of its subfields. The `supplier.*` pattern returns the same result.
 
-For example, create an index containing an order with two date fields and a numeric total:
+You can also filter the source in the request URL using the `_source`, `_source_includes`, and `_source_excludes` query parameters. For example, `GET /products/_search?_source=name,price` returns the same fields as the preceding request. For more information, see [Search API]({{site.url}}{{site.baseurl}}/api-reference/search-apis/search/).
+
+### Excluding fields with source filtering
+
+To return the whole source except for some fields, specify an object containing an `excludes` array. The following request returns all fields except `description` and `reviews`:
 
 ```json
-PUT /orders-dv
+GET /products/_search
 {
-  "mappings": {
-    "properties": {
-      "order_date": { "type": "date" },
-      "ship_date": { "type": "date" },
-      "total": { "type": "double" }
+  "_source": {
+    "excludes": ["description", "reviews"]
+  },
+  "query": {
+    "term": {
+      "brand": "Coldline"
     }
   }
 }
 ```
 {% include copy-curl.html %}
 
+The response contains the remaining fields:
+
 ```json
-PUT /orders-dv/_doc/1?refresh=true
 {
-  "order_date": "2026-10-01T09:30:00Z",
-  "ship_date": "2026-10-03",
-  "total": 42.5
+  "hits": {
+    "total": {
+      "value": 1,
+      "relation": "eq"
+    },
+    "max_score": 1.0,
+    "hits": [
+      {
+        "_index": "products",
+        "_id": "2",
+        "_score": 1.0,
+        "_source": {
+          "release_date": "2025-09-01",
+          "price": 34.5,
+          "supplier": {
+            "city": "Portland",
+            "name": "Harbor Goods",
+            "contact_email": "sales@harborgoods.example.com"
+          },
+          "name": "Insulated water bottle",
+          "discount_percentage": 10,
+          "restock_date": "2026-10-20T14:00:00Z",
+          "category": "Accessories",
+          "brand": "Coldline"
+        }
+      }
+    ]
+  }
+}
+```
+
+### Including and excluding fields in the same search
+
+To return a subset of fields and then remove some fields from that subset, specify both an `includes` and an `excludes` array. If a field matches patterns in both arrays, OpenSearch excludes the field. OpenSearch rejects requests in which the same entry appears in both arrays.
+
+The following request returns the `name`, `price`, `reviews`, and `supplier` fields but removes the review comments and the supplier's contact email:
+
+```json
+GET /products/_search
+{
+  "_source": {
+    "includes": ["name", "price", "reviews.*", "supplier.*"],
+    "excludes": ["reviews.comment", "supplier.contact_email"]
+  },
+  "query": {
+    "term": {
+      "category": "Footwear"
+    }
+  }
 }
 ```
 {% include copy-curl.html %}
 
-The following request returns both date fields formatted as `yyyy-MM-dd` and the total with two decimal places:
+The response contains the included fields without the excluded subfields:
 
 ```json
-GET /orders-dv/_search
+{
+  "hits": {
+    "total": {
+      "value": 1,
+      "relation": "eq"
+    },
+    "max_score": 1.0,
+    "hits": [
+      {
+        "_index": "products",
+        "_id": "1",
+        "_score": 1.0,
+        "_source": {
+          "reviews": [
+            {
+              "date": "2026-04-02",
+              "rating": 5,
+              "user": "hiker42"
+            },
+            {
+              "date": "2026-05-10",
+              "rating": 4,
+              "user": "trailmix"
+            }
+          ],
+          "price": 129.99,
+          "supplier": {
+            "city": "Denver",
+            "name": "Summit Supply"
+          },
+          "name": "Trail running shoes"
+        }
+      }
+    ]
+  }
+}
+```
+
+### Source filtering limitations
+
+Source filtering matches the field names in the original JSON document, so it cannot return values that OpenSearch derives during indexing. Multi-fields, [field aliases]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/alias/), and fields populated by [`copy_to`]({{site.url}}{{site.baseurl}}/mappings/mapping-parameters/copy-to/) are not part of the source. For example, a request for `"_source": ["name.raw"]` returns an empty `_source` object for each hit. To retrieve these values, use the [`fields`](#specifying-the-fields-to-retrieve) parameter.
+
+OpenSearch loads and parses the entire source document even when the request asks for only a few fields, so source filtering reduces network transfer but not disk reads. To read individual fields directly from the index, use [`docvalue_fields`](#searching-with-doc-value-fields) or [`stored_fields`](#searching-with-stored-fields).
+
+## Specifying the fields to retrieve
+
+The `fields` parameter returns field values based on the index mappings. OpenSearch reads the values from the `_source` field and returns them in the `fields` object of each hit. Because the values are interpreted using the mappings, the `fields` parameter can return values of multi-fields and [field aliases]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/alias/), which source filtering cannot return.
+
+Specify an array of field names or wildcard patterns. The following request retrieves the `brand` and `price` fields and all fields that match the `name*` pattern:
+
+```json
+GET /products/_search
+{
+  "_source": false,
+  "fields": ["brand", "name*", "price"],
+  "query": {
+    "term": {
+      "brand": "Northpeak"
+    }
+  }
+}
+```
+{% include copy-curl.html %}
+
+The `name*` pattern matches both the `name` field and its `name.raw` multi-field:
+
+```json
+{
+  "hits": {
+    "total": {
+      "value": 1,
+      "relation": "eq"
+    },
+    "max_score": 1.0,
+    "hits": [
+      {
+        "_index": "products",
+        "_id": "1",
+        "_score": 1.0,
+        "fields": {
+          "name.raw": [
+            "Trail running shoes"
+          ],
+          "price": [
+            129.99
+          ],
+          "name": [
+            "Trail running shoes"
+          ],
+          "brand": [
+            "Northpeak"
+          ]
+        }
+      }
+    ]
+  }
+}
+```
+
+The `fields` parameter does not return metadata fields, such as `_id`, or fields that are not mapped. If a field has no value in a document, the field is omitted from that hit.
+
+You can also use the `fields` parameter to retrieve the values of derived fields. For more information, see [Retrieving fields]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/derived/#retrieving-fields).
+
+### Extracting fields with a custom format
+
+To change the format of a returned value, specify an object containing the `field` name and a `format`. For `date` fields, the format is a [date format]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/date/#formats). Numeric fields do not accept a format in the `fields` parameter. To format numeric values, use [`docvalue_fields`](#using-wildcards-and-custom-formats-with-doc-value-fields).
+
+The following request returns the `restock_date` field in the `yyyy-MM-dd` format:
+
+```json
+GET /products/_search
+{
+  "_source": false,
+  "fields": [
+    {
+      "field": "restock_date",
+      "format": "yyyy-MM-dd"
+    }
+  ],
+  "query": {
+    "term": {
+      "brand": "Northpeak"
+    }
+  }
+}
+```
+{% include copy-curl.html %}
+
+The response contains the formatted date:
+
+```json
+{
+  "hits": {
+    "total": {
+      "value": 1,
+      "relation": "eq"
+    },
+    "max_score": 1.0,
+    "hits": [
+      {
+        "_index": "products",
+        "_id": "1",
+        "_score": 1.0,
+        "fields": {
+          "restock_date": [
+            "2026-11-02"
+          ]
+        }
+      }
+    ]
+  }
+}
+```
+
+## Searching with doc value fields
+
+The `docvalue_fields` parameter returns field values from [doc values]({{site.url}}{{site.baseurl}}/mappings/mapping-parameters/doc-values/), a columnar on-disk structure that OpenSearch uses for sorting and aggregations. Reading doc values does not require loading and parsing the `_source`, so this parameter is efficient for returning a small number of fields that have doc values, such as `keyword`, numeric, and `date` fields. The values are returned as they are stored in doc values. For example, `date` values are returned in the full date-time format even if the original document contained only a date.
+
+Because `text` fields do not have doc values, OpenSearch rejects a `docvalue_fields` request for a `text` field unless [field data]({{site.url}}{{site.baseurl}}/mappings/mapping-parameters/field-data/) is enabled for that field. If field data is enabled, OpenSearch loads the field's terms into the field data cache in heap memory to return them, which increases memory use. The returned values are the analyzed terms, such as `["great", "tent"]`. To return the original text of a `text` field, use the `fields` parameter or `_source`.
+{: .warning}
+
+The following request retrieves the `brand` and `release_date` fields from doc values:
+
+```json
+GET /products/_search
+{
+  "_source": false,
+  "docvalue_fields": ["brand", "release_date"],
+  "query": {
+    "match_all": {}
+  }
+}
+```
+{% include copy-curl.html %}
+
+The response contains the doc values of each product:
+
+```json
+{
+  "hits": {
+    "total": {
+      "value": 2,
+      "relation": "eq"
+    },
+    "max_score": 1.0,
+    "hits": [
+      {
+        "_index": "products",
+        "_id": "1",
+        "_score": 1.0,
+        "fields": {
+          "release_date": [
+            "2026-03-15T00:00:00.000Z"
+          ],
+          "brand": [
+            "Northpeak"
+          ]
+        }
+      },
+      {
+        "_index": "products",
+        "_id": "2",
+        "_score": 1.0,
+        "fields": {
+          "release_date": [
+            "2025-09-01T00:00:00.000Z"
+          ],
+          "brand": [
+            "Coldline"
+          ]
+        }
+      }
+    ]
+  }
+}
+```
+
+A request can specify up to 100 `docvalue_fields` by default. To change this limit, update the `index.max_docvalue_fields_search` index setting. For more information, see [Index settings]({{site.url}}{{site.baseurl}}/install-and-configure/configuring-opensearch/index-settings/).
+
+### Using wildcards and custom formats with doc value fields
+
+The `docvalue_fields` parameter accepts wildcard patterns, such as `*_date`, that match several fields. To format the returned values, specify an object containing the `field` and a `format`. For `date` fields, the format is a [date format]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/date/#formats). For numeric fields, the format is a [Java `DecimalFormat`](https://docs.oracle.com/javase/8/docs/api/java/text/DecimalFormat.html) pattern, such as `#.00`.
+
+The following request returns both date fields formatted as `yyyy-MM-dd` and the price with two decimal places:
+
+```json
+GET /products/_search
 {
   "_source": false,
   "docvalue_fields": [
@@ -302,36 +487,125 @@ GET /orders-dv/_search
       "format": "yyyy-MM-dd"
     },
     {
-      "field": "total",
+      "field": "price",
       "format": "#.00"
     }
-  ]
+  ],
+  "query": {
+    "term": {
+      "brand": "Coldline"
+    }
+  }
 }
 ```
 {% include copy-curl.html %}
 
-The response contains the formatted values:
+The response contains the formatted values. Formatted numeric values are returned as strings:
 
 ```json
 {
-  ...
   "hits": {
-    ...
+    "total": {
+      "value": 1,
+      "relation": "eq"
+    },
+    "max_score": 1.0,
     "hits": [
       {
-        "_index": "orders-dv",
-        "_id": "1",
-        "_score": 1,
+        "_index": "products",
+        "_id": "2",
+        "_score": 1.0,
         "fields": {
-          "order_date": [
-            "2026-10-01"
+          "release_date": [
+            "2025-09-01"
           ],
-          "total": [
-            "42.50"
+          "price": [
+            "34.50"
           ],
-          "ship_date": [
-            "2026-10-03"
+          "restock_date": [
+            "2026-10-20"
           ]
+        }
+      }
+    ]
+  }
+}
+```
+
+<!-- vale off -->
+### Using docvalue_fields with nested objects
+<!-- vale on -->
+
+A top-level `docvalue_fields` parameter returns no values for fields inside [`nested`]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/nested/) objects. To retrieve doc values of nested fields, specify `docvalue_fields` in the [`inner_hits`]({{site.url}}{{site.baseurl}}/search-plugins/searching-data/inner-hits/) object of a `nested` query. Specify the full path of each field, such as `reviews.user`.
+
+The following request searches for reviews by the user `commuter7` and returns the `user` and `date` of each matching review:
+
+```json
+GET /products/_search
+{
+  "_source": false,
+  "query": {
+    "nested": {
+      "path": "reviews",
+      "query": {
+        "term": {
+          "reviews.user": "commuter7"
+        }
+      },
+      "inner_hits": {
+        "_source": false,
+        "docvalue_fields": ["reviews.user", "reviews.date"]
+      }
+    }
+  }
+}
+```
+{% include copy-curl.html %}
+
+The response contains the doc values of the matching review in the `inner_hits` object:
+
+```json
+{
+  "hits": {
+    "total": {
+      "value": 1,
+      "relation": "eq"
+    },
+    "max_score": 1.0,
+    "hits": [
+      {
+        "_index": "products",
+        "_id": "2",
+        "_score": 1.0,
+        "inner_hits": {
+          "reviews": {
+            "hits": {
+              "total": {
+                "value": 1,
+                "relation": "eq"
+              },
+              "max_score": 1.0,
+              "hits": [
+                {
+                  "_index": "products",
+                  "_id": "2",
+                  "_nested": {
+                    "field": "reviews",
+                    "offset": 0
+                  },
+                  "_score": 1.0,
+                  "fields": {
+                    "reviews.date": [
+                      "2025-10-12T00:00:00.000Z"
+                    ],
+                    "reviews.user": [
+                      "commuter7"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
         }
       }
     ]
@@ -345,13 +619,13 @@ The response contains the formatted values:
 **Introduced 3.7**
 {: .label .label-purple }
 
-You can retrieve `knn_vector` fields using `docvalue_fields` instead of the `_source`. This is faster because OpenSearch reads the vector directly from `doc_values` rather than parsing the full `_source` document.
+You can retrieve `knn_vector` fields from doc values using the `docvalue_fields` parameter. Reading vectors from doc values is faster than reading them from the `_source` because OpenSearch does not parse the full `_source` document.
 
-Retrieving `knn_vector` fields from `doc_values` supports all vector data types (`float`, `byte`, and `binary`), all compression levels, and all k-NN engines (Lucene, Faiss, and NMSLIB). You can use it on existing indexes without reindexing.
+Retrieving `knn_vector` fields from doc values supports all vector data types (`float`, `byte`, and `binary`), all compression levels, and all k-NN engines (Lucene, Faiss, and NMSLIB). You can use it on existing indexes without reindexing.
 
 For performance tuning guidance, see [Retrieve vectors using doc values]({{site.url}}{{site.baseurl}}/vector-search/performance-tuning-search/#retrieve-vectors-using-doc-values).
 
-The following output formats are supported.
+The following table lists the supported output formats.
 
 | Format | Description |
 | :--- | :--- |
@@ -360,10 +634,10 @@ The following output formats are supported.
 
 To retrieve a vector field using `docvalue_fields`, follow these steps:
 
-1. Create an index with a `knn_vector` field:
+1. Create an index containing a `knn_vector` field:
 
     ```json
-    PUT /my_vector_index
+    PUT /my-vector-index
     {
       "settings": {
         "index.knn": true
@@ -386,7 +660,7 @@ To retrieve a vector field using `docvalue_fields`, follow these steps:
 2. Index a document:
 
     ```json
-    POST /my_vector_index/_doc/1
+    POST /my-vector-index/_doc/1
     {
       "my_vector": [1.0, 2.0, 3.0, 4.0],
       "title": "Sample document"
@@ -394,10 +668,10 @@ To retrieve a vector field using `docvalue_fields`, follow these steps:
     ```
     {% include copy-curl.html %}
 
-3. Retrieve the vector using `docvalue_fields` using the default `binary` format:
+3. Retrieve the vector in the default `binary` format:
 
     ```json
-    POST /my_vector_index/_search
+    GET /my-vector-index/_search
     {
       "_source": false,
       "docvalue_fields": ["my_vector"],
@@ -413,17 +687,25 @@ To retrieve a vector field using `docvalue_fields`, follow these steps:
     ```
     {% include copy-curl.html %}
 
-    The response returns the vector as a Base64-encoded string:
+    The response contains the vector as a Base64-encoded string:
 
     ```json
     {
       "hits": {
+        "total": {
+          "value": 1,
+          "relation": "eq"
+        },
+        "max_score": 1.0,
         "hits": [
           {
+            "_index": "my-vector-index",
             "_id": "1",
             "_score": 1.0,
             "fields": {
-              "my_vector": ["AACAPwAAAEAAAEBAAACAQA=="]
+              "my_vector": [
+                "AACAPwAAAEAAAEBAAACAQA=="
+              ]
             }
           }
         ]
@@ -434,10 +716,15 @@ To retrieve a vector field using `docvalue_fields`, follow these steps:
 4. To retrieve the vector as a JSON numeric array, specify the `array` format:
 
     ```json
-    POST /my_vector_index/_search
+    GET /my-vector-index/_search
     {
       "_source": false,
-      "docvalue_fields": [{"field": "my_vector", "format": "array"}],
+      "docvalue_fields": [
+        {
+          "field": "my_vector",
+          "format": "array"
+        }
+      ],
       "query": {
         "knn": {
           "my_vector": {
@@ -450,17 +737,25 @@ To retrieve a vector field using `docvalue_fields`, follow these steps:
     ```
     {% include copy-curl.html %}
 
-    The response returns the vector as a numeric array:
+    The response contains the vector as a numeric array:
 
     ```json
     {
       "hits": {
+        "total": {
+          "value": 1,
+          "relation": "eq"
+        },
+        "max_score": 1.0,
         "hits": [
           {
+            "_index": "my-vector-index",
             "_id": "1",
             "_score": 1.0,
             "fields": {
-              "my_vector": [[1.0, 2.0, 3.0, 4.0]]
+              "my_vector": [
+                [1.0, 2.0, 3.0, 4.0]
+              ]
             }
           }
         ]
@@ -468,15 +763,20 @@ To retrieve a vector field using `docvalue_fields`, follow these steps:
     }
     ```
 
-To retrieve other document fields from the `_source` while retrieving vectors using `doc_values`, exclude the vector field from the `_source`:
+To retrieve other document fields from the `_source` while retrieving vectors from doc values, exclude the vector field from the `_source`:
 
 ```json
-POST /my_vector_index/_search
+GET /my-vector-index/_search
 {
   "_source": {
     "excludes": ["my_vector"]
   },
-  "docvalue_fields": [{"field": "my_vector", "format": "array"}],
+  "docvalue_fields": [
+    {
+      "field": "my_vector",
+      "format": "array"
+    }
+  ],
   "query": {
     "knn": {
       "my_vector": {
@@ -489,79 +789,7 @@ POST /my_vector_index/_search
 ```
 {% include copy-curl.html %}
 
-<!-- vale off -->
-### Using docvalue_fields with nested objects
-<!-- vale on -->
-
-In OpenSearch, if you want to retrieve doc values for nested objects, you cannot directly use the `docvalue_fields` parameter because it will return an empty array. Instead, you should use the `inner_hits` parameter with its own `docvalue_fields` property, as shown in the following example.
-
-1. Define the index mappings:
-
-    ```json
-    PUT /my_index
-    {
-      "mappings": {
-        "properties": {
-          "title": { "type": "text" },
-          "author": { "type": "keyword" },
-          "comments": {
-            "type": "nested",
-            "properties": {
-              "username": { "type": "keyword" },
-              "content": { "type": "text" },
-              "created_at": { "type": "date" }
-            }
-          }
-        }
-      }
-    }
-    ```
-    {% include copy-curl.html %}
-
-2. Index your data:
-
-    ```json
-    POST /my_index/_doc/1
-    {
-      "title": "OpenSearch Basics",
-      "author": "John Doe",
-      "comments": [
-        {
-          "username": "alice",
-          "content": "Great article!",
-          "created_at": "2023-01-01T12:00:00Z"
-        },
-        {
-          "username": "bob",
-          "content": "Very informative.",
-          "created_at": "2023-01-02T12:00:00Z"
-        }
-      ]
-    }
-    ```
-    {% include copy-curl.html %}
-
-3. Perform a search with `inner_hits` and `docvalue_fields`:
-
-    ```json
-    POST /my_index/_search
-    {
-      "query": {
-        "nested": {
-          "path": "comments",
-          "query": {
-            "match_all": {}
-          },
-          "inner_hits": {
-            "docvalue_fields": ["username", "created_at"]
-          }
-        }
-      }
-    }
-    ```
-    {% include copy-curl.html %}
-
-The following is the expected response:
+The response contains the `title` field in the `_source` and the vector in the `fields` object:
 
 ```json
 {
@@ -573,61 +801,16 @@ The following is the expected response:
     "max_score": 1.0,
     "hits": [
       {
-        "_index": "my_index",
+        "_index": "my-vector-index",
         "_id": "1",
         "_score": 1.0,
         "_source": {
-          "title": "OpenSearch Basics",
-          "author": "John Doe",
-          "comments": [
-            {
-              "username": "alice",
-              "content": "Great article!",
-              "created_at": "2023-01-01T12:00:00Z"
-            },
-            {
-              "username": "bob",
-              "content": "Very informative.",
-              "created_at": "2023-01-02T12:00:00Z"
-            }
-          ]
+          "title": "Sample document"
         },
-        "inner_hits": {
-          "comments": {
-            "hits": {
-              "total": {
-                "value": 2,
-                "relation": "eq"
-              },
-              "max_score": 1.0,
-              "hits": [
-                {
-                  "_index": "my_index",
-                  "_id": "1",
-                  "_nested": {
-                    "field": "comments",
-                    "offset": 0
-                  },
-                  "docvalue_fields": {
-                    "username": ["alice"],
-                    "created_at": ["2023-01-01T12:00:00Z"]
-                  }
-                },
-                {
-                  "_index": "my_index",
-                  "_id": "1",
-                  "_nested": {
-                    "field": "comments",
-                    "offset": 1
-                  },
-                  "docvalue_fields": {
-                    "username": ["bob"],
-                    "created_at": ["2023-01-02T12:00:00Z"]
-                  }
-                }
-              ]
-            }
-          }
+        "fields": {
+          "my_vector": [
+            [1.0, 2.0, 3.0, 4.0]
+          ]
         }
       }
     ]
@@ -637,76 +820,23 @@ The following is the expected response:
 
 ## Searching with stored fields
 
-By default, OpenSearch stores the entire document in the `_source` field and uses it to return document contents in search results. However, you might also want to store certain fields separately for more efficient retrieval. You can explicitly store and retrieve specific document fields separately from the `_source` field by using `stored_fields`. 
+OpenSearch stores the original document in the `_source` field. You can also store individual fields separately by setting [`store`]({{site.url}}{{site.baseurl}}/mappings/mapping-parameters/store/) to `true` in the field mapping. The `stored_fields` parameter returns the values of these stored fields without loading the `_source`. Storing fields separately is useful when documents are large and you often need only a few small fields. Each stored field uses additional disk space, so for most use cases, source filtering is sufficient.
 
-Unlike `_source`, `stored_fields` must be explicitly defined in the mappings for fields you want to store separately. It can be useful if you frequently need to retrieve only a small subset of fields and want to avoid retrieving the entire `_source` field. The following example demonstrates how to use the `stored_fields` parameter.
+In the [example data](#example-data), the `name` and `brand` fields are stored. The following request retrieves them:
 
-1. Create an index with the following mappings:
+```json
+GET /products/_search
+{
+  "_source": false,
+  "stored_fields": ["name", "brand"],
+  "query": {
+    "match_all": {}
+  }
+}
+```
+{% include copy-curl.html %}
 
-    ```json
-    PUT /my_index
-    {
-      "mappings": {
-        "properties": {
-          "title": {
-            "type": "text",
-            "store": true  // Store the title field separately
-          },
-          "author": {
-            "type": "keyword",
-            "store": true  // Store the author field separately
-          },
-          "publication_date": {
-            "type": "date"
-          },
-          "price": {
-            "type": "double"
-          }
-        }
-      }
-    }
-    ```
-    {% include copy-curl.html %}
-
-2. Index your data:
-
-    ```json
-    POST /my_index/_doc/1
-    {
-      "title": "OpenSearch Basics",
-      "author": "John Doe",
-      "publication_date": "2022-01-01",
-      "price": 29.99
-    }
-    ```
-    {% include copy-curl.html %}
-    
-    ```json
-    POST my_index/_doc/2
-    {
-      "title": "Advanced OpenSearch",
-      "author": "Jane Smith",
-      "publication_date": "2023-01-01",
-      "price": 39.99
-    }
-    ```
-    {% include copy-curl.html %}
-
-3. Perform a search with `stored_fields`:
-
-    ```json
-    POST /my_index/_search
-    {
-      "_source": false,
-      "stored_fields": ["title", "author"],
-      "query": {
-        "match_all": {}
-      }
-    }
-    ```
-    {% include copy-curl.html %}
-
-The following is the expected response:
+The response contains the stored values of each product:
 
 ```json
 {
@@ -718,21 +848,29 @@ The following is the expected response:
     "max_score": 1.0,
     "hits": [
       {
-        "_index": "my_index",
+        "_index": "products",
         "_id": "1",
         "_score": 1.0,
         "fields": {
-          "title": ["OpenSearch Basics"],
-          "author": ["John Doe"]
+          "name": [
+            "Trail running shoes"
+          ],
+          "brand": [
+            "Northpeak"
+          ]
         }
       },
       {
-        "_index": "my_index",
+        "_index": "products",
         "_id": "2",
         "_score": 1.0,
         "fields": {
-          "title": ["Advanced OpenSearch"],
-          "author": ["Jane Smith"]
+          "name": [
+            "Insulated water bottle"
+          ],
+          "brand": [
+            "Coldline"
+          ]
         }
       }
     ]
@@ -740,397 +878,46 @@ The following is the expected response:
 }
 ```
 
-Note the following behavior of the `stored_fields` parameter:
+Note the following about the `stored_fields` parameter:
 
+- When a request specifies `stored_fields`, the response does not contain the `_source` unless the request also specifies the `_source` parameter.
 - To return all stored fields, set `stored_fields` to `"*"`.
 - To return only the hit metadata, such as `_index` and `_id`, without `_source` or any stored fields, set `stored_fields` to an empty array (`[]`).
 - If you request a field that is not stored, OpenSearch omits it from the response without an error.
-- Stored field values are returned as arrays. Metadata fields, such as `_routing`, are returned as single values.
-- You can request only leaf fields, such as `address.city`. OpenSearch rejects a request that specifies an object field, such as `address`.
+- Stored field values are returned as arrays. Metadata fields, such as `_routing`, are returned as single values at the hit level.
+- You can request only leaf fields, such as `supplier.city`. OpenSearch rejects a request that specifies an object field, such as `supplier`.
 
 To disable stored fields completely, set `stored_fields` to `_none_`. Each hit then contains no stored fields, no `_source`, and no `_id`. OpenSearch rejects requests that set `stored_fields` to `_none_` and also request `_source`.
 {: .note}
+
 ### Searching stored fields with nested objects
 
-In OpenSearch, if you want to retrieve `stored_fields` for nested objects, you cannot directly use the `stored_fields` parameter because no data will be returned. Instead, you should use the `inner_hits` parameter with its own `stored_fields` property, as shown in the following example.
+A top-level `stored_fields` parameter returns no values for fields inside `nested` objects. To retrieve stored nested fields, specify `stored_fields` in the [`inner_hits`]({{site.url}}{{site.baseurl}}/search-plugins/searching-data/inner-hits/) object of a `nested` query. Specify the full path of each field, such as `reviews.user`.
 
-1. Create an index with the following mappings:
-
-    ```json
-    PUT /my_index
-    {
-      "mappings": {
-        "properties": {
-          "title": { "type": "text" },
-          "author": { "type": "keyword" },
-          "comments": {
-            "type": "nested",
-            "properties": {
-              "username": { "type": "keyword", "store": true },
-              "content": { "type": "text", "store": true },
-              "created_at": { "type": "date", "store": true }
-            }
-          }
-        }
-      }
-    }
-    ```
-    {% include copy-curl.html %}
-
-2. Index your data:
-
-    ```json
-    POST /my_index/_doc/1
-    {
-      "title": "OpenSearch Basics",
-      "author": "John Doe",
-      "comments": [
-        {
-          "username": "alice",
-          "content": "Great article!",
-          "created_at": "2023-01-01T12:00:00Z"
-        },
-        {
-          "username": "bob",
-          "content": "Very informative.",
-          "created_at": "2023-01-02T12:00:00Z"
-        }
-      ]
-    }
-    ```
-    {% include copy-curl.html %}
-
-3. Perform a search with `inner_hits` and `stored_fields`:
-
-    ```json
-    POST /my_index/_search
-    {
-      "_source": false,
-      "query": {
-        "nested": {
-          "path": "comments",
-          "query": {
-            "match_all": {}
-          },
-          "inner_hits": {
-            "stored_fields": ["comments.username", "comments.content", "comments.created_at"]
-          }
-        }
-      }
-    }
-    ```
-    {% include copy-curl.html %}
-
-The following is the expected response:
-
-```json
-{
-  "hits": {
-    "total": {
-      "value": 1,
-      "relation": "eq"
-    },
-    "max_score": 1.0,
-    "hits": [
-      {
-        "_index": "my_index",
-        "_id": "1",
-        "_score": 1.0,
-        "inner_hits": {
-          "comments": {
-            "hits": {
-              "total": {
-                "value": 2,
-                "relation": "eq"
-              },
-              "max_score": 1.0,
-              "hits": [
-                {
-                  "_index": "my_index",
-                  "_id": "1",
-                  "_nested": {
-                    "field": "comments",
-                    "offset": 0
-                  },
-                  "fields": {
-                    "comments.username": ["alice"],
-                    "comments.content": ["Great article!"],
-                    "comments.created_at": ["2023-01-01T12:00:00.000Z"]
-                  }
-                },
-                {
-                  "_index": "my_index",
-                  "_id": "1",
-                  "_nested": {
-                    "field": "comments",
-                    "offset": 1
-                  },
-                  "fields": {
-                    "comments.username": ["bob"],
-                    "comments.content": ["Very informative."],
-                    "comments.created_at": ["2023-01-02T12:00:00.000Z"]
-                  }
-                }
-              ]
-            }
-          }
-        }
-      }
-    ]
-  }
-}
-```
-
-## Using source filtering
-
-Source filtering is a way to control which parts of the `_source` field are included in the search response. Including only the necessary fields in the response can help reduce the amount of data transferred over the network and improve performance.
-
-You can include or exclude specific fields from the `_source` field in the search response using complete field names or simple wildcard patterns. The following example demonstrates how to include specific fields.
-
-1. Index your data:
-
-    ```json
-    PUT /my_index/_doc/1
-    {
-      "title": "OpenSearch Basics",
-      "author": "John Doe",
-      "publication_date": "2021-01-01",
-      "price": 29.99
-    }
-    ```
-    {% include copy-curl.html %}
-
-2. Perform a search using source filtering:
-
-    ```json
-    POST /my_index/_search
-    {
-      "_source": ["title", "author"],
-      "query": {
-        "match_all": {}
-      }
-    }
-    ```
-    {% include copy-curl.html %}
-
-The following is the expected response:
-
-```json
-{
-  "hits": {
-    "total": {
-      "value": 1,
-      "relation": "eq"
-    },
-    "max_score": 1.0,
-    "hits": [
-      {
-        "_index": "my_index",
-        "_id": "1",
-        "_score": 1.0,
-        "_source": {
-          "title": "OpenSearch Basics",
-          "author": "John Doe"
-        }
-      }
-    ]
-  }
-}
-```
-
-### Excluding fields with source filtering
-
-You can choose to exclude fields by using the `"excludes"` parameter in a search request, as shown in the following example:
-
-```json
-POST /my_index/_search
-{
-  "_source": {
-    "excludes": ["price"]
-  },
-  "query": {
-    "match_all": {}
-  }
-}
-```
-{% include copy-curl.html %}
-
-The following is the expected response:
-
-```json
-{
-  "hits": {
-    "total": {
-      "value": 1,
-      "relation": "eq"
-    },
-    "max_score": 1.0,
-    "hits": [
-      {
-        "_index": "my_index",
-        "_id": "1",
-        "_score": 1.0,
-        "_source": {
-          "title": "OpenSearch Basics",
-          "author": "John Doe",
-          "publication_date": "2021-01-01"
-        }
-      }
-    ]
-  }
-}
-```
-
-### Including and excluding fields in the same search
-
-In some cases, both the `include` and `exclude` parameters may be necessary. When a field matches a pattern in both lists, OpenSearch omits the field because `excludes` takes precedence over `includes`. The following examples demonstrate how to include and exclude fields in the same search.
-
-Consider a `products` index containing the following document:
-
-```json
-{
-  "product_id": "123",
-  "name": "Smartphone",
-  "category": "Electronics",
-  "price": 699.99,
-  "description": "A powerful smartphone with a sleek design.",
-  "reviews": [
-    {
-      "user": "john_doe",
-      "rating": 5,
-      "comment": "Great phone!",
-      "date": "2023-01-01"
-    },
-    {
-      "user": "jane_doe",
-      "rating": 4,
-      "comment": "Good value for money.",
-      "date": "2023-02-15"
-    }
-  ],
-  "supplier": {
-    "name": "TechCorp",
-    "contact_email": "support@techcorp.com",
-    "address": {
-      "street": "123 Tech St",
-      "city": "Techville",
-      "zipcode": "12345"
-    }
-  },
-  "inventory": {
-    "stock": 50,
-    "warehouse_location": "A1"
-  }
-}
-```
-
-To perform a search on this index while including only the `name`, `price`, `reviews`, and `supplier` fields in the response, and excluding the `contact_email` field from the `supplier` object and the `comment` field from the `reviews` object, execute the following search:
+The following request searches for reviews with a rating of `4` and returns the stored `user` and `rating` fields of each matching review:
 
 ```json
 GET /products/_search
 {
-  "_source": {
-    "includes": ["name", "price", "reviews.*", "supplier.*"],
-    "excludes": ["reviews.comment", "supplier.contact_email"]
-  },
+  "_source": false,
   "query": {
-    "match": {
-      "category": "Electronics"
+    "nested": {
+      "path": "reviews",
+      "query": {
+        "term": {
+          "reviews.rating": 4
+        }
+      },
+      "inner_hits": {
+        "stored_fields": ["reviews.user", "reviews.rating"]
+      }
     }
   }
 }
 ```
 {% include copy-curl.html %}
 
-The following is the expected response:
-
-```json
-{
-  "hits": {
-    "hits": [
-      {
-        "_source": {
-          "name": "Smartphone",
-          "price": 699.99,
-          "reviews": [
-            {
-              "user": "john_doe",
-              "rating": 5,
-              "date": "2023-01-01"
-            },
-            {
-              "user": "jane_doe",
-              "rating": 4,
-              "date": "2023-02-15"
-            }
-          ],
-          "supplier": {
-            "name": "TechCorp",
-            "address": {
-              "street": "123 Tech St",
-              "city": "Techville",
-              "zipcode": "12345"
-            }
-          }
-        }
-      }
-    ]
-  }
-}
-```
-
-### Source filtering limitations
-
-Source filtering matches the field names in the original JSON document, so it cannot return values that OpenSearch derives during indexing. Multi-fields, [field aliases]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/alias/), and fields populated by `copy_to` are not part of the source, and a request for those fields returns an empty `_source` object.
-
-OpenSearch loads and parses the entire source document even when the request asks for only a few fields, so source filtering reduces network transfer but not disk reads. To read individual fields directly from the index, use [`docvalue_fields`](#searching-with-doc-value-fields) or [`stored_fields`](#searching-with-stored-fields).
-
-## Using scripted fields
-
-The `script_fields` parameter allows you to include custom fields whose values are computed using scripts in your search results. This can be useful for calculating values dynamically based on the document data. You can also retrieve `derived fields` by using a similar approach. For more information, see [Retrieving fields]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/derived/#retrieving-fields).
-
-If you have an index of products, where each product document contains the `price` and `discount_percentage` fields. You can use `script_fields` parameter to include a custom field in the search results that displays the discounted price of each product. The following example demonstrates how to use the `script_fields` parameter:
-
-
-1. Index the data:
-
-    ```json
-    PUT /products/_doc/123
-    {
-      "product_id": "123",
-      "name": "Smartphone",
-      "price": 699.99,
-      "discount_percentage": 10,
-      "category": "Electronics",
-      "description": "A powerful smartphone with a sleek design."
-    }
-    ```
-    {% include copy-curl.html %}
-
-2. Use the `script_fields` parameter to include a custom field called `discounted_price` in the search results. This field will be calculated based on the `price` and `discount_percentage` fields using a script:
-
-    ```json
-    GET /products/_search
-    {
-      "_source": ["product_id", "name", "price", "discount_percentage"],
-      "query": {
-        "match": {
-          "category": "Electronics"
-        }
-      },
-      "script_fields": {
-        "discounted_price": {
-          "script": {
-            "lang": "painless",
-            "source": "doc[\"price\"].value * (1 - doc[\"discount_percentage\"].value / 100)"
-          }
-        }
-      }
-    }
-    ```
-    {% include copy-curl.html %}
-
-You should receive the following response:
+The response contains the stored fields of the matching review in the `inner_hits` object:
 
 ```json
 {
@@ -1143,16 +930,114 @@ You should receive the following response:
     "hits": [
       {
         "_index": "products",
-        "_id": "123",
+        "_id": "1",
+        "_score": 1.0,
+        "inner_hits": {
+          "reviews": {
+            "hits": {
+              "total": {
+                "value": 1,
+                "relation": "eq"
+              },
+              "max_score": 1.0,
+              "hits": [
+                {
+                  "_index": "products",
+                  "_id": "1",
+                  "_nested": {
+                    "field": "reviews",
+                    "offset": 1
+                  },
+                  "_score": 1.0,
+                  "fields": {
+                    "reviews.user": [
+                      "trailmix"
+                    ],
+                    "reviews.rating": [
+                      4
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}
+```
+
+## Using scripted fields
+
+The `script_fields` parameter returns values that a script computes for each hit. Each entry in `script_fields` specifies the name of the returned field and an object containing the following fields.
+
+| Field | Data type | Description |
+| :--- | :--- | :--- |
+| `script` | Object | Required. The script that computes the value. Use the `params` object to pass variables to the script. For more information, see [Scripting]({{site.url}}{{site.baseurl}}/scripting/). |
+| `ignore_failure` | Boolean | If `true`, a hit for which the script fails is returned without the scripted field. If `false`, a script failure causes the request to fail. Default is `false`. |
+
+A request can specify up to 32 `script_fields` by default. To change this limit, update the `index.max_script_fields` index setting. For more information, see [Index settings]({{site.url}}{{site.baseurl}}/install-and-configure/configuring-opensearch/index-settings/).
+
+The following request returns two scripted fields. The `discounted_price` field applies the product's discount to its price. The `price_with_tax` field uses the `tax_rate` parameter to calculate the price including tax, rounded to two decimal places:
+
+```json
+GET /products/_search
+{
+  "_source": ["name", "price", "discount_percentage"],
+  "query": {
+    "term": {
+      "category": "Footwear"
+    }
+  },
+  "script_fields": {
+    "discounted_price": {
+      "script": {
+        "lang": "painless",
+        "source": "doc['price'].value * (100 - doc['discount_percentage'].value) / 100"
+      }
+    },
+    "price_with_tax": {
+      "script": {
+        "lang": "painless",
+        "source": "Math.round(doc['price'].value * (1 + params.tax_rate) * 100) / 100.0",
+        "params": {
+          "tax_rate": 0.08
+        }
+      }
+    }
+  }
+}
+```
+{% include copy-curl.html %}
+
+The response contains the scripted fields in the `fields` object:
+
+```json
+{
+  "hits": {
+    "total": {
+      "value": 1,
+      "relation": "eq"
+    },
+    "max_score": 1.0,
+    "hits": [
+      {
+        "_index": "products",
+        "_id": "1",
         "_score": 1.0,
         "_source": {
-          "product_id": "123",
-          "name": "Smartphone",
-          "price": 699.99,
-          "discount_percentage": 10
+          "price": 129.99,
+          "name": "Trail running shoes",
+          "discount_percentage": 20
         },
         "fields": {
-          "discounted_price": [629.991]
+          "price_with_tax": [
+            140.39
+          ],
+          "discounted_price": [
+            103.992
+          ]
         }
       }
     ]
@@ -1165,7 +1050,7 @@ Scripts can access field values in two ways:
 - `doc['<field>'].value` reads the value from doc values. This is fast but works only for fields that have doc values, such as `keyword`, numeric, and `date` fields, or for `text` fields that have field data enabled.
 - `params['_source']['<field>']` reads the value from the document `_source`. This works for any field, including `text` fields, but is slower because OpenSearch must load and parse the source of each document.
 
-For example, the `name` field in the preceding example is mapped as `text`, so `doc['name']` is not available. The following request calculates the length of the product name using `params['_source']`:
+For example, the `name` field is mapped as `text`, so `doc['name']` is not available. The following request calculates the length of each product name using `params['_source']`:
 
 ```json
 GET /products/_search
@@ -1182,10 +1067,38 @@ GET /products/_search
 ```
 {% include copy-curl.html %}
 
-The response contains the length of `Smartphone`:
+The response contains the length of each product name:
 
 ```json
-"fields": {
-  "name_length": [10]
+{
+  "hits": {
+    "total": {
+      "value": 2,
+      "relation": "eq"
+    },
+    "max_score": 1.0,
+    "hits": [
+      {
+        "_index": "products",
+        "_id": "1",
+        "_score": 1.0,
+        "fields": {
+          "name_length": [
+            19
+          ]
+        }
+      },
+      {
+        "_index": "products",
+        "_id": "2",
+        "_score": 1.0,
+        "fields": {
+          "name_length": [
+            22
+          ]
+        }
+      }
+    ]
+  }
 }
 ```
