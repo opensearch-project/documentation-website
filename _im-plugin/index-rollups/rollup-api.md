@@ -350,7 +350,7 @@ For continuous rollup jobs, the `rollup_metadata` object may include additional 
 
 #### Response fields
 
-The response contains the rollup job ID as the key, with the following fields:
+The response contains the rollup job ID as the key, with the following fields.
 
 Field | Description
 :--- | :---

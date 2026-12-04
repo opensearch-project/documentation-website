@@ -50,7 +50,7 @@ node.attr.remote_store.repository.my-remote-state-repo.settings.region: <Bucket 
 ```
 {% include copy-curl.html %}
 
-In addition to the mandatory static settings, you can configure the following dynamic settings based on your cluster's requirements:
+In addition to the mandatory static settings, you can configure the following dynamic settings based on your cluster's requirements.
 
 Setting | Default | Description
 :--- | :--- | :---

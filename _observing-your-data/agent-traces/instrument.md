@@ -41,7 +41,7 @@ pip install opensearch-genai-observability-sdk-py[openai,langchain]
 ```
 {% include copy.html %}
 
-The following providers support auto-instrumentation:
+The following providers support auto-instrumentation.
 
 | Provider | Package name |
 | :--- | :--- |

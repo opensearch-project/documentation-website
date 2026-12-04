@@ -151,7 +151,7 @@ The native engine relies on the operating system page cache, and no setting boun
 
 #### Enabling the native engine
 
-The native engine is disabled by default. Both of the following cluster settings must be `true` before a field can use the native engine:
+The native engine is disabled by default. Both of the following cluster settings must be `true` before a field can use the native engine.
 
 | Setting | Static/Dynamic | Default | Description |
 |:--- |:--- |:--- |:--- |

@@ -119,7 +119,7 @@ Field | Data type | Description
 
 ## Script operations
 
-Within your update script, you can control what happens to each document by setting `ctx.op`:
+Within your update script, you can control what happens to each document by setting `ctx.op`.
 
 Operation | Description
 :--- | :---

@@ -25,7 +25,7 @@ The following tutorials assume you're either using your existing installation of
 
 ## Creating a dashboard
 
-To create a new dashboard, follow these steps:
+To create a new dashboard, follow these steps.
 
 1. | In classic navigation | In workspaces navigation |
    | :-- | :-- |
