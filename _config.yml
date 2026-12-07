@@ -195,9 +195,6 @@ opensearch_collection:
     api-reference:
       name: API reference
       nav_fold: true
-    developer-documentation:
-      name: Developer documentation
-      nav_fold: true
     
 
 clients_collection:
