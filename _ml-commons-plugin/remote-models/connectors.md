@@ -39,7 +39,7 @@ The access requirements apply when connector access control and model access con
 If you need to connect to a different external model (for example, switching from `gpt-4o-mini` to `gpt-4o`), we recommend creating a separate standalone connector. Alternatively, if the connector request body template uses a placeholder for the model name, you can override the model name in each Predict request. For more information, see [Providing input as parameters]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/connector-input-output/#providing-input-as-parameters).
 {: .note}
 
-If using Python, you can create connectors using the [`opensearch-py-ml`](https://github.com/opensearch-project/opensearch-py-ml) client CLI. The CLI automates many configuration steps, making setup faster and reducing the chance of errors. For more information about using the CLI, see the [CLI documentation](https://opensearch-project.github.io/opensearch-py-ml/cli/index.html#).
+If you use Python, you can create connectors using the [`opensearch-py-ml`](https://github.com/opensearch-project/opensearch-py-ml) client CLI. The CLI automates many configuration steps, making setup faster and reducing the chance of errors. For more information about using the CLI, see the [CLI documentation](https://opensearch-project.github.io/opensearch-py-ml/cli/index.html#).
 {: .tip}
 
 ### Creating a standalone connector
@@ -115,11 +115,11 @@ POST /_plugins/_ml/models/_register
 
 ## Updating connector credentials
 
-In some cases, you may need to update the credentials used to connect to an externally hosted model, such as an expiring API key. To do this without undeploying the model, provide the new credentials in an update request.
+You may need to update the credentials that OpenSearch uses to connect to an externally hosted model, for example, when an API key expires. The update request depends on the [connector type](#creating-a-connector).
 
 ### Connector for a specific model
 
-To update credentials for a connector linked to a specific model, provide the new credentials in the following request:
+To update credentials for a connector created for a specific model, provide the new credentials in an [Update Model API]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/model-apis/update-model/) request. You don't need to undeploy the model first:
 
 ```json
 PUT /_plugins/_ml/models/{model_id}
@@ -135,7 +135,7 @@ PUT /_plugins/_ml/models/{model_id}
 
 ### Standalone connector
 
-To update credentials for a standalone connector, provide the new credentials in the following request:
+You can update a standalone connector only when no deployed model uses it. Undeploy the models that use the connector, send the following [Update Connector API]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/connector-apis/update-connector/) request, and then deploy the models again:
 
 ```json
 PUT /_plugins/_ml/connectors/{connector_id}

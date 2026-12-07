@@ -38,15 +38,18 @@ search_method_cards:
   - heading: "Conversational search with RAG"
     description: "Uses retrieval-augmented generation (RAG) and conversational memory to provide context-aware responses."
     link: "/vector-search/ai-search/conversational-search/"
+  - heading: "Agentic search"
+    description: "Uses an AI agent to interpret natural language questions, plan the search, and retrieve relevant results."
+    link: "/vector-search/ai-search/agentic-search/"
 ---
 
 # AI search
 
-AI search streamlines your workflow by generating embeddings automatically. OpenSearch converts text to vectors during indexing and querying. It creates and indexes vector embeddings for documents and then processes query text into embeddings to find and return the most relevant results.
+AI search streamlines your workflow by generating embeddings automatically. OpenSearch converts text to vector embeddings at ingestion time and converts query text to embeddings at search time, and then uses these embeddings to find and return the most relevant results.
 
 ## Prerequisite
 
-Before using AI search, you must set up an ML model for embedding generation. When selecting a model, you have the following options:
+Before using AI search, you must set up a machine learning (ML) model that generates embeddings. You can choose one of the following model options:
 
 - Use a pretrained model provided by OpenSearch. For more information, see [OpenSearch-provided pretrained models]({{site.url}}{{site.baseurl}}/ml-commons-plugin/pretrained-models/).
 
@@ -64,6 +67,6 @@ Before using AI search, you must set up an ML model for embedding generation. Wh
 
 ## AI search methods
 
-Once you set up an ML model, choose one of the following search methods.
+After you set up an ML model, choose one of the following search methods.
 
 {% include cards.html cards=page.search_method_cards %}

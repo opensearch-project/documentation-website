@@ -13,22 +13,26 @@ redirect_from:
 Introduced 2.11
 {: .label .label-purple }
 
-[Semantic search]({{site.url}}{{site.baseurl}}/search-plugins/semantic-search/) relies on dense retrieval that is based on text embedding models. However, dense methods use k-NN search, which consumes a large amount of memory and CPU resources. An alternative to semantic search, neural sparse search is implemented using an inverted index and is thus as efficient as BM25. Neural sparse search is facilitated by sparse embedding models. When you perform a neural sparse search, it creates a sparse vector (a list of `token: weight` key-value pairs representing an entry and its weight) and ingests data into a rank features index.
+Neural sparse search uses sparse embedding models to represent text as sparse vectors. A sparse vector is a list of `token: weight` pairs, in which each token is a term from the model's vocabulary and each weight represents the importance of that term in the text. OpenSearch stores sparse vectors in a [`rank_features`]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/rank/) field and searches them using an inverted index, the same data structure used for BM25 keyword search. As a result, neural sparse search uses less memory and CPU than [semantic search]({{site.url}}{{site.baseurl}}/vector-search/ai-search/semantic-search/), which stores dense vectors and runs k-NN search.
 
-To further boost search relevance, you can combine neural sparse search with dense [semantic search]({{site.url}}{{site.baseurl}}/search-plugins/semantic-search/) using a [hybrid query]({{site.url}}{{site.baseurl}}/query-dsl/compound/hybrid/).
+To further improve search relevance, you can combine neural sparse search with semantic search using a [hybrid query]({{site.url}}{{site.baseurl}}/query-dsl/compound/hybrid/). For more information, see [Hybrid search]({{site.url}}{{site.baseurl}}/vector-search/ai-search/hybrid-search/).
 
-You can configure neural sparse search in the following ways:
+## Configuring neural sparse search
 
-- Generate vector embeddings automatically: Configure an ingest pipeline to generate and store sparse vector embeddings from document text at ingestion time. At query time, input plain text, which will be automatically converted into vector embeddings for search. For complete setup steps, see [Generating sparse vector embeddings automatically]({{site.url}}{{site.baseurl}}/search-plugins/neural-sparse-with-pipelines/).
-- Ingest raw sparse vectors and search using sparse vectors directly. For complete setup steps, see [Neural sparse search using raw vectors]({{site.url}}{{site.baseurl}}/search-plugins/neural-sparse-with-raw-vectors/).
+You can configure neural sparse search in one of the following ways:
 
-To learn more about splitting long text into passages for neural sparse search, see [Text chunking]({{site.url}}{{site.baseurl}}/search-plugins/text-chunking/).
+- Generate sparse vector embeddings automatically. Configure an ingest pipeline that generates sparse vector embeddings from document text at ingestion time. At search time, provide plain text, which OpenSearch converts into a sparse vector. For setup steps, see [Generating sparse vector embeddings automatically]({{site.url}}{{site.baseurl}}/vector-search/ai-search/neural-sparse-with-pipelines/).
+- Ingest raw sparse vectors and search using sparse vectors directly. For setup steps, see [Neural sparse search using raw vectors]({{site.url}}{{site.baseurl}}/vector-search/ai-search/neural-sparse-with-raw-vectors/).
+
+To use your own sparse encoding or tokenizer model at search time, see [Using custom configurations for neural sparse search]({{site.url}}{{site.baseurl}}/vector-search/ai-search/neural-sparse-custom/).
+
+To split long text into passages before generating embeddings, use the `text_chunking` ingest processor. For more information, see [Text chunking]({{site.url}}{{site.baseurl}}/vector-search/ingesting-data/text-chunking/).
 
 ## Accelerating neural sparse search
 
-You can significantly accelerate the search process by creating a search pipeline with a `neural_sparse_two_phase_processor`. 
+To reduce search latency, create a search pipeline containing a `neural_sparse_two_phase_processor`. The processor splits the query tokens into high-weight and low-weight tokens. OpenSearch first scores documents using the high-weight tokens and selects the top documents. Then OpenSearch rescores these top documents using the low-weight tokens.
 
-To create a search pipeline with a two-phase processor for neural sparse search, use the following request: 
+To create a search pipeline containing a two-phase processor, send the following request:
 
 ```json
 PUT /_search/pipeline/two_phase_search_pipeline
@@ -45,7 +49,7 @@ PUT /_search/pipeline/two_phase_search_pipeline
 ```
 {% include copy-curl.html %}
 
-Then choose the index you want to configure with the search pipeline and set the `index.search.default_pipeline` to the pipeline name, as shown in the following example:
+Then set the pipeline as the default search pipeline for your index:
 
 ```json
 PUT /my-nlp-index/_settings 
@@ -55,17 +59,13 @@ PUT /my-nlp-index/_settings
 ```
 {% include copy-curl.html %}
 
-For information about `two_phase_search_pipeline`, see [Neural sparse query two-phase processor]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/neural-sparse-query-two-phase-processor/).
-
-## Text chunking
-
-For information about splitting large documents into smaller passages before generating embeddings, see [Text chunking]({{site.url}}{{site.baseurl}}/vector-search/ingesting-data/text-chunking/).
+The two-phase processor works with `rank_features` fields only. OpenSearch rejects a search that applies the processor to a `sparse_vector` field, which is the field type used by neural sparse ANN search. For information about the processor parameters, see [Neural sparse query two-phase processor]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/neural-sparse-query-two-phase-processor/).
 
 ## Neural sparse ANN search
 **Introduced 3.3**
 {: .label .label-purple }
 
-You can run neural sparse approximate nearest neighbor (ANN) search to achieve better query performance with high query recall (>0.9). For more information, see [Neural sparse ANN search]({{site.url}}{{site.baseurl}}/vector-search/ai-search/neural-sparse-ann/).
+Neural sparse approximate nearest neighbor (ANN) search stores sparse vectors in a `sparse_vector` field and uses approximate search to reduce query latency on large datasets while maintaining high recall (greater than 0.9). For more information, see [Neural sparse ANN search]({{site.url}}{{site.baseurl}}/vector-search/ai-search/neural-sparse-ann/).
 
 You can choose between two engines for a `sparse_vector` field: the Lucene engine, which is the default, and the native engine. You select the engine in the field mapping, and the query syntax is the same for both. For more information, see [Engines]({{site.url}}{{site.baseurl}}/vector-search/ai-search/neural-sparse-ann/#engines).
 
@@ -73,4 +73,4 @@ You can choose between two engines for a `sparse_vector` field: the Lucene engin
 
 - Learn more about how sparse encoding models work and explore OpenSearch neural sparse search benchmarks in [Improving document retrieval with sparse semantic encoders](https://opensearch.org/blog/improving-document-retrieval-with-sparse-semantic-encoders/).
 - Learn the fundamentals of neural sparse search and its efficiency in [A deep dive into faster semantic sparse retrieval in OpenSearch 2.12](https://opensearch.org/blog/A-deep-dive-into-faster-semantic-sparse-retrieval-in-OS-2.12/).
-- Explore our [tutorials]({{site.url}}{{site.baseurl}}/vector-search/tutorials/) to learn how to build AI search applications. 
+- To learn how to build AI search applications, see the [vector search tutorials]({{site.url}}{{site.baseurl}}/tutorials/vector-search/).

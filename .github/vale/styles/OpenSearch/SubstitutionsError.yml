@@ -36,9 +36,11 @@ swap:
   'machine-learning': machine learning
   'nonproduction': non-production
   'postmigration': post-migration
+  'postprocessing': post-processing
   'pre-configure': preconfigure
   'pre-configured': preconfigured
   'pre-defined': predefined
+  'pre-processing': preprocessing
   'pre-train': pretrain
   'pre-trained': pretrained
   'premigration': pre-migration
