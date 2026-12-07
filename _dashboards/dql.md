@@ -14,6 +14,8 @@ Dashboards Query Language (DQL) is a simple text-based language for filtering do
 
 DQL and [query string query]({{site.url}}{{site.baseurl}}/query-dsl/full-text/query-string/) (Lucene) language are the two search bar language options in Discover and Dashboards. This page provides a reference for the DQL syntax. For the Lucene syntax, see [Query string query]({{site.url}}{{site.baseurl}}/query-dsl/full-text/query-string/). For a syntax comparison, see the [Command quick reference](#dql-and-query-string-query-quick-reference).
 
+DQL filters documents but doesn't sort them. To sort the results in Discover, see [Sorting documents]({{site.url}}{{site.baseurl}}/dashboards/discover/index-discover/#sorting-documents).
+
 By default, OpenSearch Dashboards uses DQL syntax. To switch to query string query (Lucene), select the **DQL** button next to the search box and then toggle the **On** switch, as shown in the following image. 
 
 ![Search term using DQL toolbar in Dashboard]({{site.url}}{{site.baseurl}}/images/dashboards/dql-interface.png)
@@ -184,7 +186,7 @@ author: "Ruiz-Ortega"
 ```
 {% include copy.html %}
 
-Without quotation marks, the query returns the same results, but Dashboards displays a warning that the query looks like Lucene syntax, because the hyphen is a reserved character in Lucene.
+Without quotation marks, the query returns the same results, but OpenSearch Dashboards displays a warning that the query looks like Lucene syntax, because the hyphen is a reserved character in Lucene.
 
 ## Reserved characters
 
