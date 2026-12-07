@@ -28,7 +28,7 @@ REST layer authorization provides cluster administrators with the ability to gra
 
 To facilitate REST layer authorization, the OpenSearch Project has introduced the idea of [`NamedRoute`](https://github.com/opensearch-project/OpenSearch/blob/main/server/src/main/java/org/opensearch/rest/NamedRoute.java) for route registration. For developers, this standard requires a new method of registering routes that uses a unique name. While transport actions typically consist of a method name, a part, and a corresponding transport action, this new implementation requires a method name, a part, and a unique name for the route. As the name suggests, it is essential that it be unique among all plugins and extensions or, in other words, not registered to any other route.
 
-For new named routes, use a unique name that starts with `cluster:`. The Security plugin checks the route name against the caller's `cluster_permissions` and either allows or denies access to the entire endpoint. This check does not grant access to specific indexes, documents, or other resources. The action that handles the request must still authorize access to the actual targets.
+For new named routes, use a unique name that starts with `cluster:`. The Security plugin compares the route name with the caller's `cluster_permissions` and either allows or denies access to the entire endpoint. This comparison controls access to the endpoint only. The action that processes the request must still authorize access to the indexes, documents, or other resources that the request targets.
 
 For example, the Security plugin registers `GET /_plugins/_security/whoamiprotected` with the unique name `cluster:admin/opendistro_security/whoamiprotected`. The following role grants access to the route by including its name in `cluster_permissions`:
 
@@ -41,47 +41,27 @@ protected_whoami_reader:
 
 ## Mapping users and roles
 
-Named routes do not change how you map users to roles. Use the permission name registered by the route in the version you are running.
+Named routes do not change how you map users to roles. A route can register legacy action names in addition to its unique name. When a user sends a REST request, the Security plugin allows the request if any of the user's roles includes either the route's unique name or one of its legacy action names in `cluster_permissions`.
 
-When a user initiates a REST request, the user's roles are examined, and each permission associated with the user is evaluated to determine whether there is a match with the unique name assigned to the route or a match with any of the legacy actions defined during the route's registration. A user can be mapped to roles that contain permissions formatted for a unique name or a legacy action. Consider the following role for a fictional plugin `abc`:
-
-```yml
-abcplugin_read_access:
-   reserved: true
-   cluster_permissions:
-     - 'cluster:admin/opensearch/abcplugin/route/get'
-```
-
-Also consider the following role mapping:
+For example, a fictional plugin `abc` registers the `GET /_plugins/_abcplugin/route` route with the unique name `cluster:admin/abcplugin/route/get` and the legacy action name `cluster:admin/opensearch/abcplugin/route/get`. Each of the following roles grants access to the route:
 
 ```yml
 abcplugin_read_access:
-	 reserved: true
-	 users:
-		 - "user-A"
+  cluster_permissions:
+    - 'cluster:admin/abcplugin/route/get'
+
+abcplugin_read_access_legacy:
+  cluster_permissions:
+    - 'cluster:admin/opensearch/abcplugin/route/get'
 ```
 
-If `user-A` makes a REST API call to the route `/_plugins/_abcplugin/route/get`, the user is granted authorization for the action. However, for a different route, such as `/_plugins/_abcplugin/route/delete`, the request is denied.
-
-The same logic holds true for roles and role mappings that use a unique name for the route and the concept of `NamedRoute`. Consider the following role for the same plugin `abc`:
+The following role mapping maps `user-A` to the `abcplugin_read_access` role:
 
 ```yml
-abcplugin_read_access_nr:
-   reserved: true
-   cluster_permissions:
-     - 'cluster:admin/opensearch/abcplugin/route/get'
-     - 'cluster:admin/opensearch/abcplugin/route/put'
-     - 'cluster:admin/opensearch/abcplugin/route/delete'
+abcplugin_read_access:
+  users:
+    - "user-A"
 ```
 
-Also consider the following role mapping:
-
-```yml
-abcplugin_read_access_nr:
-	 reserved: true
-	 users:
-		 - "user-B"
-```
-
-In this second case, if `user-B` makes a REST API call to any of the routes `/_plugins/_abcplugin/route/get`, `/_plugins/_abcplugin/route/put`, or `/_plugins/_abcplugin/route/delete`, the user is granted authorization for the action.
+If `user-A` sends a `GET /_plugins/_abcplugin/route` request, the Security plugin allows the request. If the plugin registers `DELETE /_plugins/_abcplugin/route` with the unique name `cluster:admin/abcplugin/route/delete`, a `DELETE` request from `user-A` is denied because the role does not include that name.
 
