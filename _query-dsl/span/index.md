@@ -15,7 +15,7 @@ redirect_from:
 
 You can use span queries to perform precise positional searches. Span queries are low-level, specific queries that provide control over the order and proximity of specified query terms. They are primarily used to search legal documents and patents. 
 
-Span queries include the following query types:
+Span queries include the following query types.
 
 | Query type | Description |
 | :--- | :--- |

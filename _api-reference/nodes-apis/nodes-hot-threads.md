@@ -82,7 +82,7 @@ Unlike the majority of OpenSearch API responses, this response is in a text form
 
 It consists of one section per each cluster node included in the response.
 
-Each section starts with a single line containing the following segments:
+Each section starts with a single line containing the following segments.
 
 Line segment | Description
 :--- |:-------

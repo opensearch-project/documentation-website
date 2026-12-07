@@ -7,7 +7,7 @@ nav_order: 20
 
 # Match phrase query
 
-Use the `match_phrase` query to match documents that contain an exact phrase in a specified order. You can add flexibility to phrase matching by providing the `slop` parameter.
+Use the `match_phrase` query to match documents that contain an exact phrase in a specified order. To allow other words between the phrase terms or a different term order, set the `slop` parameter.
 
 The `match_phrase` query creates a [phrase query](https://lucene.apache.org/core/{{site.lucene_version}}/core/org/apache/lucene/search/PhraseQuery.html) that matches a sequence of terms.
 
@@ -44,7 +44,7 @@ GET _search
 
 ## Example
 
-For example, consider an index with the following documents:
+Consider an index containing the following documents:
 
 ```json
 PUT testindex/_doc/1
@@ -88,7 +88,7 @@ The response contains the matching document:
 
 ```json
 {
-  "took": 30,
+  "took": 2,
   "timed_out": false,
   "_shards": {
     "total": 1,
@@ -101,12 +101,12 @@ The response contains the matching document:
       "value": 1,
       "relation": "eq"
     },
-    "max_score": 0.92980814,
+    "max_score": 0.42264006,
     "hits": [
       {
         "_index": "testindex",
         "_id": "1",
-        "_score": 0.92980814,
+        "_score": 0.42264006,
         "_source": {
           "title": "The wind rises"
         }
@@ -119,7 +119,7 @@ The response contains the matching document:
 
 ## Analyzer
 
-By default, when you run a query on a `text` field, the search text is analyzed using the index analyzer associated with the field. You can specify a different search analyzer in the `analyzer` parameter. For example, the following query uses the `english` analyzer:
+By default, when you run a query on a `text` field, OpenSearch analyzes the search text using the search analyzer mapped for the field. To use a different analyzer, specify it in the `analyzer` parameter. For example, the following query uses the `english` analyzer:
 
 ```json
 GET testindex/_search
@@ -138,12 +138,6 @@ GET testindex/_search
 
 The `english` analyzer removes the stopword `the` and performs stemming, producing the token `wind`. Both documents match this token and are returned in the results:
 
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
-
 ```json
 {
   "took": 2,
@@ -159,12 +153,12 @@ The `english` analyzer removes the stopword `the` and performs stemming, produci
       "value": 2,
       "relation": "eq"
     },
-    "max_score": 0.19363807,
+    "max_score": 0.08801731,
     "hits": [
       {
         "_index": "testindex",
         "_id": "1",
-        "_score": 0.19363807,
+        "_score": 0.08801731,
         "_source": {
           "title": "The wind rises"
         }
@@ -172,7 +166,7 @@ The `english` analyzer removes the stopword `the` and performs stemming, produci
       {
         "_index": "testindex",
         "_id": "2",
-        "_score": 0.17225474,
+        "_score": 0.0782976,
         "_source": {
           "title": "Gone with the wind"
         }
@@ -181,14 +175,13 @@ The `english` analyzer removes the stopword `the` and performs stemming, produci
   }
 }
 ```
-</details>
 
 ## Slop
 
-If you provide a `slop` parameter, the query tolerates reorderings of the search terms. Slop specifies the number of other words permitted between words in a query phrase. For example, in the following query, the search text is reordered compared to the document text:
+The `slop` parameter specifies how many positions the query terms can move and still match the phrase. Both other words between the query terms and a different term order count toward the slop. For example, in the following query, the search text is reordered compared to the document text:
 
 ```json
-GET _search
+GET testindex/_search
 {
   "query": {
     "match_phrase": {
@@ -200,14 +193,9 @@ GET _search
   }
 }
 ```
+{% include copy-curl.html %}
 
 The query still returns the matching document:
-
-<details markdown="block">
-  <summary>
-    Response
-  </summary>
-  {: .text-delta}
 
 ```json
 {
@@ -224,12 +212,12 @@ The query still returns the matching document:
       "value": 1,
       "relation": "eq"
     },
-    "max_score": 0.44026947,
+    "max_score": 0.20012248,
     "hits": [
       {
         "_index": "testindex",
         "_id": "1",
-        "_score": 0.44026947,
+        "_score": 0.20012248,
         "_source": {
           "title": "The wind rises"
         }
@@ -238,11 +226,12 @@ The query still returns the matching document:
   }
 }
 ```
-</details>
+
+Swapping two adjacent terms requires a slop of 2. For example, the query `rises wind` matches document 1 only if the `slop` parameter is set to `2` or greater.
 
 ## Empty query
 
-For information about a possible empty query, see the corresponding [match query section]({{site.url}}{{site.baseurl}}/query-dsl/full-text/match/#empty-query).
+If the analyzer removes all tokens from the query string, the `zero_terms_query` parameter determines whether the query matches all documents or none. For more information, see [Empty query]({{site.url}}{{site.baseurl}}/query-dsl/full-text/match/#empty-query).
 
 ## Parameters
 
@@ -261,13 +250,13 @@ GET _search
   }
 }
 ```
-{% include copy-curl.html %}
 
 The `<field>` accepts the following parameters. All parameters except `query` are optional.
 
 Parameter | Data type | Description
 :--- | :--- | :---
 `query` | String | The query string to use for search. Required.
-`analyzer` | String | The [analyzer]({{site.url}}{{site.baseurl}}/analyzers/index/) used to tokenize the query string text. Default is the index-time analyzer specified for the `default_field`. If no analyzer is specified for the `default_field`, the `analyzer` is the default analyzer for the index. For more information about `index.query.default_field`, see [Dynamic index settings]({{site.url}}{{site.baseurl}}/install-and-configure/configuring-opensearch/index-settings/#dynamic-index-settings).
-`slop` | `0` (default) or a positive integer | Controls the degree to which words in a query can be misordered and still be considered a match. From the [Lucene documentation](https://lucene.apache.org/core/{{site.lucene_version}}/core/org/apache/lucene/search/PhraseQuery.html#getSlop%28%29): "The number of other words permitted between words in query phrase. For example, to switch the order of two words requires two moves (the first move places the words atop one another), so to permit reorderings of phrases, the slop must be at least two. A value of zero requires an exact match."
+`analyzer` | String | The [analyzer]({{site.url}}{{site.baseurl}}/analyzers/index/) used to tokenize the query string text. Default is the search analyzer mapped for the `<field>`. If no analyzer is mapped for the `<field>`, the default analyzer for the index is used.
+`boost` | Floating-point | Boosts the clause by the given multiplier. Useful for weighing clauses in compound queries. Values in the [0, 1) range decrease relevance, and values greater than 1 increase relevance. Default is `1`.
+`slop` | Non-negative integer | The maximum number of positions that the query terms can move to match the phrase. Other words between the query terms and a different term order both count toward the slop. For example, swapping two adjacent terms requires a slop of 2. Default is `0`, which requires the terms to appear next to each other in the query order.
 `zero_terms_query` | String | In some cases, the analyzer removes all terms from a query string. For example, the `stop` analyzer removes all terms from the string `an but this`. In those cases, `zero_terms_query` specifies whether to match no documents (`none`) or all documents (`all`). Valid values are `none` and `all`. Default is `none`.

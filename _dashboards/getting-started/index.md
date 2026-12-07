@@ -58,7 +58,7 @@ Choose one of the following options.
 
 ### Option 1: Use the OpenSearch Playground
 
-Open the [OpenSearch Playground](https://playground.opensearch.org/app/home#/) in your browser. The Playground is read only and already includes the sample flight data, so you can start learning about the OpenSearch Dashboards applications in [Step 2](#step-2-explore-opensearch-dashboards-applications).
+Open the [OpenSearch Playground](https://playground.opensearch.org/app/home#/) in your browser. The Playground is read-only and already includes the sample flight data, so you can start learning about the OpenSearch Dashboards applications in [Step 2](#step-2-explore-opensearch-dashboards-applications).
 
 ### Option 2: Use your own installation
 
@@ -72,6 +72,8 @@ To install OpenSearch Dashboards and add the sample data, follow these steps:
 
 ## Next steps
 
-Once you're familiar with the applications, the standard approach to building dashboards follows three steps: explore your data, build individual visualizations, then assemble those visualizations into a dashboard. To learn about each step in detail, use the following links to explore the full documentation.
+After you're familiar with the applications, you typically build a dashboard in three steps: explore your data, build individual visualizations, and then assemble those visualizations into a dashboard. To learn about each step in detail, see the following pages.
 
 {% include list.html list_items=page.workflow_items %}
+
+For definitions of the terms used throughout the OpenSearch Dashboards documentation, see [Concepts]({{site.url}}{{site.baseurl}}/dashboards/getting-started/concepts/).

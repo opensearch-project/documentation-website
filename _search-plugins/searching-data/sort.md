@@ -9,10 +9,9 @@ redirect_from:
 
 # Sort results
 
-Sorting allows your users to sort results in a way that’s most meaningful to them.
+By default, full-text queries sort results by relevance score. To sort results in the order that is most meaningful to your users, specify one or more sort fields in the `sort` array of a search request.
 
-By default, full-text queries sort results by the relevance score.
-You can choose to sort the results by any field value in either ascending or descending order by setting the `order` parameter to `asc` or `desc`. If you don't specify `order`, results are sorted in descending order when you sort by `_score` and in ascending order when you sort by any other field.
+You can sort results by any field value in either ascending or descending order by setting the `order` parameter to `asc` or `desc`. If you don't specify `order`, results are sorted in descending order when you sort by `_score` and in ascending order when you sort by any other field.
 
 For example, to sort results by descending order of a `line_id` value, use the following query:
 
@@ -41,7 +40,7 @@ The results are sorted by `line_id` in descending order:
 
 ```json
 {
-  "took" : 24,
+  "took" : 22,
   "timed_out" : false,
   "_shards" : {
     "total" : 1,
@@ -233,7 +232,7 @@ The results are sorted by `line_id` in descending order:
 
 The `sort` parameter is an array, so you can specify multiple field values in the order of their priority.
 
-If you have two fields with the same value for `line_id`, OpenSearch uses `speech_number`, which is the second option for sorting:
+If two documents have the same `line_id` value, OpenSearch sorts them by `speech_number`, the second sort field:
 
 ```json
 GET shakespeare/_search
@@ -261,22 +260,97 @@ GET shakespeare/_search
 ```
 {% include copy-curl.html %}
 
-You can continue to sort by any number of field values to get the results in the right order. It doesn’t have to be a numerical value&mdash;you can also sort by date or timestamp fields:
+You can sort by any number of field values. Sort fields don't have to be numeric. For example, you can also sort by date or timestamp fields:
 
 ```json
 "sort": [
-    {
-      "date": {
-        "order": "desc"
-      }
+  {
+    "date": {
+      "order": "desc"
     }
+  }
+]
+```
+
+You can sort by a field name only or by an object that maps the field name to the sort order. The special `_score` field sorts results by relevance score, and the special `_doc` field sorts results by index order. Sorting by `_doc` is the most efficient sort order, so use it when you need all results and their order doesn't matter, for example, when [scrolling]({{site.url}}{{site.baseurl}}/search-plugins/searching-data/paginate/#scroll-search). The following request sorts lines that contain the word `crown` by speaker in ascending order, then by speech number in descending order, and then by relevance score:
+
+```json
+GET shakespeare/_search
+{
+  "size": 3,
+  "_source": ["speaker", "speech_number"],
+  "query": {
+    "match": {
+      "text_entry": "crown"
+    }
+  },
+  "sort": [
+    "speaker",
+    { "speech_number": "desc" },
+    "_score"
   ]
+}
 ```
 {% include copy-curl.html %}
 
-A text field that is analyzed cannot be used to sort documents, because the inverted index only contains the individual tokenized terms and not the entire string. So you cannot sort by the `play_name`, for example.
+Because `_score` is one of the sort fields, OpenSearch calculates relevance scores and returns them in the `sort` array of each hit:
 
-To bypass this limitation, you can use a raw version of the text field mapped as a keyword type. In the following example, `play_name.keyword` is not analyzed and you have a copy of the full original version for sorting purposes:
+```json
+{
+  ...
+  "hits": {
+    ...
+    "hits": [
+      {
+        "_index": "shakespeare",
+        "_id": "92325",
+        "_score": 3.0044527,
+        "_source": {
+          "speech_number": 117,
+          "speaker": "ANTONIO"
+        },
+        "sort": [
+          "ANTONIO",
+          117,
+          3.0044527
+        ]
+      },
+      {
+        "_index": "shakespeare",
+        "_id": "47893",
+        "_score": 2.8340793,
+        "_source": {
+          "speech_number": 30,
+          "speaker": "ANTONY"
+        },
+        "sort": [
+          "ANTONY",
+          30,
+          2.8340793
+        ]
+      },
+      {
+        "_index": "shakespeare",
+        "_id": "56014",
+        "_score": 2.8340793,
+        "_source": {
+          "speech_number": 42,
+          "speaker": "BANQUO"
+        },
+        "sort": [
+          "BANQUO",
+          42,
+          2.8340793
+        ]
+      }
+    ]
+  }
+}
+```
+
+An analyzed `text` field cannot be used to sort documents because the inverted index contains only the individual tokenized terms and not the entire string. For example, a request that sorts by the `text_entry` field fails.
+
+To sort by a text field, map a `keyword` version of the field. A `keyword` field is not analyzed, so it contains the full original string. In the `shakespeare` index, the `text_entry` field has a `text_entry.keyword` subfield that you can use for sorting:
 
 ```json
 GET shakespeare/_search
@@ -290,7 +364,7 @@ GET shakespeare/_search
   },
   "sort": [
     {
-      "play_name.keyword": {
+      "text_entry.keyword": {
         "order": "desc"
       }
     }
@@ -299,12 +373,11 @@ GET shakespeare/_search
 ```
 {% include copy-curl.html %}
 
-The results are sorted by the `play_name` field in alphabetical order.
+The results are sorted by the `text_entry` field in descending order.
 
-Use `sort` with the [`search_after` parameter]({{site.url}}{{site.baseurl}}/opensearch/search/paginate#the-search_after-parameter) for more efficient scrolling.
-The results start with the document that comes after the sort values you specify in the `search_after` array.
+To paginate sorted results, use `sort` with the [`search_after` parameter]({{site.url}}{{site.baseurl}}/search-plugins/searching-data/paginate/#the-search_after-parameter). The results start with the document that comes after the sort values that you specify in the `search_after` array.
 
-Make sure you have the same number of values in the `search_after` array as in the `sort` array, also ordered in the same way.
+The `search_after` array must contain the same number of values as the `sort` array, in the same order.
 In this case, you are requesting results starting with the document that comes after `line_id = 3202` and `speech_number = 8`:
 
 ```json
@@ -330,8 +403,8 @@ GET shakespeare/_search
     }
   ],
   "search_after": [
-    "3202",
-    "8"
+    3202,
+    8
   ]
 }
 ```
@@ -339,7 +412,7 @@ GET shakespeare/_search
 
 ## Sort mode
 
-The sort mode is applicable to sorting by array or multivalued fields. It specifies what array value should be chosen for sorting the document. For numeric fields that contain an array of numbers, you can sort by the `avg`, `sum`, or `median` modes. To sort by the minimum or maximum values, use the `min` or `max` modes that work for both numeric and string data types.
+The sort mode applies to sorting by array or multivalued fields. It specifies which array value is used to sort the document. For numeric fields that contain an array of numbers, you can sort by the `avg`, `sum`, or `median` modes. To sort by the minimum or maximum values, use the `min` or `max` modes, which work for both numeric and string fields.
 
 The default mode is `min` for ascending sort order and `max` for descending sort order.
 
@@ -675,16 +748,16 @@ Nanosecond values can represent only dates between 1970 and 2262. If a `date` fi
 
 ## Sorting nested objects
 
-When sorting [nested]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/nested/) objects, provide the `path` parameter specifying the path to the field on which to sort. 
+When sorting [nested]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/nested/) objects, provide the `path` parameter specifying the path to the field on which to sort.
 
-For example, in the index `students`, map the variable `first_sem` as `nested`:
+For example, in the `student-semesters` index, map the `first_sem` field as `nested`:
 
 ```json
-PUT students
+PUT student-semesters
 {
   "mappings" : {
     "properties": {
-      "first_sem": { 
+      "first_sem": {
         "type" : "nested"
       }
     }
@@ -696,7 +769,7 @@ PUT students
 Index two documents with nested fields:
 
 ```json
-PUT students/_doc/1
+PUT student-semesters/_doc/1
 {
    "name": "John Doe",
    "first_sem" : {
@@ -707,7 +780,7 @@ PUT students/_doc/1
 {% include copy-curl.html %}
 
 ```json
-PUT students/_doc/2
+PUT student-semesters/_doc/2
 {
   "name": "Mary Major",
   "first_sem": {
@@ -720,24 +793,27 @@ PUT students/_doc/2
 When sorting by grade average, provide the path to the nested field:
 
 ```json
-GET students/_search
+GET student-semesters/_search
 {
- "query" : {
+  "query": {
     "match_all": {}
- },
- "sort" : [
-    {"first_sem.grades": {
-      "order" : "desc", 
-      "mode" : "avg",
-      "nested": {
-        "path": "first_sem"
-     }
+  },
+  "sort": [
+    {
+      "first_sem.grades": {
+        "order": "desc",
+        "mode": "avg",
+        "nested": {
+          "path": "first_sem"
+        }
+      }
     }
-    }
- ]
+  ]
 }
 ```
 {% include copy-curl.html %}
+
+The response lists Mary Major, whose average grade is `90`, first, followed by John Doe, whose average grade is `80`. If you omit the `nested` object, OpenSearch cannot read the grades in the nested objects, and both documents receive the same sort value.
 
 The `nested` object accepts the following parameters.
 
@@ -840,7 +916,7 @@ The `stove` is returned first, with a sort value of `20`, followed by the `tent`
 
 ## Handling missing values
 
-The `missing` parameter specifies the handling of missing values. The built-in valid values are `_last` (list the documents with the missing value last) and `_first` (list the documents with the missing value first). The default value is `_last`. You can also specify a custom value to be used for missing documents as the sort value. 
+The `missing` parameter specifies the handling of missing values. The built-in valid values are `_last` (list the documents with the missing value last) and `_first` (list the documents with the missing value first). The default value is `_last`. You can also specify a custom value to be used for missing documents as the sort value.
 
 For example, you can index a document with an `average` field and another document without an `average` field:
 
@@ -930,12 +1006,12 @@ The response lists document 2 first:
 
 ## Ignoring unmapped fields
 
-If a field is not mapped, a search request that sorts by this field fails by default. To avoid this, you can use the `unmapped_type` parameter, which signals to OpenSearch to ignore the field. For example, if you set `unmapped_type` to `long`, the field is treated as if it were mapped as type `long`. Additionally, all documents in the index that have an `unmapped_type` field are treated as if they had no value in this field, so they are not sorted by it.
+If a field is not mapped in an index, a search request that sorts by this field fails on that index by default. To avoid this, specify the `unmapped_type` parameter. OpenSearch then treats the field in the index in which it is not mapped as if it were mapped as the specified type, for example, `long`. Documents in that index have no value in this field, so they are sorted as documents with [missing values](#handling-missing-values).
 
 For example, consider two indexes. Index a document that contains an `average` field in the first index:
 
 ```json
-PUT students/_doc/1
+PUT class-2025/_doc/1
 {
    "name": "John Doe",
    "average": 80
@@ -946,7 +1022,7 @@ PUT students/_doc/1
 Index a document that does not contain an `average` field in the second index:
 
 ```json
-PUT students_no_map/_doc/2
+PUT class-2026/_doc/2
 {
    "name": "Mary Major"
 }
@@ -956,7 +1032,7 @@ PUT students_no_map/_doc/2
 Search for all documents in both indexes and sort them by the `average` field:
 
 ```json
-GET students*/_search
+GET class-*/_search
 {
   "query": {
     "match_all": {}
@@ -976,7 +1052,7 @@ By default, the second index produces an error because the `average` field is no
 
 ```json
 {
-  "took" : 3,
+  "took" : 5,
   "timed_out" : false,
   "_shards" : {
     "total" : 2,
@@ -986,13 +1062,13 @@ By default, the second index produces an error because the `average` field is no
     "failures" : [
       {
         "shard" : 0,
-        "index" : "students_no_map",
-        "node" : "cam9NWqVSV-jUIkQ3tRubw",
+        "index" : "class-2026",
+        "node" : "6It0uQ1AR06IDC4nMstPQw",
         "reason" : {
           "type" : "query_shard_exception",
           "reason" : "No mapping found for [average] in order to sort on",
-          "index" : "students_no_map",
-          "index_uuid" : "JgfRkypKSUSpyU-ZXr9kKA"
+          "index" : "class-2026",
+          "index_uuid" : "i05T8EXRT6mFzWVRsrCdmQ"
         }
       }
     ]
@@ -1005,7 +1081,7 @@ By default, the second index produces an error because the `average` field is no
     "max_score" : null,
     "hits" : [
       {
-        "_index" : "students",
+        "_index" : "class-2025",
         "_id" : "1",
         "_score" : null,
         "_source" : {
@@ -1021,10 +1097,10 @@ By default, the second index produces an error because the `average` field is no
 }
 ```
 
-You can specify the `unmapped_type` parameter so that the unmapped field is ignored:
+Specify the `unmapped_type` parameter so that the search succeeds on both indexes:
 
 ```json
-GET students*/_search
+GET class-*/_search
 {
   "query": {
     "match_all": {}
@@ -1061,7 +1137,7 @@ The response contains both documents:
     "max_score" : null,
     "hits" : [
       {
-        "_index" : "students",
+        "_index" : "class-2025",
         "_id" : "1",
         "_score" : null,
         "_source" : {
@@ -1073,7 +1149,7 @@ The response contains both documents:
         ]
       },
       {
-        "_index" : "students_no_map",
+        "_index" : "class-2026",
         "_id" : "2",
         "_score" : null,
         "_source" : {
@@ -1097,7 +1173,7 @@ Parameter | Description
 `type` | The type of the value returned by the script. Valid values are `number` and `string`. Required.
 `script` | The script that calculates the sort value. For more information, see [How to use scripts]({{site.url}}{{site.baseurl}}/scripting/using-scripts/).
 `order` | The sort order. Valid values are `asc` and `desc`. Default is `asc`.
-`mode` | The value to use for sorting if the script returns multiple values. For more information, see [Sort mode](#sort-mode).
+`mode` | The value to use for sorting if the script returns multiple values. If `type` is `string`, valid values are `min` and `max`. For more information, see [Sort mode](#sort-mode).
 `nested` | The nested object in which to run the script when the script reads fields of [nested]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/nested/) objects. Specify the path to the nested object in `nested.path`. For more information, see [Sorting nested objects](#sorting-nested-objects).
 
 The following request sorts products by price converted to another currency using an exchange rate passed in `params`:
@@ -1187,7 +1263,7 @@ Script-based sorting runs the script for every matching document, so it is slowe
 
 ## Tracking scores
 
-By default, scores are not computed when sorting on a field. You can set `track_scores` to `true` to compute and track scores:
+By default, scores are not computed when sorting on a field. To compute and return scores, set `track_scores` to `true`:
 
 ```json
 GET students/_search
@@ -1209,7 +1285,7 @@ GET students/_search
 
 ## Sorting by geodistance
 
-You can sort documents by `_geo_distance`. The following parameters are supported.
+To sort documents by their distance from a reference point, specify a `_geo_distance` object in the `sort` array. In the `_geo_distance` object, specify the `geo_point` field name as the key and the reference point as its value. The `_geo_distance` object accepts the following parameters.
 
 Parameter | Description
 :--- | :---
@@ -1217,10 +1293,12 @@ Parameter | Description
 `mode` | Specifies how to handle a field with several geopoints. By default, documents are sorted by the shortest distance when the sort order is ascending and by the longest distance when the sort order is descending. Valid values are `min`, `max`, `median`, and `avg`.
 `unit` | Specifies the units used to compute sort values. Default is meters (`m`).
 `ignore_unmapped` | Specifies how to treat an unmapped field. Set `ignore_unmapped` to `true` to ignore unmapped fields, which has the same effect as setting `unmapped_type` in a field sort. Default is `false` (produce an error when encountering an unmapped field). For more information, see [Ignoring unmapped fields](#ignoring-unmapped-fields).
+`validation_method` | Specifies how to handle a reference point that has a latitude or longitude outside the valid range. Valid values are `strict` (reject the request), `ignore_malformed` (skip the coordinate check), and `coerce` (normalize the coordinates into the valid range). Default is `strict`.
+`nested` | The nested object that contains the `geo_point` field. For more information, see [Sorting nested objects](#sorting-nested-objects).
 
 You can specify the reference point in any [geopoint format]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/geo-point/#formats), for example, as an object containing `lat` and `lon`, a `"lat,lon"` string, a geohash, or a `[lon, lat]` array.
 
-The `_geo_distance` parameter does not support `missing_values`. The distance is always considered to be `infinity` when a document does not contain the field used for computing distance.
+Geodistance sorting does not accept the `missing` parameter. A document that does not contain the field used for computing distance is assigned a distance of infinity, so it is sorted last in ascending order and first in descending order.
 {: .note}
 
 For example, create an index and map the `point` field as a `geo_point`:
@@ -1244,7 +1322,7 @@ Index two documents containing geopoints:
 ```json
 PUT testindex1/_doc/1
 {
-  "point": [74.00, 40.71] 
+  "point": [74.00, 40.71]
 }
 ```
 {% include copy-curl.html %}
@@ -1252,7 +1330,7 @@ PUT testindex1/_doc/1
 ```json
 PUT testindex1/_doc/2
 {
-  "point": [73.77, -69.63] 
+  "point": [73.77, -69.63]
 }
 ```
 {% include copy-curl.html %}
@@ -1333,9 +1411,6 @@ The response contains the sorted documents:
 }
 ```
 
-You can provide coordinates in any format supported by the geopoint field type. For a description of all formats, see the [geopoint field type documentation]({{site.url}}{{site.baseurl}}/opensearch/supported-field-types/geo-point/).
-{: .note}
-
 To pass multiple geopoints to `_geo_distance`, use an array:
 
 ```json
@@ -1364,7 +1439,7 @@ For each document, the sorting distance is calculated as the minimum, maximum, o
 
 ## Performance considerations
 
-Sorted field values are loaded into memory for sorting. Therefore, for minimum overhead we recommend mapping [numeric types]({{site.url}}{{site.baseurl}}/opensearch/supported-field-types/numeric/) to the smallest acceptable types, like `short`, `integer`, and `float`. [String types]({{site.url}}{{site.baseurl}}/opensearch/supported-field-types/string/) should not have the sorted field analyzed or tokenized.
+Sorted field values are loaded into memory for sorting. To minimize memory use, map [numeric fields]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/numeric/) to the smallest types that can hold their values, such as `short`, `integer`, and `float`. To sort by a [string field]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/string/), use a `keyword` field, which is not analyzed or tokenized.
 
-The `_id` field is restricted from use in sorting operations. If you need to sort by document ID, consider duplicating the ID value into another field with `doc_values` enabled. For more information about `_id` field limitations, see [ID field type]({{site.url}}{{site.baseurl}}/field-types/metadata-fields/id/).
+Sorting by the `_id` field is deprecated. The `_id` field does not store doc values, so sorting by it loads all document IDs in the shard into memory. To sort by document ID, copy the ID value into a `keyword` field when you index the document. For more information, see [Sorting and aggregating on document IDs]({{site.url}}{{site.baseurl}}/mappings/metadata-fields/id/#sorting-and-aggregating-on-document-ids).
 {: .note}

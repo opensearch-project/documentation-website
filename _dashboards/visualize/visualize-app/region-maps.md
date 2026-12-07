@@ -93,7 +93,7 @@ The following GeoJSON file defines two US counties:
 
 ## Configuring GeoJSON complexity
 
-The complexity of uploaded GeoJSON files is configured using the following cluster settings:
+The complexity of uploaded GeoJSON files is configured using the following cluster settings.
 
 | Setting | Default | Description |
 | :--- | :--- | :--- |

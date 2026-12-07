@@ -36,7 +36,7 @@ Parameter | Data type | Description
 
 ### Request body fields
 
-You can specify the following options in the HTTP request body:
+You can specify the following options in the HTTP request body.
 
 Option | Data type | Description | Required
 :--- | :--- | :--- | :---
@@ -175,7 +175,7 @@ PUT _plugins/_transform/{transform_id}?if_seq_no={seq_no}&if_primary_term={prima
 
 ### Query parameters
 
-The update operation supports the following query parameters:
+The update operation supports the following query parameters.
 
 Parameter | Description | Required
 :---| :--- | :---

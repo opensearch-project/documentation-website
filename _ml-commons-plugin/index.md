@@ -24,13 +24,13 @@ models:
 more_cards:
   - heading: "Get started with AI search"
     description: "Build your first semantic search application using this hands-on tutorial"
-    link: "/vector-search/tutorials/neural-search-tutorial/"
+    link: "/tutorials/vector-search/neural-search-tutorial/"
   - heading: "AI search"
     description: "Discover AI search, from <b>semantic</b>, <b>hybrid</b>, and <b>multimodal</b> search to <b>RAG</b>"
     link: "/vector-search/ai-search/"
   - heading: "Tutorials"
     description: "Follow step-by-step tutorials to integrate AI capabilities into your applications"
-    link: "/vector-search/tutorials/"
+    link: "/tutorials/vector-search/"
   - heading: "ML API reference"
     description: "Explore comprehensive documentation for machine learning API operations"
     link: "/ml-commons-plugin/api/"
@@ -80,7 +80,7 @@ OpenSearch provides machine learning (ML) algorithms, model integrations, model 
 
 ## ML models
 
-OpenSearch supports ML models that you can use to enhance search relevance through semantic understanding. You can either deploy models directly within your OpenSearch cluster or connect to models hosted on external platforms. These models can transform text into vector embeddings, enabling semantic search capabilities, or provide advanced features like text generation and question answering. For more information, see [Integrating ML models]({{site.url}}{{site.baseurl}}/ml-commons-plugin/integrating-ml-models/).
+OpenSearch supports ML models that you can use to enhance search relevance through semantic understanding. You can either deploy models directly within your OpenSearch cluster or connect to models hosted on external platforms. These models can transform text into vector embeddings, enabling semantic search capabilities, or provide features such as text generation and question answering. For more information, see [Integrating ML models]({{site.url}}{{site.baseurl}}/ml-commons-plugin/integrating-ml-models/).
 
 {% include cards.html cards=page.models %}
 
@@ -104,10 +104,10 @@ Agents can retain information across conversations and control how much context 
 
 ## Built-in algorithms for data analysis
 
-OpenSearch includes built-in algorithms that analyze your data directly within your cluster, enabling tasks like anomaly detection, data clustering, and predictive analytics without requiring external ML models.
+OpenSearch includes built-in algorithms that analyze your data directly within your cluster, for tasks such as anomaly detection, data clustering, and predictive analytics, without external ML models.
 
 {% include cards.html cards=page.algorithms %}
 
-## Build your solution 
+## Build your solution
 
 {% include cards.html cards=page.more_cards %}

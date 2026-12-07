@@ -26,7 +26,7 @@ xy queries return documents that contain:
 
 Geographic queries search for documents that contain geospatial geometries. These geometries can be specified in [`geo_point`]({{site.url}}{{site.baseurl}}/opensearch/supported-field-types/geo-point/) fields, which support points on a map, and [`geo_shape`]({{site.url}}{{site.baseurl}}/opensearch/supported-field-types/geo-shape/) fields, which support points, lines, circles, and polygons. 
 
-OpenSearch provides the following geographic query types:
+OpenSearch provides the following geographic query types.
 
 | Query type | Description |
 | :--- | :--- |

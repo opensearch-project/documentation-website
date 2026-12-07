@@ -131,7 +131,7 @@ GET /products/_search
 ```
 {% include copy-curl.html %}
 
-Two documents contain both terms. Document `1` ranks first because its shorter `item_name` field produces a higher BM25 score:
+Two documents contain both terms. Document `1` ranks first because its shorter `item_name` field produces a higher BM25 score.
 
 | Rank | Document ID | `item_name` | Score |
 | :--- | :--- | :--- | :--- |
@@ -156,7 +156,7 @@ GET /products/_search
 ```
 {% include copy-curl.html %}
 
-Because `k` is `3`, the query clause returns three documents:
+Because `k` is `3`, the query clause returns three documents.
 
 | Rank | Document ID | `item_name` | Score |
 | :--- | :--- | :--- | :--- |
@@ -277,7 +277,7 @@ The response contains the combined ranking:
 }
 ```
 
-Each `_score` is the sum of the document's reciprocal ranks:
+Each `_score` is the sum of the document's reciprocal ranks.
 
 | Document ID | Keyword rank | Vector rank | RRF calculation | `_score` |
 | :--- | :--- | :--- | :--- | :--- |
@@ -440,7 +440,7 @@ OpenSearch assigns ranks after merging each query clause's shard-level results, 
 - BM25 statistics are calculated per shard, so a keyword query clause can order documents differently depending on which shard holds each document.
 - The `k` value in a `knn` query clause applies per shard, so an index with three shards can return up to three times as many documents from a vector query clause as a single-shard index. Each additional document receives a rank and enters fusion.
 
-Running the [previous example](#step-5-run-the-hybrid-query) on the same five documents in a three-shard index returns five results instead of four, and the keyword ranks of documents `1` and `2` are reversed:
+Running the [previous example](#step-5-run-the-hybrid-query) on the same five documents in a three-shard index returns five results instead of four, and the keyword ranks of documents `1` and `2` are reversed.
 
 | Document ID | Keyword rank | Vector rank | RRF calculation | `_score` |
 | :--- | :--- | :--- | :--- | :--- |
@@ -456,7 +456,7 @@ The BM25 effect diminishes as the number of documents per shard grows, because p
 
 The `rank_constant` parameter controls how quickly a document's contribution decays as its rank falls. Valid values are in the [1, 10000] range. The default is `60`.
 
-A small rank constant produces large gaps between consecutive ranks, concentrating influence in the first few results of each query clause. A large rank constant reduces those gaps, so that lower-ranked results carry nearly as much weight as top-ranked results. Running the previous example with the default `rank_constant` of `60` produces the same ordering with compressed scores, because 1 / 61, 1 / 62, and 1 / 63 differ far less than 1 / 2, 1 / 3, and 1 / 4 do:
+A small rank constant produces large gaps between consecutive ranks, concentrating influence in the first few results of each query clause. A large rank constant reduces those gaps, so that lower-ranked results carry nearly as much weight as top-ranked results. Running the previous example with the default `rank_constant` of `60` produces the same ordering with compressed scores, because 1 / 61, 1 / 62, and 1 / 63 differ far less than 1 / 2, 1 / 3, and 1 / 4 do.
 
 | Document ID | RRF calculation | `_score` |
 | :--- | :--- | :--- |
@@ -499,7 +499,7 @@ PUT /_search/pipeline/rrf-pipeline
 ```
 {% include copy-curl.html %}
 
-Rerunning the query from [Step 5](#step-5-run-the-hybrid-query) with these weights ranks document `1` last, because its only contribution comes from the keyword clause, which now carries less weight:
+Rerunning the query from [Step 5](#step-5-run-the-hybrid-query) with these weights ranks document `1` last, because its only contribution comes from the keyword clause, which now carries less weight.
 
 | Document ID | RRF calculation | `_score` |
 | :--- | :--- | :--- |
