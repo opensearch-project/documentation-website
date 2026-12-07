@@ -237,4 +237,4 @@ To create an OBO token, you must have the `security:obo/create` permission.
 
 ## Service accounts
 
-Starting in OpenSearch 3.11, the Security plugin no longer issues service account tokens for experimental Extensions. The Generate User Token API (`POST /_plugins/_security/api/internalusers/{username}/authtoken`) has been removed. The change applies to token generation. Service accounts and OBO tokens are still supported.
+Starting with OpenSearch 3.11, the Security plugin no longer issues service account tokens. The Generate User Token API has been removed. For more information, see [Breaking changes]({{site.url}}{{site.baseurl}}/breaking-changes/#security-plugin-1).
