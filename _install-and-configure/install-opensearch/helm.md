@@ -267,6 +267,25 @@ extraEnvs:
 ```
 {% include copy.html %}
 
+### Error message: "Unable to update the internal users file with the hashed password"
+
+When you provide your own security configuration in the `securityConfig` section of `values.yaml`, the chart mounts the configuration files from a Kubernetes Secret, and Secret volumes are read-only. The demo configuration installer still runs when each pod starts and tries to write the hashed admin password to `internal_users.yml`. Because the file is read-only, the pods fail to start and log the following error:
+
+```
+Exception updating the admin password : Unable to update the internal users file with the hashed password.
+```
+
+To fix this error, disable the demo configuration installer by setting `DISABLE_INSTALL_DEMO_CONFIG` to `true` in `extraEnvs`:
+
+```yaml
+extraEnvs:
+  - name: DISABLE_INSTALL_DEMO_CONFIG
+    value: "true"
+```
+{% include copy.html %}
+
+The demo configuration installer also creates demo TLS certificates and adds the Security plugin settings to `opensearch.yml`. When you disable it, provide your own certificates and settings in the `config` section of `values.yaml`. For more information, see [Configuring TLS certificates]({{site.url}}{{site.baseurl}}/security/configuration/tls/). OpenSearch does not use `OPENSEARCH_INITIAL_ADMIN_PASSWORD` when the demo configuration is disabled, so set the admin password hash in your `internal_users.yml` file.
+
 ## Related documentation
 
 - [Preparing a cluster for production]({{site.url}}{{site.baseurl}}/install-and-configure/install-opensearch/index/#preparing-a-cluster-for-production)
