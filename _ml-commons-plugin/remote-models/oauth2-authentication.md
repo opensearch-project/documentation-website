@@ -14,7 +14,7 @@ great_grand_parent: Integrating ML models
 
 Many model providers and API gateways accept short-lived OAuth 2.0 access tokens, which expire much sooner than API keys. A connector containing an `auth_config` object obtains these tokens from the provider's token endpoint, caches them on each node, and adds an `Authorization: Bearer <token>` header to every request it sends. You store only the client credentials in the connector, so you never supply or rotate a token manually.
 
-You can add an `auth_config` object to connectors that use the `http` or `google_cloud` protocol. The following OAuth 2.0 flows are supported:
+You can add an `auth_config` object to connectors that use the `http` protocol and to `google_cloud` connectors, where it replaces the token flow based on the service account key. The following OAuth 2.0 flows are supported:
 
 - Client credentials grant: OpenSearch authenticates as an OAuth 2.0 client using a client secret or a signed JSON Web Token (JWT). Identity providers such as Microsoft Entra ID, Okta, Keycloak, and the token services of Databricks, SAP AI Core, and Salesforce issue tokens this way.
 - JWT bearer grant: OpenSearch signs a JWT with a private key and exchanges it for an access token. Google Cloud service accounts and the Salesforce JWT bearer flow use this grant.
@@ -355,7 +355,7 @@ The Get Connector API returns the `auth_config` object with its references and d
 
 ## Updating the authentication configuration
 
-To update the `auth_config` object of a connector, undeploy the models that use the connector, send an update request, and redeploy the models. The following rules apply to updates:
+To update the `auth_config` or `credential` object of a standalone connector, undeploy the models that use the connector, send an [Update Connector API]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/connector-apis/update-connector/) request, and redeploy the models. For a connector defined inside a model, update it using the Update Model API, as described in [Updating connector credentials]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/connectors/#updating-connector-credentials). The following rules apply to updates:
 
 - The `auth_config` object in an update request replaces the stored object. Fields that you omit are removed.
 - Changing `token_url`, `grant_type`, `client_auth_method`, `client_id`, `scope`, `audience`, `token_request_params`, `jwt.issuer`, `jwt.subject`, `jwt.audience`, `jwt.additional_claims`, or the set of referenced credential keys requires the `credential` object in the same request.

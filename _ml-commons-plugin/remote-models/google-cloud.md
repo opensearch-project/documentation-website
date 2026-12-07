@@ -37,7 +37,7 @@ Before creating a `google_cloud` connector, enable Vertex AI in your Google Clou
 
    Starting with OpenSearch 3.11, this setting also applies to model requests that use a `google_cloud` connector.
 
-   If the connector contains an `auth_config` object, also set the `plugins.ml_commons.connector.auth_enabled` setting to `true`. For more information, see [OAuth 2.0 authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/).
+   If the connector contains an `auth_config` object, also set the `plugins.ml_commons.connector.auth_enabled` setting to `true`. An `auth_config` object replaces the token flow based on the service account key: OpenSearch obtains the token as described in [OAuth 2.0 authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/) and does not use `private_key`, `client_email`, or `token_uri` for that purpose. To return to the service account key, create a new connector without an `auth_config` object.
 
 1. If you have changed the `plugins.ml_commons.trusted_connector_endpoints_regex` setting or are using a version of OpenSearch earlier than 3.10, add the Vertex AI host to the trusted connector endpoints. Starting with OpenSearch 3.10, the default value of this setting includes the Vertex AI host. 
 
