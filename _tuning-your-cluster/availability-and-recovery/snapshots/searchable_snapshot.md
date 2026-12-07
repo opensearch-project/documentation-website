@@ -29,7 +29,7 @@ Parameter | Type | Description
 
 ## Searchable snapshot index settings
 
-The following index-level settings are automatically managed by OpenSearch for searchable snapshot indexes. These settings are internal and typically not set directly by users, but they can be viewed in index metadata:
+The following index-level settings are automatically managed by OpenSearch for searchable snapshot indexes. These settings are internal and typically not set directly by users, but they can be viewed in index metadata.
 
 | Setting | Type | Description |
 |---------|------|-------------|

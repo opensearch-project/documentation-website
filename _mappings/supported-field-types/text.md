@@ -72,7 +72,7 @@ A term vector is produced during analysis. It contains:
 - The start and end character offsets of the search string within the field.
 - Payloads (if available). Each term can have custom binary data associated with the term's position.
 
-The `term_vector` field contains a JSON object that accepts the following parameters:
+The `term_vector` field contains a JSON object that accepts the following parameters.
 
 Parameter | Stored values
 :--- | :---

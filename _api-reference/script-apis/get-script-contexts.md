@@ -562,7 +562,7 @@ The `GET _script_context` request returns the following fields:
 
 ## Response body fields
 
-The `GET _script_context` request returns the following response fields:
+The `GET _script_context` request returns the following response fields.
 
 | Field | Data type | Description | 
 :--- | :--- | :---

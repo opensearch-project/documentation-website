@@ -11,7 +11,7 @@ redirect_from:
 
 The `adjacency_matrix` aggregation accepts a set of named filter expressions and returns buckets representing every pair of intersecting filters. Each bucket's document count indicates how many documents matched both filters simultaneously, making it possible to analyze relationships between different document groups.
 
-Given three filters named `A`, `B`, and `C`, the response produces the following bucket structure:
+Given three filters named `A`, `B`, and `C`, the response produces the following bucket structure.
 
 |   | `A` | `B` | `C` |
 | :--- | :--- | :--- | :--- |

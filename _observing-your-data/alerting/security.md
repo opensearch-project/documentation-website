@@ -121,7 +121,7 @@ Then, use this new role for all alerting users. -->
 
 You can specify role-based access control (RBAC) backend roles when you create or update a monitor with the Alerting API.
 
-In a create monitor scenario, follow these guidelines to specify roles:
+In a create monitor scenario, follow these guidelines to specify roles.
 
 User type  | Role is specified by user or not (Y/N) | How to use the RBAC roles
 :--- | :--- | :---
@@ -129,7 +129,7 @@ Admin user | Yes | Use all the specified backend roles to associate to the monit
 Regular user | Yes | Use all the specified backend roles from the list of backend roles that the user has permission to use to associate with the monitor.
 Regular user | No | Copy user’s backend roles and associate them to the monitor.
 
-In an update monitor scenario, follow these guidelines to specify roles:
+In an update monitor scenario, follow these guidelines to specify roles.
 
 User type  | Role is specified by user or not (Y/N) | How to use the RBAC roles
 :--- | :--- | :---

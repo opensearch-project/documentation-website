@@ -72,7 +72,7 @@ To determine whether the stored script was successfully deleted, use the [Get st
 
 ## Response body fields
 
-The <HTTP METHOD> <endpoint> request returns the following response fields:
+The <HTTP METHOD> <endpoint> request returns the following response fields.
 
 | Field | Data type | Description | 
 :--- | :--- | :---
