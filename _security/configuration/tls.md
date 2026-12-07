@@ -187,7 +187,7 @@ TLS client authentication has three modes:
 
 For the REST management API, the client authentication mode has to be `OPTIONAL` at a minimum.
 
-You can configure the client authentication mode by using the following setting:
+You can configure the client authentication mode by using the following setting.
 
 Name | Description
 :--- | :---

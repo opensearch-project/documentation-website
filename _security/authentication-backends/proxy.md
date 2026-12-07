@@ -36,7 +36,7 @@ config:
         remoteIpHeader: 'x-forwarded-for'
 ```
 
-You can configure the following settings:
+You can configure the following settings.
 
 Name | Description
 :--- | :---

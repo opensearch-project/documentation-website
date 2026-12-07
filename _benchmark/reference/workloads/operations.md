@@ -350,7 +350,7 @@ The `paginated-search` operation runs a sequence of paginated search requests us
 
 ### Configuration options
 
-In addition to the options listed under [`search`](#search):
+In addition to the options listed under [`search`](#search).
 
 Parameter | Required | Type | Description
 :--- | :--- | :--- | :---
@@ -370,7 +370,7 @@ The `scroll-search` operation runs a [scroll search]({{site.url}}{{site.baseurl}
 
 ### Configuration options
 
-In addition to the options listed under [`search`](#search):
+In addition to the options listed under [`search`](#search).
 
 Parameter | Required | Type | Description
 :--- | :--- | :--- | :---

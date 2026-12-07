@@ -73,7 +73,7 @@ GET /_plugins/_security_analytics/alerts?detectorType=windows
 
 #### Response body fields
 
-Alerts persist until you resolve the root cause and have the following states:
+Alerts persist until you resolve the root cause and have the following states.
 
 State | Description
 :--- | :---

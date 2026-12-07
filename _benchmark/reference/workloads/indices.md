@@ -28,7 +28,7 @@ To create an index, specify its name. To add definitions to your index, use the 
 
 ## Configuration options
 
-Use the following options with `indices`:
+Use the following options with `indices`.
 
 Parameter | Required | Type | Description
 :--- | :--- | :--- | :---

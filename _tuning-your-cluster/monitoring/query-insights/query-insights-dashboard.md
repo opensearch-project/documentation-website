@@ -87,7 +87,7 @@ All visualizations are available for individual queries only; grouped query visu
 
 #### P90 and P99 metrics
 
-The top row of the panel displays P90 and P99 statistics for the following metrics across the selected time range:
+The top row of the panel displays P90 and P99 statistics for the following metrics across the selected time range.
 
 | Metric          | Description                                                        |
 |:----------------|:-------------------------------------------------------------------|
