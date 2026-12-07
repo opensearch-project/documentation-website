@@ -90,7 +90,7 @@ Like parent pipeline aggregations, sibling pipeline aggregations use the **Metri
 
 ### Bucket aggregations
 
-Bucket aggregations appear in the **Buckets** panel and determine how data is grouped. When you select **Add** in the **Buckets** panel, you first choose a bucket type:
+Bucket aggregations appear in the **Buckets** panel and determine how data is grouped. When you select **Add** in the **Buckets** panel, you first choose a bucket type.
 
 | Bucket type | Description |
 | :--- | :--- |

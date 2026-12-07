@@ -251,7 +251,7 @@ The `POST /books,hockey/_cache/clear` request returns the following fields:
 
 ## Response body fields
 
-The `POST /books,hockey/_cache/clear` request returns the following response fields:
+The `POST /books,hockey/_cache/clear` request returns the following response fields.
 
 | Field | Data type | Description | 
 :--- | :--- | :---

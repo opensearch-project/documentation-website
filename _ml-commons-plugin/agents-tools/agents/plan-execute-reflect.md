@@ -364,7 +364,7 @@ We do not recommend modifying the response format instructions. If you intend to
 
 ### Customizing parts of the planner system prompt
 
-To change parts of the planner system prompt while keeping the core planning rules and the response format, use the following parameters:
+To change parts of the planner system prompt while keeping the core planning rules and the response format, use the following parameters.
 
 Parameter | Data type | Description
 :--- | :--- | :---

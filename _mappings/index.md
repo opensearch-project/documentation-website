@@ -107,7 +107,7 @@ When you index a document, OpenSearch can automatically detect and add new field
 
 ### Dynamic mapping rules
 
-When OpenSearch encounters a new field during indexing, it uses the following rules to determine the field type:
+When OpenSearch encounters a new field during indexing, it uses the following rules to determine the field type.
 
 JSON data type | OpenSearch field type | Description
 :--- | :--- | :---

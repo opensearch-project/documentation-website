@@ -595,7 +595,7 @@ PUT _snapshot/my-repository/snapshot-3?wait_for_completion=true
 ```
 {% include copy-curl.html %}
 
-Snapshots have the following states:
+Snapshots have the following states.
 
 State | Description
 :--- | :---

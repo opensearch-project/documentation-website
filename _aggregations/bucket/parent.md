@@ -16,7 +16,7 @@ The `parent` aggregation identifies parent documents that have matching child do
 
 ## Parameters
 
-The `parent` aggregation takes the following parameters:
+The `parent` aggregation takes the following parameters.
 
 | Parameter             | Required/Optional | Data type       | Description |
 | :--                   | :--               |  :--            | :--         |
