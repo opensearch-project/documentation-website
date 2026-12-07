@@ -235,6 +235,18 @@ Password admin failed validation: "Password is too short". Please re-try with a 
 
 To fix this error, choose a password that meets the [admin password requirements]({{site.url}}{{site.baseurl}}/security/configuration/demo-configuration/#admin-password-requirements).
 
+### Message: "Please define an environment variable 'OPENSEARCH_INITIAL_ADMIN_PASSWORD'"
+
+OpenSearch prints the following message each time the demo security configuration installer runs, whether or not `OPENSEARCH_INITIAL_ADMIN_PASSWORD` is set:
+
+```
+OpenSearch 2.12.0 onwards, the OpenSearch Security Plugin a change that requires an initial password for 'admin' user.
+Please define an environment variable 'OPENSEARCH_INITIAL_ADMIN_PASSWORD' with a strong password string.
+If a password is not provided, the setup will quit.
+```
+
+If the installer sets the password, the output that follows contains `Admin password set successfully`. If the setup stops after this message even though the variable is set, check the Java installation that the installer uses. The installer runs Java from `OPENSEARCH_JAVA_HOME` if it is set, then from `JAVA_HOME`, and uses the bundled JDK only if neither variable is set. If either variable points to a Java version that your OpenSearch version does not support, the setup fails. To fix this, unset the variable to use the bundled JDK or point it to a compatible Java installation. For more information, see [Java compatibility](#java-compatibility).
+
 ### Error message: "the default discovery settings are unsuitable for production use"
 
 When OpenSearch binds to an address other than `localhost`, for example, after you set `network.host` to `0.0.0.0` so that other hosts can reach it, OpenSearch enforces bootstrap checks. If the node has no discovery settings, OpenSearch fails to start and logs the following error:
