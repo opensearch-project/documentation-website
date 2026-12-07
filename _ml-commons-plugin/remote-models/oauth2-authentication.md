@@ -12,34 +12,23 @@ great_grand_parent: Integrating ML models
 **Introduced 3.11**
 {: .label .label-purple }
 
-Many model providers and API gateways accept short-lived OAuth 2.0 access tokens instead of long-lived API keys. A connector with an `auth_config` object obtains these tokens from the provider's token endpoint, caches them on each node, and adds an `Authorization: Bearer <token>` header to every request it sends. You store only the client credentials in the connector, so you never supply or rotate a token manually.
+Many model providers and API gateways accept short-lived OAuth 2.0 access tokens, which expire much sooner than API keys. A connector containing an `auth_config` object obtains these tokens from the provider's token endpoint, caches them on each node, and adds an `Authorization: Bearer <token>` header to every request it sends. You store only the client credentials in the connector, so you never supply or rotate a token manually.
 
 You can add an `auth_config` object to connectors that use the `http` or `google_cloud` protocol. The following OAuth 2.0 flows are supported:
 
-- **Client credentials grant**: OpenSearch authenticates as an OAuth 2.0 client using a client secret or a signed JSON Web Token (JWT). Identity providers such as Microsoft Entra ID, Okta, Keycloak, and the token services of Databricks, SAP AI Core, and Salesforce issue tokens this way.
-- **JWT bearer grant**: OpenSearch signs a JWT with a private key and exchanges it for an access token, for example, for a Google Cloud service account or the Salesforce JWT bearer flow.
-- **Extension grants**: Grants identified by a URI, such as the IBM Cloud API key grant used by IBM watsonx.ai.
+- Client credentials grant: OpenSearch authenticates as an OAuth 2.0 client using a client secret or a signed JSON Web Token (JWT). Identity providers such as Microsoft Entra ID, Okta, Keycloak, and the token services of Databricks, SAP AI Core, and Salesforce issue tokens this way.
+- JWT bearer grant: OpenSearch signs a JWT with a private key and exchanges it for an access token. Google Cloud service accounts and the Salesforce JWT bearer flow use this grant.
+- Extension grants: OpenSearch requests a token using a grant type identified by a URI, such as the IBM Cloud API key grant used by IBM watsonx.ai.
 
 Grants that act on behalf of a user, such as the authorization code, password, and refresh token grants, are not supported.
 
-## How OAuth 2.0 authentication works
-
-When a connector has an `auth_config` object of type `oauth2`, OpenSearch handles tokens as follows:
-
-1. When you create or update the connector, OpenSearch validates the `auth_config` object. It does not request a token at this point.
-1. When a node first sends a request using the connector, OpenSearch requests a token from the token endpoint and caches it in the node's memory.
-1. OpenSearch adds the cached token to each request in an `Authorization: Bearer <token>` header and requests a new token shortly before the cached token expires.
-1. If the model endpoint responds with a `401 Unauthorized` error, OpenSearch discards the token and sends the request once more with a new token.
-
-For more information, see [Token caching and refresh](#token-caching-and-refresh).
-
 ## Prerequisites
 
-Before you create a connector with an `auth_config` object, complete the following steps:
+Before you create a connector containing an `auth_config` object, complete the following steps:
 
-1. Make sure that every node in the cluster runs OpenSearch 3.11 or later. OpenSearch rejects requests that write an `auth_config` object while any node runs an earlier version.
+1. If you are upgrading the cluster from an earlier version to OpenSearch 3.11, complete the upgrade on every node before you create the connector.
 
-1. Enable OAuth 2.0 connector authentication, which is disabled by default. To enable it, set the `plugins.ml_commons.connector.auth_enabled` cluster setting to `true`:
+1. Enable OAuth 2.0 connector authentication by setting the `plugins.ml_commons.connector.auth_enabled` cluster setting to `true`:
 
    ```json
    PUT /_cluster/settings
@@ -51,9 +40,9 @@ Before you create a connector with an `auth_config` object, complete the followi
    ```
    {% include copy-curl.html %}
 
-   While this setting is `false`, OpenSearch rejects with a `403` error any request that writes an `auth_config` object, except an update that sets it to `{"type": "none"}`. Model requests that use a connector with an `auth_config` object of type `oauth2` fail with the same error.
+   For a connector that uses the `google_cloud` protocol, also set the `plugins.ml_commons.connector.vertexai_enabled` setting to `true`.
 
-1. Make sure that the token endpoint URL matches one of the patterns in the `plugins.ml_commons.trusted_oauth2_token_endpoints_regex` cluster setting. The default list contains the following patterns, which cover Microsoft Entra ID (global, US Government, and China clouds), Google, IBM Cloud, Okta, Salesforce, and the Databricks account console:
+1. Ensure that the token endpoint URL matches one of the patterns in the `plugins.ml_commons.trusted_oauth2_token_endpoints_regex` cluster setting. The default list contains the following patterns, which cover Microsoft Entra ID (global, US Government, and China clouds), Google, IBM Cloud, Okta, Salesforce, and the Databricks account console:
 
    ```json
    [
@@ -94,15 +83,19 @@ Before you create a connector with an `auth_config` object, complete the followi
    The new list overwrites the existing one. If it contains only the new pattern, then connectors that use the other token endpoints, such as Microsoft Entra ID, can no longer obtain tokens.
    {: .warning}
 
-   Each pattern must match the whole token URL and must spell out the host using literal labels or character classes such as `[a-z0-9-]+`. OpenSearch rejects a pattern that uses a wildcard, such as `.*`, in the host position.
+   Each pattern must match the whole token URL and must spell out the host using literal labels or character classes such as `[a-z0-9-]+`. Wildcards, such as `.*`, are not allowed in the host.
 
-1. Make sure that the model endpoint matches a trusted connector endpoint and uses HTTPS. For more information, see [Adding trusted endpoints]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/index/#adding-trusted-endpoints).
+   The token endpoint must be reachable from every node without a proxy and must present a certificate trusted by the JVM default truststore. Token endpoints that require a client certificate are not supported. If the token endpoint resolves to a private address, configure the [connector endpoint settings]({{site.url}}{{site.baseurl}}/ml-commons-plugin/cluster-settings/#connector-endpoint-settings), such as `plugins.ml_commons.connector.private_ip_enabled`, which also apply to token endpoints.
+
+1. Ensure that the model endpoint matches a trusted connector endpoint and uses HTTPS. The connector can't set `client_config.skip_ssl_verification`. For more information, see [Adding trusted endpoints]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/index/#adding-trusted-endpoints).
 
 ## Using the client credentials grant
 
-In the client credentials grant, OpenSearch authenticates to the token endpoint as an OAuth 2.0 client using a client ID and a client secret. Store the client secret in the `credential` object and reference it from the `client_secret` field using a `${credential.<key>}` reference. OpenSearch rejects a client secret written directly in the `auth_config` object.
+In the client credentials grant, OpenSearch authenticates to the token endpoint as an OAuth 2.0 client using a client ID and a client secret. Store the client secret in the `credential` object and reference it from the `client_secret` field using a `${credential.<key>}` reference.
 
-The following example creates a connector to an Azure OpenAI chat model that authenticates with a Microsoft Entra ID application. The default trusted connector endpoints do not include Azure OpenAI, so first append the `^https://[a-z0-9-]+\\.openai\\.azure\\.com/.*$` pattern to the `plugins.ml_commons.trusted_connector_endpoints_regex` setting in the same way as the token endpoint pattern in [Prerequisites](#prerequisites):
+The default trusted connector endpoints do not include Azure OpenAI. Before you create an Azure OpenAI connector, append the `^https://[a-z0-9-]+\\.openai\\.azure\\.com/.*$` pattern to the `plugins.ml_commons.trusted_connector_endpoints_regex` setting. For more information, see [Adding trusted endpoints]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/index/#adding-trusted-endpoints).
+
+The following example creates a connector to an Azure OpenAI chat model that authenticates using a Microsoft Entra ID application:
 
 ```json
 POST /_plugins/_ml/connectors/_create
@@ -142,18 +135,19 @@ POST /_plugins/_ml/connectors/_create
 ```
 {% include copy-curl.html %}
 
-The `client_auth_method` field specifies how OpenSearch sends the client credentials to the token endpoint. Use the method that your identity provider expects:
+The `client_auth_method` field specifies how OpenSearch sends the client credentials to the token endpoint. Use the method that your identity provider requires:
 
-- `client_secret_post`: Sends `client_id` and `client_secret` in the body of the token request.
-- `client_secret_basic`: Sends the client ID and secret in an HTTP Basic `Authorization` header of the token request.
+- `client_secret_post`: Sends the client ID and client secret in the body of the token request.
+- `client_secret_basic`: Sends the client ID and client secret in an HTTP Basic `Authorization` header of the token request.
+- `private_key_jwt`: Sends a JWT signed with the client's private key. For more information, see [Authenticating the client using a private key JWT](#authenticating-the-client-using-a-private-key-jwt).
 
-The action does not define an `Authorization` header: OpenSearch adds it. OpenSearch rejects a connector with an `auth_config` object of type `oauth2` that defines its own `Authorization` header.
+The action does not define an `Authorization` header because OpenSearch adds it. Connectors containing an `auth_config` object of type `oauth2` can't define their own `Authorization` header.
 
-## Authenticating the client with a private key JWT
+### Authenticating the client using a private key JWT
 
-Instead of a client secret, some identity providers, including Microsoft Entra ID, Okta, and Keycloak, accept a JWT that the client signs with its private key. With the `private_key_jwt` client authentication method, OpenSearch signs a new JWT for every token request, and the identity provider verifies it using the certificate or public key that you registered with your application. No secret is sent.
+Some identity providers, including Microsoft Entra ID, Okta, and Keycloak, can authenticate a client using a JWT that the client signs with its private key, so no secret is sent. When `client_auth_method` is `private_key_jwt`, OpenSearch signs a new JWT for every token request, and the identity provider verifies it using the certificate or public key that you registered with your application.
 
-To authenticate an Entra ID application with a certificate, follow these steps:
+To authenticate an Entra ID application using a certificate, follow these steps:
 
 1. Create a private key and a certificate:
 
@@ -163,7 +157,7 @@ To authenticate an Entra ID application with a certificate, follow these steps:
    ```
    {% include copy.html %}
 
-   Upload `cert.pem` to the application under **Certificates & secrets** > **Certificates**.
+   In the Azure portal, upload `cert.pem` to the application in **Certificates & secrets** > **Certificates**.
 
 1. Compute the certificate thumbprint. Entra ID identifies the certificate by the `x5t#S256` header of the JWT, which contains the Base64URL-encoded SHA-256 digest of the certificate without padding:
 
@@ -172,9 +166,9 @@ To authenticate an Entra ID application with a certificate, follow these steps:
    ```
    {% include copy.html %}
 
-   The hexadecimal thumbprint that the Azure portal displays is a different encoding, and OpenSearch rejects it.
+   The hexadecimal thumbprint that the Azure portal displays uses a different encoding and can't be used.
 
-1. Create the connector with the following `auth_config` and `credential` objects. The other fields are the same as in the [client credentials example](#using-the-client-credentials-grant). Provide the private key as PEM text with newlines escaped as `\n`:
+1. Create the connector using the following `auth_config` and `credential` objects. The other fields are the same as in the [client credentials example](#using-the-client-credentials-grant). Provide the private key as PEM text with newlines escaped using `\n`:
 
    ```json
    {
@@ -197,21 +191,20 @@ To authenticate an Entra ID application with a certificate, follow these steps:
      }
    }
    ```
+   {% include copy.html %}
 
-The JWT uses the client ID as both its issuer (`iss`) and subject (`sub`) and the token URL as its audience (`aud`), so you don't specify `jwt.issuer` or `jwt.subject`. The private key must be a non-encrypted PKCS #8 key (`-----BEGIN PRIVATE KEY-----`). To convert a PKCS #1 key (`-----BEGIN RSA PRIVATE KEY-----`), use the following command:
+The JWT uses the client ID as both its issuer (`iss`) and subject (`sub`) and the token URL as its audience (`aud`), so the `jwt.issuer` and `jwt.subject` fields are not allowed. The private key must be a non-encrypted PKCS #8 key (`-----BEGIN PRIVATE KEY-----`). To convert a PKCS #1 key (`-----BEGIN RSA PRIVATE KEY-----`), use the following command:
 
 ```bash
 openssl pkcs8 -topk8 -nocrypt -in key.pem -out key-pkcs8.pem
 ```
 {% include copy.html %}
 
-OpenSearch checks the key when you create the connector and whenever you update the `credential` object, and rejects a key in another format before storing it.
-
 ## Using the JWT bearer grant
 
-In the JWT bearer grant, OpenSearch signs a JWT with the private key stored in the connector and exchanges the JWT itself for an access token. The `jwt.issuer` field is required, and `client_auth_method` must be `none`.
+In the JWT bearer grant, OpenSearch signs a JWT with the private key stored in the connector and exchanges the JWT itself for an access token. The `jwt.issuer` field is required, and the `client_auth_method` field must be `none`.
 
-The following example connects to a Vertex AI Gemini model using a Google Cloud service account on the `http` protocol. The values come from the service account's JSON key file: `client_email` is the issuer, `private_key` goes into the `credential` object, and `token_uri` is the token URL:
+The following example connects to a Vertex AI Gemini model using a Google Cloud service account and the `http` protocol. The values are taken from the service account's JSON key file: `client_email` is the issuer, `private_key` is stored in the `credential` object, and `token_uri` is the token URL:
 
 ```json
 POST /_plugins/_ml/connectors/_create
@@ -257,11 +250,11 @@ POST /_plugins/_ml/connectors/_create
 ```
 {% include copy-curl.html %}
 
-Google expects the requested scope as a claim of the JWT, so the example sets it in `additional_claims`. This form uses the `http` protocol and does not require the `plugins.ml_commons.connector.vertexai_enabled` setting. For the `google_cloud` protocol, see [Google Cloud authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/google-cloud/).
+Google requires the requested scope as a claim of the JWT, so the example sets it in `additional_claims`. This connector uses the `http` protocol and does not require the `plugins.ml_commons.connector.vertexai_enabled` setting. For the `google_cloud` protocol, see [Google Cloud authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/google-cloud/).
 
 ## Using extension grants
 
-An extension grant is a grant type identified by an absolute URI. OpenSearch sends the parameters that the grant requires using the `token_request_params` object. Store secret values, such as an API key, in the `credential` object and reference them from `token_request_params`.
+An extension grant is a grant type identified by an absolute URI. Specify the parameters that the grant requires in the `token_request_params` object. Store secret values, such as an API key, in the `credential` object and reference them from `token_request_params`.
 
 The following `auth_config` object exchanges an IBM Cloud API key for an IBM Cloud Identity and Access Management (IAM) token, which IBM watsonx.ai accepts:
 
@@ -281,14 +274,21 @@ The following `auth_config` object exchanges an IBM Cloud API key for an IBM Clo
   }
 }
 ```
+{% include copy.html %}
 
 An extension grant must meet the following requirements:
 
-- The grant URI is listed in the `plugins.ml_commons.connector.oauth2_extension_grants` cluster setting. The default list contains only `urn:ibm:params:oauth:grant-type:apikey`. To admit another grant, replace the list with one that contains both the existing and the new grant URIs.
-- The `client_auth_method` is `none`.
+- The grant URI is listed in the `plugins.ml_commons.connector.oauth2_extension_grants` cluster setting. The default list contains only `urn:ibm:params:oauth:grant-type:apikey`. To allow another grant, replace the list with one that contains both the existing and the new grant URIs.
+- The `client_auth_method` field is `none`.
 - At least one `token_request_params` value is a `${credential.<key>}` reference.
 
-If you remove a grant from `plugins.ml_commons.connector.oauth2_extension_grants`, connectors that use it fail on their next request. OpenSearch never admits grants that act on behalf of a user, such as the password grant.
+If you remove a grant from `plugins.ml_commons.connector.oauth2_extension_grants`, connectors that use it fail on their next request. You can't add grants that act on behalf of a user, such as the password grant, to this setting.
+
+## Testing the connector
+
+Creating or updating a connector does not request a token, so a successful request does not confirm that the client credentials are correct. To test the connector, register and deploy a model that uses it, and then send a Predict API request. OpenSearch requests the first token when the connector first sends a request to the model. For more information, see [Register an externally hosted model]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/index/#step-2-register-an-externally-hosted-model).
+
+To view the result of each token request, use the [token request statistics and logs](#monitoring-token-requests).
 
 ## Request body fields
 
@@ -296,17 +296,17 @@ The `auth_config` object is a top-level connector field. It supports the followi
 
 | Field | Data type | Required/Optional | Description |
 |:---|:---|:---|:---|
-| `type` | String | Required | The authentication type. Valid values are `oauth2` and `none`. Use `none` to turn off OAuth 2.0 authentication for a connector; an `auth_config` object of type `none` must not contain any other fields. |
+| `type` | String | Required | The authentication type. Valid values are `oauth2` and `none`. Use `none` to turn off OAuth 2.0 authentication for a connector. An `auth_config` object of type `none` must not contain any other fields. |
 | `token_url` | String | Required when `type` is `oauth2` | The token endpoint URL. Must use HTTPS, must not contain user information, a query string, or a fragment, and must match a pattern in `plugins.ml_commons.trusted_oauth2_token_endpoints_regex`. |
 | `grant_type` | String | Optional | The grant type. Valid values are `client_credentials`, `urn:ietf:params:oauth:grant-type:jwt-bearer`, and the extension grant URIs listed in `plugins.ml_commons.connector.oauth2_extension_grants`. Default is `client_credentials`. |
-| `client_auth_method` | String | Required when `type` is `oauth2` | How OpenSearch authenticates to the token endpoint. Valid values are `client_secret_basic`, `client_secret_post`, `private_key_jwt`, and `none`. The client credentials grant requires one of the first three; the JWT bearer grant and extension grants require `none`. |
+| `client_auth_method` | String | Required when `type` is `oauth2` | The method that OpenSearch uses to authenticate to the token endpoint. Valid values are `client_secret_basic`, `client_secret_post`, `private_key_jwt`, and `none`. The client credentials grant requires `client_secret_basic`, `client_secret_post`, or `private_key_jwt`. The JWT bearer grant and extension grants require `none`. |
 | `client_id` | String | Required for the client credentials grant | The client ID. |
 | `client_secret` | String | Required when `client_auth_method` is `client_secret_basic` or `client_secret_post` | A `${credential.<key>}` reference to the client secret. Not allowed with the other methods. |
 | `scope` | String | Optional | The value of the `scope` parameter of the token request. |
 | `audience` | String | Optional | The value of the `audience` parameter of the token request. To set the audience of a JWT, use `jwt.audience`. |
-| `token_request_params` | Object | Optional | Additional parameters to send with the token request, as string key-value pairs. Values that are not `${credential.<key>}` references are stored unencrypted. Cannot set `grant_type`, `client_id`, `client_secret`, `assertion`, `scope`, `audience`, or any parameter whose name starts with `client_assertion`. |
-| `token_response` | Object | Optional | The token response members that contain the token and its lifetime. See [The `token_response` object](#the-token_response-object). |
-| `jwt` | Object | Required for the JWT bearer grant and for `private_key_jwt` | The JWT that OpenSearch signs. See [The `jwt` object](#the-jwt-object). Not allowed otherwise. |
+| `token_request_params` | Object | Optional | Additional parameters to send with the token request, as string key-value pairs. Values that are not `${credential.<key>}` references are stored unencrypted. Cannot set `grant_type`, `client_id`, `client_secret`, `assertion`, `scope`, `audience`, or any parameter name that starts with `client_assertion`. |
+| `token_response` | Object | Optional | The token response members that contain the token and its lifetime. For more information, see [The `token_response` object](#the-token_response-object). |
+| `jwt` | Object | Required for the JWT bearer grant and for `private_key_jwt` | The JWT that OpenSearch signs. Not allowed with other grants or client authentication methods. For more information, see [The `jwt` object](#the-jwt-object). |
 
 ### The `jwt` object
 
@@ -327,14 +327,18 @@ OpenSearch sets the `iat` and `exp` claims and a random `jti` claim in every JWT
 
 ### The `token_response` object
 
-By default, OpenSearch reads the token from the `access_token` member of the token response and its lifetime from the `expires_in` member. If your token endpoint uses other member names, specify them in the `token_response` object. Each field names a top-level member of the response; nested paths are not supported.
+By default, OpenSearch reads the token from the `access_token` member of the token response and its lifetime from the `expires_in` member. If your token endpoint uses other member names, specify them in the `token_response` object. Each field names a top-level member of the response. Nested paths are not supported.
+
+The token response can be at most 64 KiB. The access token must be a bearer token of at most 8,172 characters and can contain only printable ASCII characters other than spaces.
+
+The `token_response` object supports the following fields.
 
 | Field | Data type | Required/Optional | Description |
 |:---|:---|:---|:---|
 | `access_token_field` | String | Optional | The member that contains the access token. Default is `access_token`. |
 | `expires_in_field` | String | Optional | The member that contains the token lifetime, in seconds. Default is `expires_in`. |
 | `expires_at_field` | String | Optional | The member that contains the token expiration time, in seconds since the epoch. Used when the response does not contain the `expires_in_field` member. |
-| `default_ttl_seconds` | Integer | Optional | The token lifetime to use when the response states none, in seconds. Valid values are 1--3,600. Default is `300`. |
+| `default_ttl_seconds` | Integer | Optional | The token lifetime to use when the response does not specify a lifetime, in seconds. Valid values are 1--3,600. Default is `300`. |
 
 ## Referencing credential values
 
@@ -342,23 +346,12 @@ The `auth_config` object never contains secret values. Store them in the connect
 
 - A reference must be the whole field value, for example, `"client_secret": "${credential.client_secret}"`.
 - Every referenced key must exist in the `credential` object.
-- `client_secret` and `jwt.private_key` must be references.
+- The `client_secret` and `jwt.private_key` fields must be references.
 - You can use references in `token_url`, `client_id`, `scope`, `audience`, `jwt.issuer`, `jwt.subject`, `jwt.audience`, and the values of `token_request_params`.
 - The other fields, including `grant_type`, `client_auth_method`, `jwt.additional_claims`, and `jwt.header`, accept only literal values.
 - The `auth_config` object cannot contain `${parameters.*}` placeholders because OpenSearch reads it only from the stored connector, never from a request.
 
 The Get Connector API returns the `auth_config` object with its references and default values. It never returns the credential values.
-
-## Token caching and refresh
-
-OpenSearch caches tokens in the memory of each node. Connectors and models with the same `auth_config` object and the same referenced credential values share a cached token. OpenSearch handles cached tokens as follows:
-
-- **Lifetime**: A token is valid for the lifetime stated by the token response or, if the response states none, for `token_response.default_ttl_seconds`. OpenSearch never uses a token longer than the `plugins.ml_commons.connector.oauth2_token_cache_max_seconds` setting (default `3600`).
-- **Refresh**: Shortly before a token expires, OpenSearch requests a new token in the background while continuing to use the current one.
-- **Unauthorized responses**: If the model endpoint responds to a request with a `401` error, OpenSearch discards the token and sends the request once more with a new token. It does not discard a token that is less than 10 seconds old. A streaming request that receives a `401` error ends with the error and is not sent again.
-- **Failed token requests**: After a token request fails, requests that use the same configuration fail immediately, without a new token request, for 1 second. This interval doubles after each consecutive failure, up to 60 seconds, and resets when a token request succeeds.
-- **Credential changes**: Updating a referenced credential value creates a new cache entry, so the next request obtains a token using the new value.
-- **Setting changes**: Turning off `plugins.ml_commons.connector.auth_enabled` removes all cached tokens. Changing `plugins.ml_commons.trusted_oauth2_token_endpoints_regex` removes the cached tokens whose token endpoint no longer matches.
 
 ## Updating the authentication configuration
 
@@ -367,12 +360,12 @@ To update the `auth_config` object of a connector, undeploy the models that use 
 - The `auth_config` object in an update request replaces the stored object. Fields that you omit are removed.
 - Changing `token_url`, `grant_type`, `client_auth_method`, `client_id`, `scope`, `audience`, `token_request_params`, `jwt.issuer`, `jwt.subject`, `jwt.audience`, `jwt.additional_claims`, or the set of referenced credential keys requires the `credential` object in the same request.
 - The `credential` object in an update request replaces the stored credential values, so it must contain every key that the `auth_config` object references.
-- You cannot remove the `auth_config` object from a connector. To turn off OAuth 2.0 authentication, set it to `{"type": "none"}`.
+- You cannot remove the `auth_config` object from a connector. To turn off OAuth 2.0 authentication, set it to `{"type": "none"}`. You can do this even while the `plugins.ml_commons.connector.auth_enabled` setting is `false`.
 
 To rotate a client secret, update the connector's `credential` object with the new secret:
 
 ```json
-PUT /_plugins/_ml/connectors/<connector_id>
+PUT /_plugins/_ml/connectors/{connector_id}
 {
   "credential": {
     "client_secret": "<new_client_secret>"
@@ -392,7 +385,7 @@ The ML Stats API reports the following node-level statistics for OAuth 2.0 authe
 | `ml_oauth2_token_request_count` | The number of token requests that the node sent, including background refreshes. |
 | `ml_oauth2_token_failure_count` | The number of token requests that failed. |
 | `ml_oauth2_token_cache_hit_count` | The number of requests that used a cached token. |
-| `ml_oauth2_unauthorized_response_count` | The number of `401` responses that the model endpoint returned to requests carrying a cached token. |
+| `ml_oauth2_unauthorized_response_count` | The number of `401` responses that the model endpoint returned to requests that contained a cached token. |
 
 For example, the following request returns the token request count of each node:
 
@@ -415,36 +408,9 @@ The response contains the statistic for each node:
 }
 ```
 
-For more information, see [Stats API]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/stats/).
+For more information, see [ML Stats API]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/stats/).
 
-OpenSearch also logs each token request at the `INFO` level, with the token endpoint host, the response status, and the outcome, for example, `OAuth2 token request: host=login.microsoftonline.com status=200 outcome=ok latency_ms=142`. Log messages never contain tokens, credential values, or keys.
-
-## Troubleshooting
-
-The following table lists common errors.
-
-| Error | Solution |
-|:---|:---|
-| `Connector auth_config is not enabled` (`403`) | Set `plugins.ml_commons.connector.auth_enabled` to `true`. See [Prerequisites](#prerequisites). |
-| `auth_config.token_url does not match plugins.ml_commons.trusted_oauth2_token_endpoints_regex` | Add a pattern for the token endpoint. See [Prerequisites](#prerequisites). |
-| `Failed to obtain OAuth2 token from <host>: <error_code> (HTTP <status>)` (`400`) | The token endpoint rejected the request with the given OAuth 2.0 error code, for example, `invalid_client` or `invalid_scope`. Check the client ID, the credential values, and the scope. OpenSearch does not return the error description that the token endpoint sends. |
-| `Failed to obtain OAuth2 token from <host>: invalid_response (<reason>)` (`502`) | The token response could not be used, for example, because it does not contain the expected member. If your token endpoint uses other member names, configure the `token_response` object. |
-| `Failed to obtain OAuth2 token from <host>: transport_error` (`503`) | OpenSearch could not reach the token endpoint within 10 seconds. Check the network path from the nodes to the token endpoint. |
-| `the token endpoint host resolves to an address the connector address checks do not allow` | The token endpoint resolves to a private address. The connector endpoint settings apply to token requests too. See [Connector endpoint settings]({{site.url}}{{site.baseurl}}/ml-commons-plugin/cluster-settings/#connector-endpoint-settings). |
-| `auth_config.jwt.private_key must reference an unencrypted PKCS#8 PEM key (-----BEGIN PRIVATE KEY-----)` | Convert the key to a non-encrypted PKCS #8 key. See [Authenticating the client with a private key JWT](#authenticating-the-client-with-a-private-key-jwt). |
-| `A connector with an active auth_config must not define an Authorization header; the token is injected at request time` | Remove the `Authorization` header from the connector actions. |
-| `Changing auth_config.<field> requires credential in the same update` | Include the `credential` object in the update request. |
-| `Writing auth_config requires every node to run 3.11.0 or later` | Upgrade every node to OpenSearch 3.11 or later. |
-
-## Restrictions
-
-The following restrictions apply to connectors with an `auth_config` object of type `oauth2`:
-
-- Only the `http` and `google_cloud` protocols support the `auth_config` object. For a `google_cloud` connector, both `plugins.ml_commons.connector.vertexai_enabled` and `plugins.ml_commons.connector.auth_enabled` must be `true`.
-- Connector actions cannot define an `Authorization` header, every action URL must use HTTPS, and the connector cannot set `client_config.skip_ssl_verification`.
-- Token requests use HTTPS and the JVM default truststore, connect without a proxy, do not follow redirects, and time out after 10 seconds. Token requests do not present a client certificate.
-- The connector endpoint settings, such as `plugins.ml_commons.connector.private_ip_enabled`, also apply to token endpoints. In addition, OpenSearch always refuses token endpoints that resolve to a loopback address, the unspecified address, an IPv6 unique-local address, or an address of the node itself, as well as token endpoints on the node's HTTP or transport ports.
-- The token response must not exceed 64 KiB. The access token must be a bearer token of at most 8,172 printable ASCII characters.
+OpenSearch also logs each token request at the `INFO` level, including the token endpoint host, the response status, and the outcome, for example, `OAuth2 token request: host=login.microsoftonline.com status=200 outcome=ok latency_ms=142`. Log messages never contain tokens, credential values, or keys.
 
 ## Next steps
 

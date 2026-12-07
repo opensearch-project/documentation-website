@@ -47,7 +47,7 @@ POST /_plugins/_ml/connectors/_create
 
 For the token field name and header format that your platform expects, see the blueprint for your platform and model in [OpenSearch-provided connector blueprints]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/supported-connectors/).
 
-If your endpoint accepts short-lived OAuth 2.0 access tokens issued by an identity provider, add an `auth_config` object to the connector instead of a token header. OpenSearch then obtains and refreshes the tokens and adds the `Authorization` header. For more information, see [OAuth 2.0 authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/).
+If your endpoint accepts short-lived OAuth 2.0 access tokens issued by an identity provider, add an `auth_config` object to the connector and omit the token header. OpenSearch then obtains and refreshes the tokens and adds the `Authorization` header. For more information, see [OAuth 2.0 authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/).
 
 ## Client certificate authentication
 **Introduced 3.9**

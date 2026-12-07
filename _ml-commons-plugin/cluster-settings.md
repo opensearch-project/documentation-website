@@ -36,7 +36,7 @@ ML Commons supports the following settings for selecting the nodes on which ML t
 
 - `plugins.ml_commons.exclude_nodes._name` (Dynamic, string): A node name or a comma-separated list of node names, such as `node1, node2`, on which ML tasks don't run.
 
-- `plugins.ml_commons.allow_custom_deployment_plan` (Dynamic, Boolean): When `true`, users can deploy models to specific ML nodes according to their permissions. Default is `false`.
+- `plugins.ml_commons.allow_custom_deployment_plan` (Dynamic, Boolean): When `true`, a model can be deployed to specific ML nodes, subject to the permissions of the user who deploys it. Default is `false`.
 
 We recommend setting `plugins.ml_commons.only_run_on_ml_node` to `true` on production clusters.
 {: .tip}
@@ -67,9 +67,9 @@ ML Commons supports the following settings for limiting ML tasks and models:
 
 By default, ML Commons allows registration only of [pretrained models]({{site.url}}{{site.baseurl}}/ml-commons-plugin/pretrained-models/) from the OpenSearch model repository. ML Commons supports the following settings for registering models from other sources:
 
-- `plugins.ml_commons.allow_registering_model_via_url` (Dynamic, Boolean): When `true`, users can register models using a URL. Default is `false`.
+- `plugins.ml_commons.allow_registering_model_via_url` (Dynamic, Boolean): When `true`, models can be registered using a URL. Default is `false`.
 
-- `plugins.ml_commons.allow_registering_model_via_local_file` (Dynamic, Boolean): When `true`, users can register models using a local file. Default is `false`.
+- `plugins.ml_commons.allow_registering_model_via_local_file` (Dynamic, Boolean): When `true`, models can be registered using a local file. Default is `false`.
 
 - `plugins.ml_commons.trusted_url_regex` (Dynamic, string): A Java regular expression that a model URL must match for the model to be registered. The default value allows registering a model file from any HTTP, HTTPS, FTP, or local file URL. Default is `"^(https?|ftp|file)://[-a-zA-Z0-9+&@#/%?=~_|!:,.;]*[-a-zA-Z0-9+&@#/%=~_|]"`.
 
@@ -81,7 +81,7 @@ The default value of `plugins.ml_commons.trusted_url_regex` is not secure. For s
 
 ## Connector endpoint settings
 
-ML Commons supports the following settings for controlling the endpoints to which connectors send requests. These settings apply to all connector requests, including streaming prediction requests. Starting with OpenSearch 3.11, the `private_ip_enabled`, `trusted_connector_private_endpoints_regex`, and `restricted_ip_patterns` settings also apply to OAuth 2.0 token requests:
+ML Commons supports the following settings for controlling the endpoints to which connectors send requests. These settings apply to all connector requests, including streaming prediction requests. The `private_ip_enabled`, `trusted_connector_private_endpoints_regex`, and `restricted_ip_patterns` settings also apply to OAuth 2.0 token requests:
 
 - `plugins.ml_commons.trusted_connector_endpoints_regex` (Dynamic, list): A list of Java regular expressions. OpenSearch accepts a connector only if its endpoint URL matches one of these expressions. The value you provide replaces the entire default list. For the default list, see [Adding trusted endpoints]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/index/#adding-trusted-endpoints).
 
@@ -91,17 +91,19 @@ ML Commons supports the following settings for controlling the endpoints to whic
 
 - `plugins.ml_commons.connector.restricted_ip_patterns` (Static, list): A list of Java regular expressions, each of which must match a whole IP address. OpenSearch matches them against every IP address to which a connector host resolves, in the format Java uses to print the address (for example, `10.0.0.1` or `fd00:ec2:0:0:0:0:0:254`), and against the dotted-decimal format of an IPv4 address carried in an IPv6 address. OpenSearch refuses requests to an address that matches any of the expressions, regardless of the `plugins.ml_commons.connector.private_ip_enabled` setting. Default is `[]`.
 
-- `plugins.ml_commons.connector.legacy_action_url_origin_enabled` (Dynamic, Boolean): **Deprecated.** Applies only to connectors whose `parameters` object provides no scheme or host for an action URL, which is possible only for connectors created before OpenSearch 3.10. When `true`, OpenSearch sends a request for such a connector if the resolved URL matches a trusted connector endpoint and logs a warning once per connector and action on each node. When `false`, OpenSearch rejects such requests. Changes apply to deployed models without redeploying them. This setting will be removed in OpenSearch 4.0. Default is `true`. For more information, see [Breaking changes]({{site.url}}{{site.baseurl}}/breaking-changes/#ml-commons-plugin-2).
+- `plugins.ml_commons.connector.legacy_action_url_origin_enabled` (Dynamic, Boolean): **Deprecated.** Applies only to connectors that don't provide a scheme or host for an action URL in their `parameters` object, which is possible only for connectors created before OpenSearch 3.10. When `true`, OpenSearch sends a request for such a connector if the resolved URL matches a trusted connector endpoint and logs a warning once per connector and action on each node. When `false`, OpenSearch rejects such requests. Changes apply to deployed models without redeploying them. This setting will be removed in OpenSearch 4.0. Default is `true`. For more information, see [Breaking changes]({{site.url}}{{site.baseurl}}/breaking-changes/#ml-commons-plugin-2).
 
 ## Connector OAuth 2.0 settings
 
-The following settings control OAuth 2.0 authentication for connectors. For more information, see [OAuth 2.0 authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/):
+The following settings control OAuth 2.0 authentication for connectors:
 
-- `plugins.ml_commons.trusted_oauth2_token_endpoints_regex` (Dynamic, list): A list of Java regular expressions. A connector can request tokens only from a token endpoint whose URL fully matches one of these expressions. Each expression must spell out the host using literal labels or character classes such as `[a-z0-9-]+`; OpenSearch rejects an expression that uses a wildcard, such as `.*`, in the host. The value you provide replaces the entire default list. When you remove an expression, OpenSearch discards the cached tokens of the token endpoints that no longer match. For the default list, see [Prerequisites]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/#prerequisites).
+- `plugins.ml_commons.trusted_oauth2_token_endpoints_regex` (Dynamic, list): A list of Java regular expressions. A connector can request tokens only from a token endpoint URL that fully matches one of these expressions. Each expression must spell out the host using literal labels or character classes such as `[a-z0-9-]+`. Wildcards, such as `.*`, are not allowed in the host. The value you provide replaces the entire default list. If you change the list so that a token endpoint no longer matches any expression, OpenSearch discards the cached tokens for that endpoint. For the default list, see [Prerequisites]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/#prerequisites).
 
 - `plugins.ml_commons.connector.oauth2_token_cache_max_seconds` (Dynamic, integer): The maximum amount of time, in seconds, for which OpenSearch uses a cached token, regardless of the token lifetime that the token endpoint states. A new value applies to tokens obtained after the change. Valid values are 60--86,400. Default is `3600`.
 
 - `plugins.ml_commons.connector.oauth2_extension_grants` (Dynamic, list): The extension grant URIs that connectors can specify in `auth_config.grant_type`. Each entry must be an absolute URI. Grants that act on behalf of a user, such as `password` and `authorization_code`, are not allowed. If you remove a grant, connectors that use it fail on their next request. Default is `["urn:ibm:params:oauth:grant-type:apikey"]`.
+
+For more information, see [OAuth 2.0 authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/).
 
 ## Circuit breaker settings
 
@@ -139,35 +141,35 @@ All models on a node share the memory available for [dynamic batching]({{site.ur
 
 ML Commons supports the following settings for enabling and disabling features:
 
-- `plugins.ml_commons.remote_inference.enabled` (Dynamic, Boolean): When `false`, users can't create connectors or register, deploy, or run predictions using externally hosted models. Default is `true`.
+- `plugins.ml_commons.remote_inference.enabled` (Dynamic, Boolean): When `false`, connectors can't be created, and externally hosted models can't be registered, deployed, or used for predictions. Default is `true`.
 
-- `plugins.ml_commons.local_model.enabled` (Dynamic, Boolean): When `false`, users can't register, deploy, or run predictions using local models. Default is `true`.
+- `plugins.ml_commons.local_model.enabled` (Dynamic, Boolean): When `false`, local models can't be registered, deployed, or used for predictions. Default is `true`.
 
-- `plugins.ml_commons.offline_batch_inference_enabled` (Dynamic, Boolean): When `false`, users can't run [batch inference]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/model-apis/batch-predict/) or get or cancel batch inference tasks. Default is `true`.
+- `plugins.ml_commons.offline_batch_inference_enabled` (Dynamic, Boolean): When `false`, [batch inference]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/model-apis/batch-predict/) cannot run, and batch inference tasks cannot be retrieved or canceled. Default is `true`.
 
-- `plugins.ml_commons.controller_enabled` (Dynamic, Boolean): When `false`, users can't create, update, get, or delete model controllers using the [Controller APIs]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/controller-apis/index/). Default is `true`.
+- `plugins.ml_commons.controller_enabled` (Dynamic, Boolean): When `false`, model controllers can't be created, updated, retrieved, or deleted using the [Controller APIs]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/controller-apis/index/). Default is `true`.
 
 - `plugins.ml_commons.model_access_control_enabled` (Dynamic, Boolean): When `true` and the Security plugin is enabled, admins can control access to models using model groups. For more information, see [Model access control]({{site.url}}{{site.baseurl}}/ml-commons-plugin/model-access-control/). Default is `false`.
 
 - `plugins.ml_commons.connector_access_control_enabled` (Dynamic, Boolean): When `true`, admins can control access to the Connector APIs using `backend_roles`. Default is `false`.
 
-- `plugins.ml_commons.connector.vertexai_enabled` (Dynamic, Boolean): When `true`, users can create connectors that use the `google_cloud` protocol. Starting with OpenSearch 3.11, when `false`, model requests that use a `google_cloud` connector also fail with a `403` error. For more information, see [Google Cloud authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/google-cloud/). Default is `false`.
+- `plugins.ml_commons.connector.vertexai_enabled` (Dynamic, Boolean): When `true`, connectors can use the `google_cloud` protocol. Starting with OpenSearch 3.11, this setting also applies to model requests that use a `google_cloud` connector. For more information, see [Google Cloud authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/google-cloud/). Default is `false`.
 
-- `plugins.ml_commons.connector.mutual_tls_enabled` (Dynamic, Boolean): When `true`, users can create connectors that set `mutual_tls_enabled` to `true` in `client_config` to authenticate using a client certificate. For more information, see [Client certificate authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/http-authentication/#client-certificate-authentication). Default is `false`.
+- `plugins.ml_commons.connector.mutual_tls_enabled` (Dynamic, Boolean): When `true`, connectors can set `mutual_tls_enabled` to `true` in `client_config` to authenticate using a client certificate. For more information, see [Client certificate authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/http-authentication/#client-certificate-authentication). Default is `false`.
 
-- `plugins.ml_commons.connector.auth_enabled` (Dynamic, Boolean): When `true`, users can create and update connectors that contain an `auth_config` object, and connectors with an `auth_config` object of type `oauth2` obtain OAuth 2.0 access tokens. When `false`, OpenSearch rejects these requests and model requests that use such connectors with a `403` error and discards all cached tokens. Enable this setting only after every node in the cluster runs OpenSearch 3.11 or later. For more information, see [OAuth 2.0 authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/). Default is `false`.
+- `plugins.ml_commons.connector.auth_enabled` (Dynamic, Boolean): When `true`, connectors can contain an `auth_config` object, and connectors containing an `auth_config` object of type `oauth2` obtain OAuth 2.0 access tokens. Setting it to `false` also discards all cached tokens. If you are upgrading the cluster, enable this setting only after every node is upgraded. For more information, see [OAuth 2.0 authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/). Default is `false`.
 
-- `plugins.ml_commons.mcp_connector_enabled` (Dynamic, Boolean): When `true`, users can create connectors that use the `mcp_sse` or `mcp_streamable_http` protocol and register agents that use MCP connectors. For more information, see [Connecting to an external MCP server]({{site.url}}{{site.baseurl}}/ml-commons-plugin/agents-tools/mcp/mcp-connector/). Default is `false`.
+- `plugins.ml_commons.mcp_connector_enabled` (Dynamic, Boolean): When `true`, connectors can use the `mcp_sse` or `mcp_streamable_http` protocol, and agents that use MCP connectors can be registered. For more information, see [Connecting to an external MCP server]({{site.url}}{{site.baseurl}}/ml-commons-plugin/agents-tools/mcp/mcp-connector/). Default is `false`.
 
 - `plugins.ml_commons.safe_delete_model` (Dynamic, Boolean): When `true`, OpenSearch checks for downstream dependencies before deleting a model. If the model is in use by agents, search pipelines, ingest pipelines, or other downstream tasks, OpenSearch returns an error and doesn't delete the model. Default is `false`.
 
-- `plugins.ml_commons.enable_inhouse_python_model` (Dynamic, Boolean): When `true`, users can run Python-based models supported by OpenSearch, such as [metrics correlation]({{site.url}}{{site.baseurl}}/ml-commons-plugin/algorithms/#metrics-correlation). Default is `false`.
+- `plugins.ml_commons.enable_inhouse_python_model` (Dynamic, Boolean): When `true`, OpenSearch can run its supported Python-based models, such as [metrics correlation]({{site.url}}{{site.baseurl}}/ml-commons-plugin/algorithms/#metrics-correlation). Default is `false`.
 
-- `plugins.ml_commons.agent_framework_enabled` (Dynamic, Boolean): When `true`, enables the agent framework, including agents and tools, and allows users to register, execute, delete, retrieve, and search agents. Default is `true`.
+- `plugins.ml_commons.agent_framework_enabled` (Dynamic, Boolean): When `true`, enables the agent framework, including agents and tools, so that agents can be registered, executed, deleted, retrieved, and searched. Default is `true`.
 
-- `plugins.ml_commons.unified_agent_api_enabled` (Dynamic, Boolean): When `false`, users can't register agents using the [unified registration method]({{site.url}}{{site.baseurl}}/ml-commons-plugin/agents-tools/agents/#unified-registration-method) or execute agents using the standardized `input` field. Default is `true`.
+- `plugins.ml_commons.unified_agent_api_enabled` (Dynamic, Boolean): When `false`, agents can't be registered using the [unified registration method]({{site.url}}{{site.baseurl}}/ml-commons-plugin/agents-tools/agents/#unified-registration-method) or executed using the standardized `input` field. Default is `true`.
 
-- `plugins.ml_commons.execute_tools_enabled` (Dynamic, Boolean): When `false`, users can't run tools using the [Execute Tool API]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/execute-tool/). Default is `true`.
+- `plugins.ml_commons.execute_tools_enabled` (Dynamic, Boolean): When `false`, tools can't be run using the [Execute Tool API]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/execute-tool/). Default is `true`.
 
 - `plugins.ml_commons.mcp_server_enabled` (Dynamic, Boolean): When `true`, enables the [MCP server APIs]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/mcp-server-apis/index/), which allow agents to connect to OpenSearch using Model Context Protocol (MCP) and use its tools. Default is `false`.
 

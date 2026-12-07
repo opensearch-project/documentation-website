@@ -38,7 +38,7 @@ When you send a [Predict API]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api
 
 OpenSearch inserts each value into the template without adding quotation marks. Enclose a placeholder in quotation marks if its value is a string, as with `model` in the preceding example. Don't enclose a placeholder in quotation marks if its value is a number, a Boolean, or a JSON array or object, as with `messages`. OpenSearch escapes special characters, such as quotation marks, in string values provided in the Predict API request. For the exceptions, see the `parameters` field in [Predict API]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/train-predict/predict/#request-body-fields).
 
-The `url` field can also contain parameter placeholders, for example, `"url": "https://${parameters.endpoint}/v1/chat/completions"`, where the connector `parameters` object provides the `endpoint` value. Starting with OpenSearch 3.11, a Predict API request can't change the scheme, host, or port that the connector `parameters` object produces for the URL; it can provide values only for placeholders in the path and query. For more information, see [Action URL scheme, host, and port](#action-url-scheme-host-and-port). To use parameter placeholders in headers, see [Dynamic header substitution]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/dynamic-header-substitution/).
+The `url` field can also contain parameter placeholders, for example, `"url": "https://${parameters.endpoint}/v1/chat/completions"`, where the connector `parameters` object provides the `endpoint` value. Starting with OpenSearch 3.11, a Predict API request can't change the scheme, host, or port that the connector `parameters` object produces for the URL. The request can provide values only for placeholders in the path and query. For more information, see [Action URL scheme, host, and port](#action-url-scheme-host-and-port). To use parameter placeholders in headers, see [Dynamic header substitution]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/dynamic-header-substitution/).
 
 To authenticate to the model platform, a connector action can contain `${credential.<credential_name>}` placeholders in its `headers` object, for example, `"Authorization": "Bearer ${credential.openAI_key}"`. OpenSearch fills these placeholders using the values in the connector `credential` object. Credential placeholders are filled only in headers and in the connector `auth_config` object, and a Predict API request can't provide credential values. For more information about the `auth_config` object, see [OAuth 2.0 authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/).
 
@@ -46,28 +46,24 @@ To authenticate to the model platform, a connector action can contain `${credent
 **Introduced 3.11**
 {: .label .label-purple }
 
-The scheme, host, and port of an action URL come from the connector's own `parameters` object. When OpenSearch fills the `url` template using the parameters of a Predict API request, it compares the scheme, host, and port of the result with those of the URL filled using only the connector's `parameters` object. If they differ, OpenSearch rejects the request before sending it. Request parameters can still provide values for placeholders in the path and query.
+The scheme, host, and port of an action URL are taken from the connector's own `parameters` object. When OpenSearch fills the `url` template using the parameters of a Predict API request, it compares the scheme, host, and port of the result with those of the URL filled using only the connector's `parameters` object. If they differ, OpenSearch rejects the request before sending it. Request parameters can still provide values for placeholders in the path and query.
 
-For example, a connector with `"url": "https://${parameters.endpoint}/v1/chat/completions"` and `"parameters": {"endpoint": "api.openai.com"}` sends requests only to `api.openai.com`. A Predict API request that provides a different `endpoint` value fails with the following error:
-
-```
-The scheme, host and port of a connector action URL come from the connector's own parameters; request parameters cannot change them. Store the parameters that set them on the connector, or on the model for a connector defined inside it
-```
+For example, a connector with `"url": "https://${parameters.endpoint}/v1/chat/completions"` and `"parameters": {"endpoint": "api.openai.com"}` sends requests only to `api.openai.com`. OpenSearch rejects a Predict API request that provides a different `endpoint` value.
 
 This rule applies to all connector protocols and to prediction, streaming prediction, batch prediction, batch task status and cancellation, and connector execution requests.
 
 ### Connectors that store no scheme or host
 
-Connectors created before OpenSearch 3.10 can omit from their `parameters` object the placeholders that provide the scheme or host of an action URL, so that each request supplies them. For these connectors, OpenSearch keeps the previous behavior while the deprecated `plugins.ml_commons.connector.legacy_action_url_origin_enabled` setting is `true`, which is the default. OpenSearch sends the request if the resolved URL matches a trusted endpoint and logs the following warning once per connector name and action on each node:
+Connectors created before OpenSearch 3.10 can have a `parameters` object that doesn't provide the scheme or host of an action URL, so that each request supplies them. For these connectors, request parameters can still provide the scheme and host while the deprecated `plugins.ml_commons.connector.legacy_action_url_origin_enabled` setting is `true`, which is the default. OpenSearch sends the request if the resolved URL matches a trusted endpoint and logs the following warning once per connector name and action on each node:
 
-```
+```text
 Connector [<connector_name>] action [<action>] stores no scheme or host for its URL; the request to <origin> passed the trusted endpoint patterns only. Store the parameters that give the host on the connector: this allowance is deprecated and ends in 4.0.
 ```
 
-This setting will be removed in OpenSearch 4.0. To find the connectors that might rely on it, search for connectors whose action URLs contain parameter placeholders:
+This setting will be removed in OpenSearch 4.0. To find the connectors that might rely on it, search for connectors that contain parameter placeholders in their action URLs:
 
 ```json
-POST /_plugins/_ml/connectors/_search
+GET /_plugins/_ml/connectors/_search
 {
   "size": 100,
   "_source": ["name", "parameters", "actions.url"],
@@ -85,7 +81,7 @@ POST /_plugins/_ml/connectors/_search
 To find connectors defined inside models, search the models in the same way:
 
 ```json
-POST /_plugins/_ml/models/_search
+GET /_plugins/_ml/models/_search
 {
   "size": 100,
   "_source": ["name", "connector.parameters", "connector.actions.url"],

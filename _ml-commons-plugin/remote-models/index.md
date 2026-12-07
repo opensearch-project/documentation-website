@@ -22,7 +22,7 @@ To call a model, OpenSearch uses a _connector_, which stores the model endpoint 
 
 Before you create a connector, ensure that the model is deployed on its platform and that you have credentials that allow you to call the model API.
 
-If your model platform requires authentication, provide the credentials in the connector `credential` object. Depending on the platform, OpenSearch signs requests using these credentials, sends them in a request header that refers to them, for example, `"Authorization": "Bearer ${credential.openAI_key}"`, or uses them to obtain OAuth 2.0 access tokens. For more information, see [Connector authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/connector-authentication/).
+If your model platform requires authentication, provide the credentials in the connector `credential` object. Depending on the platform, OpenSearch signs requests using these credentials, sends them in a request header that refers to them, or uses them to obtain OAuth 2.0 access tokens. For example, a header can refer to a credential as `"Authorization": "Bearer ${credential.openAI_key}"`. For more information, see [Connector authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/connector-authentication/).
 
 ### Adding trusted endpoints
 

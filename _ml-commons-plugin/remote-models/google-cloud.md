@@ -14,7 +14,7 @@ great_grand_parent: Integrating ML models
 
 The `google_cloud` connector protocol enables OpenSearch to call Google Cloud Vertex AI models. OpenSearch generates and refreshes the Google Cloud OAuth 2.0 access token and adds an `Authorization` header to each request, so you don't need to supply or rotate a token manually. This protocol is the Google Cloud equivalent of the [`aws_sigv4` protocol]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/aws-sigv4/) for AWS services.
 
-Starting with OpenSearch 3.11, in service account key mode, OpenSearch handles the access token in the same way as for [OAuth 2.0 authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/): it caches the token on each node, requests a new one before the token expires, and sends a request once more with a new token after a `401` response. You can also connect to Vertex AI using the `http` protocol and an `auth_config` object. For more information, see [Using the JWT bearer grant]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/#using-the-jwt-bearer-grant).
+In service account key mode, OpenSearch manages the access token in the same way as for [OAuth 2.0 authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/): it caches the token on each node, requests a new one before the token expires, and sends a request once more with a new token after a `401` response. You can also connect to Vertex AI using the `http` protocol and an `auth_config` object. For more information, see [Using the JWT bearer grant]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/#using-the-jwt-bearer-grant).
 
 Google has renamed Vertex AI to Gemini Enterprise Agent Platform. The API endpoints called by the connector, such as `aiplatform.googleapis.com`, are unchanged, so existing connectors do not require modification.
 {: .note}
@@ -35,7 +35,9 @@ Before creating a `google_cloud` connector, enable Vertex AI in your Google Clou
    ```
    {% include copy-curl.html %}
 
-   Starting with OpenSearch 3.11, this setting also applies to model requests: while it is `false`, requests that use a `google_cloud` connector fail with a `403` error.
+   Starting with OpenSearch 3.11, this setting also applies to model requests that use a `google_cloud` connector.
+
+   If the connector contains an `auth_config` object, also set the `plugins.ml_commons.connector.auth_enabled` setting to `true`. For more information, see [OAuth 2.0 authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/).
 
 1. If you have changed the `plugins.ml_commons.trusted_connector_endpoints_regex` setting or are using a version of OpenSearch earlier than 3.10, add the Vertex AI host to the trusted connector endpoints. Starting with OpenSearch 3.10, the default value of this setting includes the Vertex AI host. 
 
@@ -138,17 +140,17 @@ POST /_plugins/_ml/connectors/_create
 ```
 {% include copy-curl.html %}
 
-Use ADC mode only on nodes hosted on Google Cloud. ADC resolves credentials from the node environment, which requires contacting the Google Cloud metadata server. The service account key and ADC modes are mutually exclusive: if you include a `credential` object in ADC mode, it must not contain `private_key` or `client_email`. OpenSearch rejects the connector otherwise.
+Use ADC mode only on nodes hosted on Google Cloud. ADC resolves credentials from the node environment, which requires contacting the Google Cloud metadata server. The service account key and ADC modes are mutually exclusive: if you include a `credential` object in ADC mode, it must not contain `private_key` or `client_email`.
 
-## Restrictions
+## Connector action requirements
 
-Starting with OpenSearch 3.11, the following restrictions apply to `google_cloud` connectors because OpenSearch sends the access token with every request:
+Because OpenSearch sends the access token with every request, `google_cloud` connectors must meet the following requirements starting with OpenSearch 3.11:
 
-- Connector actions can't define an `Authorization` header. OpenSearch rejects new connectors and connector updates that define one. For an existing connector that defines one, OpenSearch replaces the header with the access token and logs a warning.
+- Connector actions can't define an `Authorization` header. For an existing connector that defines one, OpenSearch replaces the header with the access token and logs a warning.
 - Every action URL must use HTTPS.
 - The connector can't set `client_config.skip_ssl_verification`.
 
-Requests that use an existing connector that doesn't meet the last two restrictions fail. A `google_cloud` connector can also contain an `auth_config` object. Such a connector requires both the `plugins.ml_commons.connector.vertexai_enabled` and `plugins.ml_commons.connector.auth_enabled` settings to be `true`.
+Requests fail if they use an existing connector that has an action URL without HTTPS or that sets `client_config.skip_ssl_verification`.
 
 ## Request body fields
 
