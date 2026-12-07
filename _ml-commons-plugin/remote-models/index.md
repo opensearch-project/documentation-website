@@ -26,33 +26,35 @@ If your model platform requires authentication, provide the credentials in the c
 
 ### Adding trusted endpoints
 
-To configure connectors in OpenSearch, add the trusted endpoints to your cluster settings by using the `plugins.ml_commons.trusted_connector_endpoints_regex` setting, which supports Java regex expressions. The following request sets the default list of trusted endpoints. To trust another endpoint, add its pattern to this list:
+OpenSearch creates a connector only if its endpoint URL matches a pattern in the `plugins.ml_commons.trusted_connector_endpoints_regex` setting. The setting value is a list of Java regular expressions. By default, the list contains patterns for Amazon SageMaker, OpenAI, Cohere, DeepSeek, Google Gemini, Google Cloud Vertex AI, Amazon Bedrock, Amazon Textract, Amazon Comprehend, and Amazon Rekognition endpoints.
+
+The value that you set replaces the default list. To trust another endpoint, include the default patterns and add a pattern for the new endpoint. The following request sets the default list of trusted endpoints:
 
 ```json
 PUT /_cluster/settings
 {
     "persistent": {
         "plugins.ml_commons.trusted_connector_endpoints_regex": [
-          "^https://runtime\\.sagemaker\\..*[a-z0-9-]\\.amazonaws\\.com/.*$",
-          "^https://api\\.sagemaker\\..*[a-z0-9-]\\.amazonaws\\.com/.*$",
+          "^https://runtime\\.sagemaker\\.[a-z]{2,4}-[a-z]+(-[a-z]+)?-[0-9]+\\.amazonaws\\.com/.*$",
+          "^https://api\\.sagemaker\\.[a-z]{2,4}-[a-z]+(-[a-z]+)?-[0-9]+\\.amazonaws\\.com/.*$",
           "^https://api\\.openai\\.com/.*$",
           "^https://api\\.cohere\\.ai/.*$",
           "^https://api\\.deepseek\\.com/.*$",
           "^https://generativelanguage\\.googleapis\\.com/.*$",
           "^https://([a-z0-9][a-z0-9-]*-)?aiplatform\\.googleapis\\.com/.*$",
-          "^https://bedrock-runtime\\..*[a-z0-9-]\\.amazonaws\\.com/.*$",
-          "^https://bedrock-agent-runtime\\..*[a-z0-9-]\\.amazonaws\\.com/.*$",
-          "^https://bedrock\\..*[a-z0-9-]\\.amazonaws\\.com/.*$",
-          "^https://textract\\..*[a-z0-9-]\\.amazonaws\\.com$",
-          "^https://comprehend\\..*[a-z0-9-]\\.amazonaws\\.com$",
-          "^https://rekognition(-fips)?\\..*[a-z0-9-]\\.amazonaws\\.com$"
+          "^https://bedrock-runtime\\.[a-z]{2,4}-[a-z]+(-[a-z]+)?-[0-9]+\\.amazonaws\\.com/.*$",
+          "^https://bedrock-agent-runtime\\.[a-z]{2,4}-[a-z]+(-[a-z]+)?-[0-9]+\\.amazonaws\\.com/.*$",
+          "^https://bedrock\\.[a-z]{2,4}-[a-z]+(-[a-z]+)?-[0-9]+\\.amazonaws\\.com/.*$",
+          "^https://textract\\.[a-z]{2,4}-[a-z]+(-[a-z]+)?-[0-9]+\\.amazonaws\\.com$",
+          "^https://comprehend\\.[a-z]{2,4}-[a-z]+(-[a-z]+)?-[0-9]+\\.amazonaws\\.com$",
+          "^https://rekognition(-fips)?\\.[a-z]{2,4}-[a-z]+(-[a-z]+)?-[0-9]+\\.amazonaws\\.com$"
         ]
     }
 }
 ```
 {% include copy-curl.html %}
 
-This setting replaces the entire list of trusted endpoints, so include every pattern your cluster needs.
+In a pattern, match the hostname using character classes such as `[a-z0-9-]+`. If a pattern uses a wildcard such as `.*` in the hostname, OpenSearch logs a warning because the wildcard can also match path and query characters.
 {: .note}
 
 If your model runs on a private network, for example, a model served by Ollama on the same host or on an internal server, also set `plugins.ml_commons.connector.private_ip_enabled` to `true`. If you change this setting after deploying a model, redeploy the model to apply the change. For more information, see [ML Commons cluster settings]({{site.url}}{{site.baseurl}}/ml-commons-plugin/cluster-settings/).
@@ -62,7 +64,7 @@ Starting with OpenSearch 3.10, some addresses are always refused regardless of s
 
 ### Configuring connector access control
 
-To control which users can access a connector, enable the Security plugin and connector access control. Without the Security plugin, OpenSearch doesn't restrict connector access: any client that can send requests to the cluster can use all connectors.
+To control which users can access a connector, enable the Security plugin and connector access control. Without the Security plugin, OpenSearch doesn't restrict connector access, so any client that can send requests to the cluster can use all connectors.
 
 To enable connector access control, update the following cluster setting:
 
@@ -275,6 +277,6 @@ You can undeploy the model automatically by defining a time to live (TTL) in the
 - To learn how a connector builds the request that it sends to the model and processes the model response, see [Connector input and output]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/connector-input-output/).
 - For more information about connector fields, see [Create Connector API]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/connector-apis/create-connector/#request-body-fields).
 - To create a connector and register and deploy a model in a single request, use a workflow template. For more information, see [Model deployment templates]({{site.url}}{{site.baseurl}}/vector-search/ai-search/workflows/workflow-templates/#model-deployment-templates).
-- For more information about managing ML models in OpenSearch, see [Using ML models within OpenSearch]({{site.url}}{{site.baseurl}}/ml-commons-plugin/model-serving-framework/).
+- For more information about managing ML models in OpenSearch, see [Using ML models within OpenSearch]({{site.url}}{{site.baseurl}}/ml-commons-plugin/using-ml-models/).
 - For more information about interacting with ML models in OpenSearch, see [Managing ML models in OpenSearch Dashboards]({{site.url}}{{site.baseurl}}/ml-commons-plugin/ml-dashboard/).
 - To configure model guardrails, see [Guardrails]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/guardrails/).

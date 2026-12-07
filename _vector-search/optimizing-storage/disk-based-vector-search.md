@@ -14,7 +14,7 @@ redirect_from:
 
 For low-memory environments, OpenSearch provides _disk-based vector search_, which significantly reduces the operational costs for vector workloads. Disk-based vector search supports [scalar quantization]({{site.url}}{{site.baseurl}}/vector-search/optimizing-storage/faiss-scalar-quantization/) (the default quantization type) and [binary quantization]({{site.url}}{{site.baseurl}}/vector-search/optimizing-storage/binary-quantization/) to compress vectors and reduce memory requirements. This memory optimization provides large memory savings at the cost of slightly increased search latency while still maintaining strong recall.
 
-To use disk-based vector search, set the [`mode`]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-memory-optimized/#vector-workload-modes) parameter to `on_disk` for your vector field type. This parameter will configure your index to use secondary storage. For more information about disk-based search parameters, see [Memory-optimized vectors]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-memory-optimized/).
+To use disk-based vector search, set the [`compression_level`]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-memory-optimized/#compression-levels) parameter of your vector field to `4x` or higher. These compression levels configure your index to keep quantized vectors in memory and full-precision vectors on disk. For more information, see [In-memory and disk-based search]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-memory-optimized/#in-memory-and-disk-based-search).
 
 ## Creating an index for disk-based vector search
 
@@ -35,7 +35,7 @@ PUT my-vector-index
         "dimension": 8,
         "space_type": "innerproduct",
         "data_type": "float",
-        "mode": "on_disk"
+        "compression_level": "32x"
       }
     }
   }
@@ -43,9 +43,9 @@ PUT my-vector-index
 ```
 {% include copy-curl.html %}
 
-By default, the `on_disk` mode configures the index to use the `faiss` engine and `hnsw` method. The default [`compression_level`]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-memory-optimized/#compression-levels) of `32x` reduces the amount of memory the vectors require by a factor of 32. To preserve the search recall, rescoring is enabled by default. A search on a disk-optimized index runs in two phases: The compressed index is searched first, and then the results are rescored using full-precision vectors loaded from disk.
+This request configures the index to use the `faiss` engine and `hnsw` method. The `32x` compression level reduces the amount of memory the vectors require by a factor of 32. To preserve the search recall, rescoring is enabled by default. A search on a disk-optimized index runs in two phases: The compressed index is searched first, and then the results are rescored using full-precision vectors loaded from disk.
 
-To reduce the compression level, provide the `compression_level` parameter when creating the index mapping: 
+To reduce the compression level, set the `compression_level` parameter to a lower value when creating the index mapping:
 
 ```json
 PUT my-vector-index
@@ -62,7 +62,6 @@ PUT my-vector-index
         "dimension": 8,
         "space_type": "innerproduct",
         "data_type": "float",
-        "mode": "on_disk",
         "compression_level": "16x"
       }
     }
@@ -71,7 +70,7 @@ PUT my-vector-index
 ```
 {% include copy-curl.html %}
 
-For more information about the `compression_level` parameter, see [Compression levels]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-memory-optimized/#compression-levels). Note that for `4x` compression, the `lucene` engine will be used.
+For more information about the `compression_level` parameter, see [Compression levels]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-memory-optimized/#compression-levels). For `4x` compression, OpenSearch uses the `lucene` engine.
 {: .note}
 
 If you need more granular fine-tuning, you can override additional k-NN parameters in the method definition. For example, to improve recall, increase the `ef_construction` parameter value:
@@ -91,7 +90,7 @@ PUT my-vector-index
         "dimension": 8,
         "space_type": "innerproduct",
         "data_type": "float",
-        "mode": "on_disk",
+        "compression_level": "32x",
         "method": {
           "name": "hnsw",
           "parameters": {
@@ -105,7 +104,7 @@ PUT my-vector-index
 ```
 {% include copy-curl.html %}
 
-The `on_disk` mode works only with the `float` and `half_float` data types.
+Disk-based vector search works only with the `float` and `half_float` data types.
 {: .note}
 
 ## Ingestion
@@ -137,7 +136,7 @@ POST _bulk
 
 ## Search
 
-Search is also performed in the same way as in other index configurations. The key difference is that, by default, the `oversample_factor` of the rescore parameter is set to `2.0` (unless you override the `compression_level`). For more information, see [Rescoring quantized results to full precision]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-memory-optimized/#rescoring-quantized-results-to-full-precision). To perform vector search on a disk-optimized index, provide the search vector:
+Search is also performed in the same way as in other index configurations. The key difference is that, for the `32x` compression level, the default `oversample_factor` of the rescore parameter is `2.0`. For more information, see [Rescoring quantized results to full precision]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-memory-optimized/#rescoring-quantized-results-to-full-precision). To perform vector search on a disk-optimized index, provide the search vector:
 
 ```json
 GET my-vector-index/_search
@@ -182,7 +181,7 @@ GET my-vector-index/_search
 
 ## Model-based indexes
 
-For [model-based indexes]({{site.url}}{{site.baseurl}}/search-plugins/knn/approximate-knn/#building-a-vector-index-from-a-model), you can specify the `on_disk` parameter in the training request in the same way that you would specify it during index creation. By default, `on_disk` mode will use the [Faiss IVF method]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-methods-engines/#ivf-parameters) and a compression level of `32x`. To run the training API, send the following request:
+For [model-based indexes]({{site.url}}{{site.baseurl}}/search-plugins/knn/approximate-knn/#building-a-vector-index-from-a-model), you can specify the `compression_level` parameter in the training request in the same way that you would specify it during index creation. If you don't specify a `method`, training uses the [Faiss IVF method]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/knn-methods-engines/#ivf-parameters). To run the Train API, send the following request:
 
 ```json
 POST /_plugins/_knn/models/test-model/_train
@@ -194,15 +193,13 @@ POST /_plugins/_knn/models/test-model/_train
     "search_size": 100,
     "description": "My model",
     "space_type": "innerproduct",
-    "mode": "on_disk"
+    "compression_level": "32x"
 }
 ```
 {% include copy-curl.html %}
 
 This command assumes that training data has been ingested into the `train-index-name` index. For more information, see [Building a vector index from a model]({{site.url}}{{site.baseurl}}/search-plugins/knn/approximate-knn/#building-a-vector-index-from-a-model).
 {: .note}
-
-You can override the `compression_level` for disk-optimized indexes in the same way as for regular vector indexes.
 
 
 ## Next steps

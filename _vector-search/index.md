@@ -70,7 +70,7 @@ To follow the demo, use these steps.
   {: .fs-5 .fw-700}
 
 ### Prerequisites
-{:.no_toc} 
+{:.no_toc}
 
 Download the sample data for this demo:
 
@@ -82,7 +82,7 @@ wget https://amazon-pqa.s3.amazonaws.com/amazon_pqa_headsets.json
 Prepare data for bulk indexing into OpenSearch:
 
 ```bash
-head -n 5000 amazon_pqa_headsets.json |  awk '{ print "{\"index\":{\"_index\":\"neural_search_pqa\"}}"; print;}'  > neural_search_amazon_pqa_headsets.json
+head -n 5000 amazon_pqa_headsets.json | awk '{ print "{\"index\":{\"_index\":\"neural-search-pqa\"}}"; print;}' > neural-search-amazon-pqa-headsets.json
 ```
 {% include copy.html %}
 
@@ -99,7 +99,7 @@ PUT /_cluster/settings
 {% include copy-curl.html %}
 
 ### Step 1: Register and deploy a model
-{:.no_toc} 
+{:.no_toc}
 
 Register and deploy an ML model provided by OpenSearch:
 
@@ -120,10 +120,10 @@ GET /_plugins/_ml/tasks/{task_id}
 ```
 {% include copy-curl.html %}
 
-Once the task is complete, the task state will change to `COMPLETED` and the ML Tasks API response will contain a model ID for the registered model. Note the model ID; you'll use it in the following steps.
+When the task is complete, the task state changes to `COMPLETED`, and the Get ML Task API response contains the model ID of the registered model. Note the model ID. You'll use it in the following steps.
 
-### Step 2: Create an ingest pipeline 
-{:.no_toc} 
+### Step 2: Create an ingest pipeline
+{:.no_toc}
 
 Create an ingest pipeline that will generate vector embeddings from text:
 
@@ -144,7 +144,7 @@ PUT _ingest/pipeline/nlp-index-pipeline
 ```
 {% include copy-curl.html %}
 
-Test the ingest pipeline:
+To verify that the model generates embeddings, send a sample question to the Predict API:
 
 ```json
 POST /_plugins/_ml/_predict/text_embedding/{model_id}
@@ -157,12 +157,12 @@ POST /_plugins/_ml/_predict/text_embedding/{model_id}
 {% include copy-curl.html %}
 
 ### Step 3: Create an index
-{:.no_toc} 
+{:.no_toc}
 
 Create a vector index and set the default ingest pipeline to the ingest pipeline created in the previous step:
 
 ```json
-PUT /neural_search_pqa
+PUT /neural-search-pqa
 {
   "settings": {
     "index.knn": true,
@@ -181,40 +181,38 @@ PUT /neural_search_pqa
 {% include copy-curl.html %}
 
 ### Step 4: Ingest data
-{:.no_toc} 
+{:.no_toc}
 
 Ingest the data you prepared in the [Prerequisites](#prerequisites) section:
 
 ```bash
-curl -XPOST -u "<username>:<password>" -k https://localhost:9200/_bulk --data-binary @neural_search_amazon_pqa_headsets.json  -H 'Content-Type: application/json'
+curl -XPOST -u "<username>:<password>" -k https://localhost:9200/_bulk --data-binary @neural-search-amazon-pqa-headsets.json -H 'Content-Type: application/json'
 ```
 {% include copy.html %}
 
 If you're not running the Security plugin, omit the username and password:
 
 ```bash
-curl -XPOST http://localhost:9200/_bulk --data-binary @neural_search_amazon_pqa_headsets.json  -H 'Content-Type: application/json'
+curl -XPOST http://localhost:9200/_bulk --data-binary @neural-search-amazon-pqa-headsets.json -H 'Content-Type: application/json'
 ```
 {% include copy.html %}
 
 Test the vector generation:
 
 ```json
-GET /neural_search_pqa/_search
+GET /neural-search-pqa/_search
 ```
 {% include copy-curl.html %}
 
 ### Step 5: Search the data
-{:.no_toc} 
+{:.no_toc}
 
-Now search the data using the following search methods.
-
-#### Semantic search
+You can search the data using any of the following methods.
 
 To run a semantic search, send the following request:
 
 ```json
-GET /neural_search_pqa/_search
+GET /neural-search-pqa/_search
 {
   "size": 5, 
   "query": {
@@ -230,9 +228,7 @@ GET /neural_search_pqa/_search
 ```
 {% include copy-curl.html %}
 
-#### Raw vector search 
-
-To run a raw vector search using test embeddings, send the following request:
+To run a raw vector search, provide a query vector. The following request uses the embedding that the model generates for the query text `what does the package contain?`:
 
 <details markdown="block">
   <summary>
@@ -240,8 +236,9 @@ To run a raw vector search using test embeddings, send the following request:
   </summary>
 
 ```json
-GET /neural_search_pqa/_search
+GET /neural-search-pqa/_search
 {
+  "size": 5,
   "query": {
     "knn": {
       "question_vector": {
@@ -1024,12 +1021,10 @@ GET /neural_search_pqa/_search
 {% include copy-curl.html %}
 </details>
 
-#### Lexical search
-
 To run a lexical search, send the following request:
 
 ```json
-GET /neural_search_pqa/_search
+GET /neural-search-pqa/_search
 {
   "query": {
     "match": {
@@ -1040,9 +1035,7 @@ GET /neural_search_pqa/_search
 ```
 {% include copy-curl.html %}
 
-#### Hybrid search
-
-Create a search pipeline for hybrid search:
+To run a hybrid search, first create a search pipeline that normalizes and combines the scores of the lexical and semantic subqueries:
 
 ```json
 PUT /_search/pipeline/hybrid-search-pipeline
@@ -1072,17 +1065,17 @@ PUT /_search/pipeline/hybrid-search-pipeline
 Set this pipeline as the default search pipeline for the index:
 
 ```json
-PUT /neural_search_pqa/_settings
+PUT /neural-search-pqa/_settings
 {
   "index.search.default_pipeline": "hybrid-search-pipeline"
 }
 ```
 {% include copy-curl.html %}
 
-To run a hybrid search, send the following request:
+Then send a hybrid query:
 
 ```json
-GET /neural_search_pqa/_search
+GET /neural-search-pqa/_search
 {
   "_source": "question_text",
   "query": {
@@ -1096,9 +1089,9 @@ GET /neural_search_pqa/_search
         {
           "neural": {
             "question_vector": {
-            "query_text": "what does the package contain?",
-            "model_id": "<model_id>",
-            "k": 5
+              "query_text": "what does the package contain?",
+              "model_id": "<model_id>",
+              "k": 5
             }
           }
         }
@@ -1110,7 +1103,7 @@ GET /neural_search_pqa/_search
 {% include copy-curl.html %}
 
 ### Clean up
-{:.no_toc} 
+{:.no_toc}
 
 Undeploy the model:
 
@@ -1129,7 +1122,19 @@ DELETE /_plugins/_ml/models/{model_id}
 Delete the index:
 
 ```json
-DELETE /neural_search_pqa
+DELETE /neural-search-pqa
+```
+{% include copy-curl.html %}
+
+Delete the ingest pipeline and the search pipeline:
+
+```json
+DELETE /_ingest/pipeline/nlp-index-pipeline
+```
+{% include copy-curl.html %}
+
+```json
+DELETE /_search/pipeline/hybrid-search-pipeline
 ```
 {% include copy-curl.html %}
 
@@ -1141,7 +1146,7 @@ DELETE /neural_search_pqa
 
 ## Getting started
 
-You can bring your own vectors or let OpenSearch generate embeddings automatically from your data. See [Preparing vectors]({{site.url}}{{site.baseurl}}/vector-search/getting-started/vector-search-options/).
+You can bring your own vectors or let OpenSearch generate embeddings automatically from your data. For more information, see [Preparing vectors]({{site.url}}{{site.baseurl}}/vector-search/getting-started/vector-search-options/).
 {: .info }
 
 {% include cards.html cards=page.tutorial_cards %}
@@ -1152,6 +1157,6 @@ You can bring your own vectors or let OpenSearch generate embeddings automatical
 [Get started]({{site.url}}{{site.baseurl}}/vector-search/getting-started/){: .btn-dark-blue}
 </span>
 
-## Build your solution 
+## Build your solution
 
 {% include cards.html cards=page.more_cards %}
