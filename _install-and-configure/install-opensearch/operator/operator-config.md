@@ -20,7 +20,7 @@ manager:
   # If specified, the operator will be restricted to watch objects only in the desired namespace. The default is to watch all namespaces.
   # To watch multiple namespaces, either separate their names using commas or define them as a list.
   # Examples:
-  # watchNamespaces: 'ns1,ns2'
+  # watchNamespace: 'ns1,ns2'
   # watchNamespace: [ns1, ns2]
   watchNamespace:
 
@@ -49,7 +49,7 @@ manager:
 For security reasons, the endpoints are only exposed on `localhost` inside the pod. To access them, use port-forwarding:
 
 ```bash
-kubectl port-forward deployment/opensearch-operator-controller-manager 6060
+kubectl port-forward deployment/opensearch-operator 6060
 ```
 {% include copy.html %}
 
