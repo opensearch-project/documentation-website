@@ -369,6 +369,7 @@ The following list describes common connection and configuration issues:
 
 ## Next steps
 
+- See the [MCP server environment variable reference](https://github.com/opensearch-project/opensearch-mcp-server-py/blob/main/USER_GUIDE.md#environment-variables) for supported values, defaults, and required settings.
 - For information about Kubernetes deployment, structured logging, tool filtering, and tool customization, see the [`opensearch-mcp-server-py` repository](https://github.com/opensearch-project/opensearch-mcp-server-py/blob/main/USER_GUIDE.md).
 - To let MCP clients call tools registered in your cluster without running a separate server, see [Using the in-cluster MCP server]({{site.url}}{{site.baseurl}}/ml-commons-plugin/mcp/in-cluster-mcp-server/).
 - For structured workflows that guide AI assistants through OpenSearch tasks, see [Agent skills]({{site.url}}{{site.baseurl}}/ai-agent-integrations/agent-skills/).
