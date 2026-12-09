@@ -86,7 +86,7 @@ PUT /my-index
         "index": {
             "number_of_shards": 1,
             "number_of_replicas": 1,
-            "number_of_search_replicas": 2,
+            "number_of_search_replicas": 2
         }
   }
 }
@@ -125,7 +125,7 @@ POST /_snapshot/my-repository/my-snapshot/_restore
         "index.number_of_search_replicas": 2,
         "index.replication.type": "SEGMENT"
      } 
-}'
+}
 ```
 {% include copy-curl.html %}
 
