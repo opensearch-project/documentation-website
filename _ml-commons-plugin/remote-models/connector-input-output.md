@@ -50,6 +50,12 @@ The scheme, host, and port of an action URL are taken from the connector's own `
 
 For example, a connector with `"url": "https://${parameters.endpoint}/v1/chat/completions"` and `"parameters": {"endpoint": "api.openai.com"}` sends requests only to `api.openai.com`. OpenSearch rejects a Predict API request that provides a different `endpoint` value.
 
+When OpenSearch rejects such a request, it logs the following warning once per connector name and action on each node. The warning contains only the scheme, host, and port of the two URLs:
+
+```text
+Connector [<connector_name>] action [<action>] refused a request: its URL resolves to <requested_origin> but the connector's parameters give <stored_origin>. The scheme, host and port of an action URL come from the connector's own parameters; update the connector to move it.
+```
+
 This rule applies to all connector protocols and to prediction, streaming prediction, batch prediction, batch task status and cancellation, and connector execution requests.
 
 ### Connectors that store no scheme or host
