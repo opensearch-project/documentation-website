@@ -44,17 +44,18 @@ Each text embedding model accepts a maximum number of tokens, which is set in th
 
 ### Dense embedding models
 
-Dense embedding models trained by OpenSearch map text to a dense vector space for semantic search and retrieval.
+OpenSearch provides the `amazon/neural-embed/opensearch-neural-embed-v1` dense embedding model, which converts text into dense vectors for semantic search. The model is asymmetric, so it embeds queries and documents differently. The model configuration contains a `query_prefix` instruction that OpenSearch automatically adds to query text. When you use the model in a [text embedding processor]({{site.url}}{{site.baseurl}}/ingest-pipelines/processors/text-embedding/) and a [`neural` query]({{site.url}}{{site.baseurl}}/query-dsl/specialized/neural/), OpenSearch adds the prefix to queries only, so no additional configuration is required. When you call the [Predict API]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/train-predict/predict/) directly, you must set the `content_type` parameter to `query` or `passage`. For more information, see [Text embedding model](#text-embedding-model) and [Semantic search using an asymmetric embedding model]({{site.url}}{{site.baseurl}}/tutorials/vector-search/semantic-search/semantic-search-asymmetric/).
 
-The `amazon/neural-embed/opensearch-neural-embed-v1` model is an asymmetric model: queries and documents are embedded differently. The model's configuration includes a `query_prefix`, an instruction that OpenSearch automatically adds to query text. When you use the model with an [ingest pipeline]({{site.url}}{{site.baseurl}}/ingest-pipelines/processors/text-embedding/) and a [`neural` query]({{site.url}}{{site.baseurl}}/query-dsl/specialized/neural/), OpenSearch embeds documents and queries correctly without additional configuration. When you call the Predict API directly, you must specify whether the text is a query or a passage. For more information, see [Test the model](#text-embedding-model) and [Semantic search using an asymmetric embedding model]({{site.url}}{{site.baseurl}}/tutorials/vector-search/semantic-search/semantic-search-asymmetric/).
+The model truncates text longer than 512 tokens. To avoid losing content, split long documents into smaller chunks before generating embeddings. For more information, see [Text chunking]({{site.url}}{{site.baseurl}}/vector-search/ingesting-data/text-chunking/).
 
-This model is larger than the sentence transformer models (approximately 2.4 GB), so registering it takes several minutes and deploying it requires approximately 3 GB of memory on each ML node. Text longer than 512 tokens is truncated. To avoid losing content, split long documents into smaller chunks before generating embeddings. For more information, see [Text chunking]({{site.url}}{{site.baseurl}}/vector-search/ingesting-data/text-chunking/). The ONNX version of the model requires OpenSearch 3.6 or later.
+This model is approximately 2.4 GB, which is larger than the sentence transformer models, so registering it takes several minutes and deploying it requires approximately 3 GB of memory on each ML node. The ONNX version of the model requires OpenSearch 3.6 or later.
 {: .note}
+
+The following table lists the supported dense embedding model and the artifact links you can use to download it.
 
 | Model name | Version | Vector dimensions | Auto-truncation | TorchScript artifact | ONNX artifact | Description |
 |:---|:---|:---|:---|:---|:---|:---|
-| `amazon/neural-embed/opensearch-neural-embed-v1` | 1.0.0 | 2048-dimensional dense vector space. | Yes | - [model_url](https://artifacts.opensearch.org/models/ml-models/amazon/neural-embed/opensearch-neural-embed-v1/1.0.0/torch_script/neural-embed_opensearch-neural-embed-v1-1.0.0-torch_script.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/amazon/neural-embed/opensearch-neural-embed-v1/1.0.0/torch_script/config.json) | - [model_url](https://artifacts.opensearch.org/models/ml-models/amazon/neural-embed/opensearch-neural-embed-v1/1.0.0/onnx/neural-embed_opensearch-neural-embed-v1-1.0.0-onnx.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/amazon/neural-embed/opensearch-neural-embed-v1/1.0.0/onnx/config.json) | An English dense embedding model with 598 million parameters. Embeddings are L2-normalized, so use cosine similarity. To experiment with this model using the Sentence Transformers library, see the [Hugging Face documentation](https://huggingface.co/opensearch-project/opensearch-neural-embed-v1). |
-
+| `amazon/neural-embed/opensearch-neural-embed-v1` | 1.0.0 | 2,048-dimensional dense vector space. | Yes | - [model_url](https://artifacts.opensearch.org/models/ml-models/amazon/neural-embed/opensearch-neural-embed-v1/1.0.0/torch_script/neural-embed_opensearch-neural-embed-v1-1.0.0-torch_script.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/amazon/neural-embed/opensearch-neural-embed-v1/1.0.0/torch_script/config.json) | - [model_url](https://artifacts.opensearch.org/models/ml-models/amazon/neural-embed/opensearch-neural-embed-v1/1.0.0/onnx/neural-embed_opensearch-neural-embed-v1-1.0.0-onnx.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/amazon/neural-embed/opensearch-neural-embed-v1/1.0.0/onnx/config.json) | An English dense embedding model that has 598 million parameters. Embeddings are L2-normalized, so use the `cosinesimil` space type. To experiment with this model using the Sentence Transformers library, see the [Hugging Face documentation](https://huggingface.co/opensearch-project/opensearch-neural-embed-v1). |
 
 ### Sparse encoding models
 **Introduced 2.11**
@@ -320,7 +321,7 @@ POST /_plugins/_ml/_predict/text_embedding/cleMb4kBJ1eYAeTMFFg4
 ```
 {% include copy-curl.html %}
 
-The response contains a 2048-dimensional embedding of the query:
+The response contains a 2,048-dimensional embedding of the query:
 
 ```json
 {
