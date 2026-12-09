@@ -14,7 +14,7 @@ This guide shows you how to install the [OpenSearch MCP Server](https://github.c
 Before using the OpenSearch MCP Server, ensure that you have the following components:
 
 - A running OpenSearch cluster reachable from the machine running the server.
-- Credentials for that cluster (basic authentication or mutual TLS (mTLS) certificates for self-managed clusters).
+- An authentication method for that cluster. The examples use basic authentication. For remote streaming deployments, see [OAuth for remote clients](#oauth-for-remote-clients).
 - Python 3.11 or later.
 - One of the following tools:
   - [`uv`](https://docs.astral.sh/uv/getting-started/installation/) (recommended) -- Runs the server using `uvx` without requiring a local installation.
@@ -329,7 +329,7 @@ In multi-cluster mode, every tool call must include an `opensearch_cluster_name`
 
 ## Authentication options
 
-The server attempts authentication methods in the following order:
+When OAuth is disabled, the server attempts authentication methods in the following order:
 
 1. **No authentication** -- `OPENSEARCH_NO_AUTH=true` for open clusters.
 2. **Header-based authentication** -- `OPENSEARCH_HEADER_AUTH=true`. The server reads credentials from request headers for each call, allowing different credentials for each session when using streaming transport.
@@ -337,6 +337,16 @@ The server attempts authentication methods in the following order:
 4. **Mutual TLS** -- `OPENSEARCH_CA_CERT_PATH`, `OPENSEARCH_CLIENT_CERT_PATH`, and `OPENSEARCH_CLIENT_KEY_PATH`. Can be used with or without basic authentication.
 
 For information about IAM and AWS credential options, see the [`opensearch-mcp-server-py` repository](https://github.com/opensearch-project/opensearch-mcp-server-py/blob/main/USER_GUIDE.md#authentication).
+
+### OAuth for remote clients
+
+To authenticate remote MCP clients and apply each user's OpenSearch permissions, set `MCP_OAUTH_ENABLED=true` on a standalone MCP server version that supports OAuth. This option applies to Streamable HTTP and Server-Sent Events (SSE).
+
+The client presents a bearer token issued for the MCP server. The server validates that token and exchanges it with the identity provider for a separate token issued for OpenSearch. OpenSearch Security validates the exchanged token and maps its claims to roles. If the exchange fails, the tool call fails.
+
+Before enabling OAuth, configure a confidential client in your identity provider that can perform RFC 8693 token exchange with `client_secret_basic`. The exchange must preserve the user's identity and permitted roles. Configure OpenSearch Security to accept the exchanged token's issuer and OpenSearch audience. Use operator-configured cluster URLs and HTTPS for remote connections.
+
+OAuth mode is incompatible with header-based authentication and dynamic connection mode. For the required environment variables and a setup example, see [OAuth-Protected MCP Server](https://github.com/opensearch-project/opensearch-mcp-server-py/blob/main/USER_GUIDE.md#oauth-protected-mcp-server).
 
 ## Transports: Stdio and streaming
 
