@@ -1,0 +1,77 @@
+name: Label PRs and add checklist
+
+on:
+  workflow_run:
+    workflows: ["PR Event"]
+    types: [completed]
+
+permissions:
+  actions: read
+  pull-requests: write
+
+jobs:
+  triage:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download PR event record
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: pr-event
+          path: pr-event
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Label PR and add checklist
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require('fs');
+            const { owner, repo } = context.repo;
+            const run = context.payload.workflow_run;
+
+            // Validate the untrusted record.
+            const record = JSON.parse(fs.readFileSync('pr-event/event.json', 'utf8'));
+            const number = record.number;
+            const action = record.action;
+            const allowedActions = ['opened', 'reopened', 'ready_for_review', 'converted_to_draft'];
+            if (!Number.isInteger(number) || number <= 0) {
+              core.setFailed(`Invalid PR number in artifact: ${JSON.stringify(number)}`);
+              return;
+            }
+            if (!allowedActions.includes(action)) {
+              core.setFailed(`Unexpected action in artifact: ${JSON.stringify(action)}`);
+              return;
+            }
+
+            // Confirm the PR is the one that triggered the run.
+            const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: number });
+            if (pr.head.repo?.full_name !== run.head_repository?.full_name || pr.head.ref !== run.head_branch) {
+              core.setFailed(`PR #${number} does not match the triggering run (${run.head_repository?.full_name}:${run.head_branch}).`);
+              return;
+            }
+
+            // Status label from the current draft state.
+            const [addLabel, removeLabel] = pr.draft ? ['In progress', 'Tech review'] : ['Tech review', 'In progress'];
+            await github.rest.issues.addLabels({ owner, repo, issue_number: number, labels: [addLabel] });
+            try {
+              await github.rest.issues.removeLabel({ owner, repo, issue_number: number, name: removeLabel });
+            } catch (error) {
+              console.log(`${removeLabel} label not found, skipping removal`);
+            }
+
+            if (action !== 'opened') {
+              return;
+            }
+
+            // Checklist comment for new PRs.
+            const body = [
+              'Thank you for submitting your PR. The PR states are In progress (or Draft) -> Tech review -> Doc review -> Merged.',
+              '',
+              'Before you submit your PR for doc review, make sure the content is technically accurate. If you need help finding a tech reviewer, tag a [maintainer](https://github.com/opensearch-project/documentation-website/blob/main/MAINTAINERS.md).',
+              '',
+              // The mention is in code font so that GitHub does not notify the doc reviewer on every new PR.
+              "**When you're ready for doc review, tag `@kolchfa-aws` in a comment**. The doc reviewer may push edits to the PR directly or leave comments and editorial suggestions for you to address (let us know in a comment if you have a preference).",
+            ].join('\n');
+            await github.rest.issues.createComment({ owner, repo, issue_number: number, body });

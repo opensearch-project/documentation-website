@@ -1,0 +1,28 @@
+name: PR Event
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, converted_to_draft]
+
+permissions: {}
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Save PR number and event action
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_ACTION: ${{ github.event.action }}
+        run: |
+          mkdir -p pr-event
+          jq -n --argjson number "$PR_NUMBER" --arg action "$PR_ACTION" \
+            '{number: $number, action: $action}' > pr-event/event.json
+          cat pr-event/event.json
+
+      - name: Upload PR event record
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pr-event
+          path: pr-event/event.json
+          retention-days: 1
