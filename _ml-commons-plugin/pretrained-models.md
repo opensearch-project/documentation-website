@@ -14,7 +14,7 @@ OpenSearch provides a variety of open-source pretrained models that can assist w
 
 ## Supported pretrained models
 
-OpenSearch supports the following models, categorized by type. Text embedding models are sourced from [Hugging Face](https://huggingface.co/). Sparse encoding models are trained by OpenSearch. Models of the same type have similar use cases, but each model has a different size and performs differently depending on your cluster setup. For a performance comparison of some pretrained models, see the [SBERT documentation](https://www.sbert.net/docs/sentence_transformer/pretrained_models.html#original-models).
+OpenSearch supports the following models, categorized by type. Sentence transformer models are sourced from [Hugging Face](https://huggingface.co/). Dense embedding and sparse encoding models are trained by OpenSearch. Models of the same type have similar use cases, but each model has a different size and performs differently depending on your cluster setup. For a performance comparison of some pretrained models, see the [SBERT documentation](https://www.sbert.net/docs/sentence_transformer/pretrained_models.html#original-models).
 
 Running local models on the CentOS 7 operating system is not supported. Additionally, some local models can't run on all hardware and operating systems.
 {: .important}
@@ -42,6 +42,20 @@ Each text embedding model accepts a maximum number of tokens, which is set in th
 | `huggingface/sentence-transformers/paraphrase-mpnet-base-v2` | 1.0.1 | 768-dimensional dense vector space. | Yes | - [model_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/paraphrase-mpnet-base-v2/1.0.1/torch_script/sentence-transformers_paraphrase-mpnet-base-v2-1.0.1-torch_script.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/paraphrase-mpnet-base-v2/1.0.1/torch_script/config.json) | - [model_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/paraphrase-mpnet-base-v2/1.0.1/onnx/sentence-transformers_paraphrase-mpnet-base-v2-1.0.1-onnx.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/paraphrase-mpnet-base-v2/1.0.1/onnx/config.json) |
 | `huggingface/sentence-transformers/distiluse-base-multilingual-cased-v1` | 1.0.2 | 512-dimensional dense vector space. | Yes | - [model_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/distiluse-base-multilingual-cased-v1/1.0.2/torch_script/sentence-transformers_distiluse-base-multilingual-cased-v1-1.0.2-torch_script.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/distiluse-base-multilingual-cased-v1/1.0.2/torch_script/config.json) | Not available |
 
+### Dense embedding models
+
+OpenSearch provides the `amazon/neural-embed/opensearch-neural-embed-v1` dense embedding model, which converts text into dense vectors for semantic search. The model is asymmetric, so it embeds queries and documents differently. The model configuration contains a `query_prefix` instruction that OpenSearch automatically adds to query text. When you use the model in a [text embedding processor]({{site.url}}{{site.baseurl}}/ingest-pipelines/processors/text-embedding/) and a [`neural` query]({{site.url}}{{site.baseurl}}/query-dsl/specialized/neural/), OpenSearch adds the prefix to queries only, so no additional configuration is required. When you call the [Predict API]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/train-predict/predict/) directly, you must set the `content_type` parameter to `query` or `passage`. For more information, see [Text embedding model](#text-embedding-model) and [Semantic search using an asymmetric embedding model]({{site.url}}{{site.baseurl}}/tutorials/vector-search/semantic-search/semantic-search-asymmetric/).
+
+The model truncates text longer than 512 tokens. To avoid losing content, split long documents into smaller chunks before generating embeddings. For more information, see [Text chunking]({{site.url}}{{site.baseurl}}/vector-search/ingesting-data/text-chunking/).
+
+This model is approximately 2.4 GB, which is larger than the sentence transformer models, so registering it takes several minutes and deploying it requires approximately 3 GB of memory on each ML node. The ONNX version of the model requires OpenSearch 3.6 or later.
+{: .note}
+
+The following table lists the supported dense embedding model and the artifact links you can use to download it.
+
+| Model name | Version | Vector dimensions | Auto-truncation | TorchScript artifact | ONNX artifact | Description |
+|:---|:---|:---|:---|:---|:---|:---|
+| `amazon/neural-embed/opensearch-neural-embed-v1` | 1.0.0 | 2,048-dimensional dense vector space. | Yes | - [model_url](https://artifacts.opensearch.org/models/ml-models/amazon/neural-embed/opensearch-neural-embed-v1/1.0.0/torch_script/neural-embed_opensearch-neural-embed-v1-1.0.0-torch_script.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/amazon/neural-embed/opensearch-neural-embed-v1/1.0.0/torch_script/config.json) | - [model_url](https://artifacts.opensearch.org/models/ml-models/amazon/neural-embed/opensearch-neural-embed-v1/1.0.0/onnx/neural-embed_opensearch-neural-embed-v1-1.0.0-onnx.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/amazon/neural-embed/opensearch-neural-embed-v1/1.0.0/onnx/config.json) | An English dense embedding model that has 598 million parameters. Embeddings are L2-normalized, so use the `cosinesimil` space type. To experiment with this model using the Sentence Transformers library, see the [Hugging Face documentation](https://huggingface.co/opensearch-project/opensearch-neural-embed-v1). |
 
 ### Sparse encoding models
 **Introduced 2.11**
@@ -284,6 +298,46 @@ The response contains text embeddings for the provided sentence:
             0.25517115,
             -0.28009883,
             0.48519894,
+            ...
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+For an asymmetric model, such as `amazon/neural-embed/opensearch-neural-embed-v1`, specify the `content_type` parameter as `query` or `passage`. OpenSearch adds the model's `query_prefix` to text sent as `query`:
+
+```json
+POST /_plugins/_ml/_predict/text_embedding/cleMb4kBJ1eYAeTMFFg4
+{
+  "text_docs":[ "what is the weather in new york"],
+  "parameters": {
+    "content_type": "query"
+  },
+  "target_response": ["sentence_embedding"]
+}
+```
+{% include copy-curl.html %}
+
+The response contains a 2,048-dimensional embedding of the query:
+
+```json
+{
+  "inference_results" : [
+    {
+      "output" : [
+        {
+          "name" : "sentence_embedding",
+          "data_type" : "FLOAT32",
+          "shape" : [
+            2048
+          ],
+          "data" : [
+            -0.0041945227,
+            0.010940972,
+            -0.0600123,
             ...
           ]
         }
