@@ -235,7 +235,7 @@ The response contains only the requested statistics:
 }
 ```
 
-## Warmup operation
+## Warm up indexes
 
 The native library indexes used to perform approximate k-NN search are stored as special files with other Apache Lucene segment files. To perform a search on these indexes using the k-NN plugin, the plugin needs to load these files into native memory.
 
@@ -261,12 +261,13 @@ The response contains the shard counts for the operation:
   "_shards" : {
     "total" : 6,
     "successful" : 6,
+    "skipped" : 0,
     "failed" : 0
   }
 }
 ```
 
-The `total` value indicates the number of shards that the k-NN plugin attempted to warm up. The response also includes the number of shards that the plugin successfully warmed up and failed to warm up.
+The `total` field contains the number of shards that OpenSearch attempted to warm up. The `successful` and `failed` fields contain the number of shards that OpenSearch warmed up or failed to warm up. The `skipped` field contains the number of shards that didn't require warmup. Skipped shards are also counted in `successful`.
 
 The call does not return results until the warmup operation finishes or the request times out. If the request times out, then the operation continues on the cluster. To monitor the warmup operation, use the OpenSearch `_tasks` API:
 
@@ -276,6 +277,72 @@ GET /_tasks
 {% include copy-curl.html %}
 
 After the operation has finished, use the [k-NN `_stats` API operation](#stats) to see what the k-NN plugin loaded into the graph.
+
+### Skipped warmups
+Introduced 3.11
+{: .label .label-purple }
+
+A warmup can finish successfully without loading any native library indexes. The `skipped`, `skip_reasons`, and `skipped_fields` response fields indicate when a warmup was skipped.
+
+OpenSearch skips warmup in the following cases:
+
+* The index is a warm index backed by a [searchable snapshot]({{site.url}}{{site.baseurl}}/tuning-your-cluster/availability-and-recovery/snapshots/searchable_snapshot/). OpenSearch doesn't load the native library indexes into memory because it reads the data from remote storage when a search requires it.
+* None of the index's k-NN fields store a native library index. This is the case when every k-NN field uses the Lucene engine. Lucene reads vectors from its own files, so OpenSearch has no native library indexes to load into memory.
+
+The following request warms up an index that uses the Faiss engine and an index that uses the Lucene engine:
+
+```json
+GET /_plugins/_knn/warmup/hot-faiss,hot-lucene
+```
+{% include copy-curl.html %}
+
+The response shows that the shard in the `hot-lucene` index was skipped:
+
+```json
+{
+  "_shards" : {
+    "total" : 2,
+    "successful" : 2,
+    "skipped" : 1,
+    "failed" : 0
+  },
+  "indices" : {
+    "hot-faiss" : {
+      "_shards" : {
+        "total" : 1,
+        "successful" : 1,
+        "skipped" : 0,
+        "failed" : 0
+      }
+    },
+    "hot-lucene" : {
+      "_shards" : {
+        "total" : 1,
+        "successful" : 1,
+        "skipped" : 1,
+        "failed" : 0
+      },
+      "skip_reasons" : ["no_off_heap_warmup"],
+      "skipped_fields" : ["target"]
+    }
+  }
+}
+```
+
+The following table lists the response body fields.
+
+Field | Data type | Description
+:--- | :--- | :---
+`_shards` | Object | The shard counts for the operation: `total`, `successful`, `skipped`, and `failed`. Skipped shards are also counted in `successful`.
+`indices` | Object | Warmup details for each index, keyed by index name.
+
+Each object in `indices` contains the following fields.
+
+Field | Data type | Description
+:--- | :--- | :---
+`_shards` | Object | The shard counts for the index, using the same fields as the top-level `_shards` object.
+`skip_reasons` | Array | The reasons that the index's shards were skipped. Valid values are `warm_tier_index` and `no_off_heap_warmup`. Returned only when at least one shard of the index was skipped.
+`skipped_fields` | Array | The k-NN fields that were not loaded into memory. Also returned for an index that uses multiple engines, when warmup ran for the fields that store native library indexes. In this case, the `skipped` value is `0` because the warmup ran.
 
 ### Best practices
 
@@ -293,7 +360,7 @@ Introduced 2.14
 
 During approximate k-NN search or warmup operations, the native library indexes (for the `faiss` and `nmslib` [deprecated] engines) are loaded into native memory. Currently, you can evict an index from the cache or native memory by either deleting the index or setting the k-NN cluster settings `knn.cache.item.expiry.enabled` and `knn.cache.item.expiry.minutes`, which removes the index from the cache if it is idle for a given period of time. However, you cannot evict an index from the cache without deleting the index. To solve this problem, you can use the k-NN clear cache API operation, which clears a given set of indexes from the cache.
 
-The k-NN clear cache API evicts all native library files for all shards (primaries and replicas) of all indexes specified in the request. Similarly to how the [warmup operation](#warmup-operation) behaves, the k-NN clear cache API is idempotent, meaning that if you try to clear the cache for an index that has already been evicted from the cache, it does not have any additional effect.
+The k-NN clear cache API evicts all native library files for all shards (primaries and replicas) of all indexes specified in the request. Similarly to how the [warmup operation](#warm-up-indexes) behaves, the k-NN clear cache API is idempotent, meaning that if you try to clear the cache for an index that has already been evicted from the cache, it does not have any additional effect.
 
 This API operation only works with indexes created using the `faiss` and `nmslib` (deprecated) engines. It has no effect on indexes created using the `lucene` engine.
 {: .note}

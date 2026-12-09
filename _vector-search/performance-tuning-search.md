@@ -39,10 +39,13 @@ The response contains the shard counts for the operation:
   "_shards" : {
     "total" : 6,
     "successful" : 6,
+    "skipped" : 0,
     "failed" : 0
   }
 }
 ```
+
+The `skipped` field contains the number of shards that didn't require warmup, and the `indices` object contains warmup details for each index. For more information about the response fields, see [Warm up indexes]({{site.url}}{{site.baseurl}}/vector-search/api/knn/#warm-up-indexes).
 
 The warmup API operation loads all native library indexes for all shards (primaries and replicas) for the specified indexes into the cache, so there's no penalty for loading native library indexes during initial searches.
 
