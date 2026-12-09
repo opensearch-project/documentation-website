@@ -14,7 +14,7 @@ great_grand_parent: Integrating ML models
 
 The `google_cloud` connector protocol enables OpenSearch to call Google Cloud Vertex AI models. OpenSearch generates and refreshes the Google Cloud OAuth 2.0 access token and adds an `Authorization` header to each request, so you don't need to supply or rotate a token manually. This protocol is the Google Cloud equivalent of the [`aws_sigv4` protocol]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/aws-sigv4/) for AWS services.
 
-In service account key mode, OpenSearch manages the access token in the same way as for [OAuth 2.0 authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/): it caches the token on each node, requests a new one before the token expires, and sends a request once more with a new token after a `401` response. You can also connect to Vertex AI using the `http` protocol and an `auth_config` object. For more information, see [Using the JWT bearer grant]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/#using-the-jwt-bearer-grant).
+You can also connect to Vertex AI using the `http` protocol and an `auth_config` object. For more information, see [Using the JWT bearer grant]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/#using-the-jwt-bearer-grant).
 
 Google has renamed Vertex AI to Gemini Enterprise Agent Platform. The API endpoints called by the connector, such as `aiplatform.googleapis.com`, are unchanged, so existing connectors do not require modification.
 {: .note}
