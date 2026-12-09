@@ -25,8 +25,8 @@ Replace the placeholders beginning with the prefix `your_` with your own values.
 
 Note the following considerations when using Nova Multimodal Embeddings with OpenSearch:
 
-- Each Nova Multimodal Embeddings request accepts exactly one input type, so this tutorial creates a separate connector and model for text, images, video, and audio. Each connector uses a modality-specific pre-processing function. In OpenSearch 3.5 and later, you can instead use a single unified connector. For more information, see [Using the unified connector](#using-the-unified-connector-opensearch-35-or-later).
-- The Nova Multimodal Embeddings pre-processing functions use only the first input they receive, so use a separate `text_embedding` processor for each field. The `text_image_embedding` processor sends text and an image together: with a text model, the processor ignores the image, and with an image model, the request fails.
+- Each Nova Multimodal Embeddings request accepts exactly one input type, so this tutorial creates a separate connector and model for text, images, video, and audio. Each connector uses a modality-specific preprocessing function. Alternatively, you can use a single unified connector. For more information, see [Using the unified connector](#using-the-unified-connector-opensearch-35-or-later).
+- The Nova Multimodal Embeddings preprocessing functions use only the first input they receive, so use a separate `text_embedding` processor for each field. The `text_image_embedding` processor sends text and an image together: with a text model, the processor ignores the image, and with an image model, the request fails.
 - In a neural query, pass Base64-encoded images, video, or audio in the `query_text` field. The per-modality connectors don't support the `query_image` field. With the unified connector, wrap the media in JSON, as described in [Using the unified connector](#using-the-unified-connector-opensearch-35-or-later).
 - Each connector specifies one media format (for example, `jpeg` for images), and the model rejects input whose format doesn't match. If your content uses multiple formats, create one model per format or convert your media to a single format before ingestion.
 - AWS recommends using the `GENERIC_INDEX` embedding purpose for content that you index and a retrieval purpose (for example, `VIDEO_RETRIEVAL`) for queries. Because a neural query uses the model's configured parameters, you'll register separate query models in [Step 2](#step-2-register-query-models).
@@ -788,7 +788,7 @@ The response contains the search results and the generated answer in `ext.retrie
 
 ## Using the unified connector (OpenSearch 3.5 or later)
 
-Starting with OpenSearch 3.5, you can use a single unified connector for all content types instead of one connector for each modality. The unified connector uses the `connector.pre_process.bedrock.nova.embedding` pre-processing function, which determines the content type from a JSON wrapper in the input value, such as `{"image": "<Base64-encoded image>"}`. It treats any value that isn't wrapped in JSON, including a raw Base64 string, as text.
+Starting with OpenSearch 3.5, you can use a single unified connector for all content types instead of one connector for each modality. The unified connector uses the `connector.pre_process.bedrock.nova.embedding` preprocessing function, which determines the content type from a JSON wrapper in the input value, such as `{"image": "<Base64-encoded image>"}`. It treats any value that isn't wrapped in JSON, including a raw Base64 string, as text.
 
 Keep the following in mind when using the unified connector:
 
@@ -968,7 +968,7 @@ GET /nova-unified-index/_search
 
 In Amazon OpenSearch Service, connectors use an AWS Identity and Access Management (IAM) role to invoke models on Amazon Bedrock. The steps in this tutorial are the same, with the following changes:
 
-- Use Amazon OpenSearch Service 2.17 or later. To use the dedicated `audio_embedding` pre-processing function, use version 3.3 or later. In earlier versions, use `connector.pre_process.bedrock.nova.video_embedding` in the audio connector and use `inputVideo` instead of `inputAudio` in both the connector request body and the `_predict` request.
+- Use Amazon OpenSearch Service 2.17 or later. To use the dedicated `audio_embedding` preprocessing function, use version 3.3 or later. In earlier versions, use `connector.pre_process.bedrock.nova.video_embedding` in the audio connector and use `inputVideo` instead of `inputAudio` in both the connector request body and the `_predict` request.
 - Create an IAM role that allows Amazon OpenSearch Service to invoke Nova Multimodal Embeddings and the LLM. For instructions, see [Amazon OpenSearch Service connectors for AWS services](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/ml-amazon-connector.html).
 - In each connector, replace the access keys with the IAM role Amazon Resource Name (ARN):
 

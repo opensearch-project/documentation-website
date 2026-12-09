@@ -109,11 +109,9 @@ PUT /test-index/_settings
 To clear a filter, set its value to `null` or an empty string `""`:
 
 ```json
-PUT /test-index/settings
+PUT /test-index/_settings
 {
-  "persistent": {
-    "index.routing.allocation.exclude._host_ip": null
-  }
+  "index.routing.allocation.exclude._host_ip": null
 }
 ```
 {% include copy-curl.html %}

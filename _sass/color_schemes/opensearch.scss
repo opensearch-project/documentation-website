@@ -63,6 +63,15 @@ $primary-open-sky-t3: #E1F0F9;
 $primary-pacific-sky-t2: #DCEBF4;
 $primary-pacific-sky-t3: #F4F8FB;
 
+$code-key: $primary-open-sky-t2;
+$code-string: $green-000;
+$code-number: $yellow-000;
+$code-keyword: $red-000;
+$code-type: $purple-000;
+$code-function: $blue-vibrant-100;
+$code-comment: $blue-000;
+$code-punctuation: $blue-dk-100;
+
 $body-background-color: $white;
 $sidebar-color: $grey-lt-000;
 $code-background-color: $grey-lt-000;
@@ -75,6 +84,28 @@ $btn-primary-color: $purple-300;
 $base-button-color: $grey-lt-300;
 $table-border-color: $grey-lt-300;
 
+// Type scale, in rem. The theme's fs-* mixins read these variables.
+$font-size-1: 0.6875rem;   // 11px
+$font-size-1-sm: 0.75rem;  // 12px
+$font-size-2: 0.8125rem;   // 13px: small text, labels, breadcrumbs on mobile
+$font-size-3: 0.875rem;    // 14px
+$font-size-4: 0.9375rem;   // 15px: sidebar navigation, breadcrumbs, tables
+$font-size-5: 1rem;        // 16px: body text
+$font-size-6: 1.25rem;     // 20px: h3
+$font-size-7: 1.5rem;      // 24px: h2
+$font-size-8: 2rem;        // 32px: h1 on mobile
+$font-size-9: 2.375rem;    // 38px: h1
+$font-size-10: 2.75rem;    // 44px
+$font-size-10-sm: 3rem;    // 48px
+
+$body-line-height: 1.5;
+$content-line-height: 1.625; // 26px at 16px
+$body-heading-line-height: 1.2;
+
+$header-banner-min-width: 1024px;
+$header-banner-mobile-breakpoint: 1023px;
+
+$nav-width: 272px;
 $content-width: 740px;
 $max-content-width: 1080px;
 $top-button-margin: 48px;

@@ -115,7 +115,7 @@ An OpenSearch index uses a data structure called an _inverted index_. An inverte
 - Document 1: "Beauty is in the eye of the beholder"
 - Document 2: "Beauty and the beast"
 
-An inverted index for such an index maps the words to the documents in which they occur:
+An inverted index for such an index maps the words to the documents in which they occur.
 
 Word | Document
 :--- | :---

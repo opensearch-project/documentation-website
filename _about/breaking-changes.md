@@ -249,3 +249,13 @@ The validation of private and internal IP addresses has been updated as follows:
 - The `plugins.ml_commons.connector.private_ip_enabled`, `plugins.ml_commons.trusted_connector_private_endpoints_regex`, and `plugins.ml_commons.connector.restricted_ip_patterns` settings also apply to streaming prediction requests that use the `openai/v1/chat/completions` or `gemini/v1beta/generatecontent` interface. These requests connect directly, without a JVM-wide HTTP proxy, and do not follow redirects.
 
 For more information, see [Connector endpoint settings]({{site.url}}{{site.baseurl}}/ml-commons-plugin/cluster-settings/#connector-endpoint-settings) and pull requests [#5204](https://github.com/opensearch-project/ml-commons/pull/5204) and [#5206](https://github.com/opensearch-project/ml-commons/pull/5206).
+
+## 3.11.0
+
+The following breaking changes were introduced in OpenSearch 3.11.0.
+
+### Security plugin
+
+The Generate User Token API (`POST /_plugins/_security/api/internalusers/{username}/authtoken`) has been removed. This API regenerated the password of a service account and returned the new credentials as a Basic authentication token. To set the password of a service account, use the [Create User API]({{site.url}}{{site.baseurl}}/security/api/users/create-user/) or the [Patch Users API]({{site.url}}{{site.baseurl}}/security/api/users/patch-users/). To access OpenSearch programmatically, create a dedicated internal user or use another authentication method, such as [JSON Web Tokens]({{site.url}}{{site.baseurl}}/security/authentication-backends/jwt/).
+
+For more information, see pull request [#6783](https://github.com/opensearch-project/security/pull/6783).

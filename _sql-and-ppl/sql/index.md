@@ -16,7 +16,7 @@ SQL in OpenSearch bridges the gap between traditional relational database concep
 
 ## SQL and OpenSearch terminology
 
-Here’s how core SQL concepts map to OpenSearch:
+Here’s how core SQL concepts map to OpenSearch.
 
 SQL | OpenSearch
 :--- | :---

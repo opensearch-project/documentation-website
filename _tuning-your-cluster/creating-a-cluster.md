@@ -245,7 +245,7 @@ Shard allocation awareness attempts to separate primary and replica shards acros
 
 ### Forced awareness
 
-Another option is to require that primary and replica shards are never allocated to the same zone. This is called forced awareness.
+Another option is to keep the maximum number of shard copies per zone the same even when a zone is not available. This is called _forced awareness_. OpenSearch calculates this maximum using all zone values specified in the `force.zone.values` setting, including zones that have no available nodes.
 
 To configure forced awareness, specify all the possible values for your zone attributes:
 
@@ -259,7 +259,7 @@ PUT _cluster/settings
 }
 ```
 
-Now, if a data node fails, forced awareness doesn't allocate the replicas to a node in the same zone. Instead, the cluster enters a yellow state and only allocates the replicas when nodes in another zone come online.
+Now, if a zone fails, forced awareness doesn't allocate the missing replicas to the remaining zones. Instead, the cluster enters a yellow state and allocates the replicas only when nodes in the failed zone come back online.
 
 In our two-zone architecture, we can use allocation awareness if `opensearch-d1` and `opensearch-d2` are less than 50% utilized, so that each of them have the storage capacity to allocate replicas in the same zone.
 If that is not the case, and `opensearch-d1` and `opensearch-d2` do not have the capacity to contain all primary and replica shards, we can use forced awareness. This approach helps to make sure that, in the event of a failure, OpenSearch doesn't overload your last remaining zone and lock up your cluster due to lack of storage.

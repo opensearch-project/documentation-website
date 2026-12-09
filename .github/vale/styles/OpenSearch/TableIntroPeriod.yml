@@ -1,0 +1,49 @@
+extends: script
+message: "End the sentence that introduces a table with a period, not a colon or other punctuation."
+link: https://github.com/opensearch-project/documentation-website/blob/main/style-guide/WRITING_GUIDE.md#colons
+level: error
+scope: raw
+script: |
+  text := import("text")
+  matches := []
+
+  sep := text.re_compile(`^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$`)
+  prose := text.re_compile(`^([A-Za-z]|\x5B|` + "`" + `[^` + "`" + `])`)
+
+  lines := text.split(scope, "\n")
+  starts := []
+  pos := 0
+  for l in lines {
+    starts = append(starts, pos)
+    pos += len(l) + 1
+  }
+
+  incode := false
+  for i := 0; i < len(lines); i++ {
+    l := lines[i]
+    if text.has_prefix(text.trim_space(l), "```") {
+      incode = !incode
+      continue
+    }
+    if incode || i < 2 {
+      continue
+    }
+    if !text.contains(l, "-") || !text.contains(l, "|") || !text.contains(lines[i-1], "|") || !sep.match(l) {
+      continue
+    }
+    j := i - 2
+    if j >= 0 && text.trim_space(lines[j]) == "" {
+      j -= 1
+    }
+    if j < 0 {
+      continue
+    }
+    p := text.trim_right(lines[j], " \t\r")
+    if len(p) == 0 || !prose.match(p) {
+      continue
+    }
+    last := p[len(p)-1:]
+    if !text.contains(".|*>", last) && last != "\x7D" {
+      matches = append(matches, {begin: starts[j], end: starts[j] + len(p)})
+    }
+  }

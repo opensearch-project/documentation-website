@@ -21,22 +21,22 @@ OpenSearch supports the following types of local models:
 - Cross-encoder models
 - Question answering models
 
-Running local models on the CentOS 7 operating system is not supported. Moreover, not all local models can run on all hardware and operating systems.
+Running local models on the CentOS 7 operating system is not supported. Additionally, some local models can't run on all hardware and operating systems.
 {: .important}
 
 ## Preparing a model
 
-For all the models, you must provide a tokenizer JSON file within the model zip file.
+For all models, you must provide a tokenizer JSON file in the model zip file.
 
 For sparse encoding models, make sure your output format is `{"output":<sparse_vector>}` so that ML Commons can post-process the sparse vector.
 
-If you finetune a sparse model on your own dataset, you may also want to use your own sparse tokenizer model. It is preferable to provide your own [IDF](https://en.wikipedia.org/wiki/Tf%E2%80%93idf) JSON file in the tokenizer model zip file because this increases query performance when you use the tokenizer model in the query. Alternatively, you can use an OpenSearch-provided generic [IDF from MSMARCO](https://artifacts.opensearch.org/models/ml-models/amazon/neural-sparse/opensearch-neural-sparse-tokenizer-v1/1.0.0/torch_script/opensearch-neural-sparse-tokenizer-v1-1.0.0.zip). If the IDF file is not provided, the default weight of each token is set to 1, which may influence neural sparse search performance.  
+If you fine-tune a sparse model on your own dataset, you may also want to use your own sparse tokenizer model. It is preferable to provide your own [IDF](https://en.wikipedia.org/wiki/Tf%E2%80%93idf) JSON file in the tokenizer model zip file because this increases query performance when you use the tokenizer model in the query. Alternatively, you can use an OpenSearch-provided generic [IDF from MSMARCO](https://artifacts.opensearch.org/models/ml-models/amazon/neural-sparse/opensearch-neural-sparse-tokenizer-v1/1.0.0/torch_script/opensearch-neural-sparse-tokenizer-v1-1.0.0.zip). If the IDF file is not provided, the default weight of each token is set to 1, which may influence neural sparse search performance.  
 
 ### Model format
 
 To use a model in OpenSearch, you must export the model into a portable format. OpenSearch supports only the [TorchScript](https://pytorch.org/docs/stable/jit.html) and [ONNX](https://onnx.ai/) formats.
 
-You must save the model file as zip before uploading it to OpenSearch. To ensure that ML Commons can upload your model, compress your TorchScript file before uploading. For an example, download a TorchScript [model file](https://github.com/opensearch-project/ml-commons/blob/main/ml-algorithms/src/test/resources/org/opensearch/ml/engine/algorithms/text_embedding/all-MiniLM-L6-v2_torchscript_sentence-transformer.zip).
+You must compress the model file into a zip file before uploading it to OpenSearch. For an example, download a TorchScript [model file](https://github.com/opensearch-project/ml-commons/blob/main/ml-algorithms/src/test/resources/org/opensearch/ml/engine/algorithms/text_embedding/all-MiniLM-L6-v2_torchscript_sentence-transformer.zip).
 
 Additionally, you must calculate a SHA256 checksum for the model zip file that you'll need to provide when registering the model. For example, on UNIX, use the following command to obtain the checksum:
 
@@ -56,7 +56,7 @@ To upload a custom model to OpenSearch, you need to prepare it outside of your O
 
 This example uses a simple setup with no dedicated ML nodes and allows running a model on a non-ML node. 
 
-On clusters with dedicated ML nodes, specify `"only_run_on_ml_node": "true"` for improved performance. For more information, see [ML Commons cluster settings]({{site.url}}{{site.baseurl}}/ml-commons-plugin/cluster-settings/).
+On clusters with dedicated ML nodes, set `plugins.ml_commons.only_run_on_ml_node` to `true` for improved performance. For more information, see [ML Commons cluster settings]({{site.url}}{{site.baseurl}}/ml-commons-plugin/cluster-settings/).
 
 To ensure that this basic local setup works, specify the following cluster settings:
 
@@ -119,10 +119,9 @@ POST /_plugins/_ml/models/_register
   "name": "huggingface/sentence-transformers/msmarco-distilbert-base-tas-b",
   "version": "1.0.1",
   "model_group_id": "wlcnb4kBJ1eYAeTMHlV6",
-  "description": "This is a port of the DistilBert TAS-B Model to sentence-transformers model: It maps sentences & paragraphs to a 768 dimensional dense vector space and is optimized for the task of semantic search.",
+  "description": "This is a port of the DistilBert TAS-B Model to sentence-transformers model: It maps sentences and paragraphs to a 768 dimensional dense vector space and is optimized for the task of semantic search.",
   "function_name": "TEXT_EMBEDDING",
   "model_format": "TORCH_SCRIPT",
-  "model_content_size_in_bytes": 266352827,
   "model_content_hash_value": "acdc81b652b83121f914c5912ae27c0fca8fabf270e6f191ace6979a19830413",
   "model_config": {
     "model_type": "distilbert",
@@ -130,7 +129,6 @@ POST /_plugins/_ml/models/_register
     "framework_type": "sentence_transformers",
     "all_config": """{"_name_or_path":"old_models/msmarco-distilbert-base-tas-b/0_Transformer","activation":"gelu","architectures":["DistilBertModel"],"attention_dropout":0.1,"dim":768,"dropout":0.1,"hidden_dim":3072,"initializer_range":0.02,"max_position_embeddings":512,"model_type":"distilbert","n_heads":12,"n_layers":6,"pad_token_id":0,"qa_dropout":0.1,"seq_classif_dropout":0.2,"sinusoidal_pos_embds":false,"tie_weights_":true,"transformers_version":"4.7.0","vocab_size":30522}"""
   },
-  "created_time": 1676073973126,
   "url": "https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/msmarco-distilbert-base-tas-b/1.0.1/torch_script/sentence-transformers_msmarco-distilbert-base-tas-b-1.0.1-torch_script.zip"
 }
 ```
@@ -145,7 +143,7 @@ OpenSearch returns the task ID of the register operation:
 }
 ```
 
-To check the status of the operation, provide the task ID to the [Get task]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/tasks-apis/get-task/):
+To check the status of the operation, provide the task ID to the [Get ML Task API]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/tasks-apis/get-task/):
 
 ```json
 GET /_plugins/_ml/tasks/cVeMb4kBJ1eYAeTMFFgj
@@ -169,11 +167,11 @@ When the operation is complete, the state changes to `COMPLETED`:
 }
 ```
 
-Take note of the returned `model_id` because you’ll need it to deploy the model.
+Take note of the returned `model_id` because you'll need it to deploy the model.
 
 ## Step 3: Deploy the model
 
-The deploy operation reads the model's chunks from the model index and then creates an instance of the model to load into memory. The bigger the model, the more chunks the model is split into and longer it takes for the model to load into memory.
+The deploy operation reads the model's chunks from the model index and then creates an instance of the model to load into memory. The bigger the model, the more chunks the model is split into and the longer it takes for the model to load into memory.
 
 To deploy the registered model, provide its model ID from step 2 in the following request:
 
@@ -264,7 +262,7 @@ The response contains text embeddings for the provided sentence:
 For a sparse encoding model, send the following request:
 
 ```json
-POST /_plugins/_ml/_predict/sparse_encoding/cleMb4kBJ1eYAeTMFFg4
+POST /_plugins/_ml/_predict/sparse_encoding/XEa4PaIBplciwjEngggO
 {
   "text_docs":[ "today is sunny"]
 }
@@ -283,11 +281,11 @@ The response contains the tokens and weights:
           "dataAsMap": {
             "response": [
               {
-                "saturday": 0.48336542,
-                "week": 0.1034762,
-                "mood": 0.09698499,
-                "sunshine": 0.5738209,
-                "bright": 0.1756877,
+                "today": 1.2532355,
+                "weather": 1.0960753,
+                "sunny": 1.0575787,
+                "this": 0.9282263,
+                "sunshine": 0.835346,
                 ...
               }
             ]
@@ -317,7 +315,7 @@ POST /_plugins/_ml/models/_register
     "function_name": "QUESTION_ANSWERING",
     "description": "test model",
     "model_format": "TORCH_SCRIPT",
-    "model_group_id": "lN4AP40BKolAMNtR4KJ5",
+    "model_group_id": "wlcnb4kBJ1eYAeTMHlV6",
     "model_content_hash_value": "e837c8fc05fd58a6e2e8383b319257f9c3859dfb3edc89b26badfaf8a4405ff6",
     "model_config": { 
         "model_type": "bert",
@@ -331,11 +329,11 @@ POST /_plugins/_ml/models/_register
 Then send a request to deploy the model:
 
 ```json
-POST _plugins/_ml/models/{model_id}/_deploy
+POST /_plugins/_ml/models/{model_id}/_deploy
 ```
 {% include copy-curl.html %}
 
-To test a question answering model, send the following request. It requires a `question` and the relevant `context` from which the answer will be generated:
+To test a question answering model, send the following request. It requires a `question` and the relevant `context` from which the model extracts the answer:
 
 ```json
 POST /_plugins/_ml/_predict/question_answering/{model_id}

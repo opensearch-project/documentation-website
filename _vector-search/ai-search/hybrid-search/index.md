@@ -28,7 +28,7 @@ To compare both approaches on your own data and judgment lists, see [Optimizing 
 
 ## Search pipeline and fusion mode
 
-You can configure either approach in one of the following places:
+A hybrid query must specify how to normalize and combine the query clause scores. You can configure either approach in one of the following places:
 
 - A [search pipeline]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/index/) containing a [normalization processor]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/normalization-processor/) for score-based combination or a [score ranker processor]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/score-ranker-processor/) for rank-based combination. The pipeline applies the same configuration to every request that uses it.
 - The `hybrid` query itself, by adding a `fusion` object. This method, called fusion mode, supports the same techniques and does not require a search pipeline. For more information, see [Fusion mode]({{site.url}}{{site.baseurl}}/vector-search/ai-search/hybrid-search/fusion-mode/).
@@ -76,9 +76,9 @@ To configure hybrid search, follow these steps:
 
 ### Step 1: Create an ingest pipeline
 
-To generate vector embeddings, you need to create an [ingest pipeline]({{site.url}}{{site.baseurl}}/api-reference/ingest-apis/index/) that contains a [`text_embedding` processor]({{site.url}}{{site.baseurl}}/api-reference/ingest-apis/processors/text-embedding/), which will convert the text in a document field to vector embeddings. The processor's `field_map` determines the input fields from which to generate vector embeddings and the output fields in which to store the embeddings.
+To generate vector embeddings, create an [ingest pipeline]({{site.url}}{{site.baseurl}}/api-reference/ingest-apis/index/) that contains a [`text_embedding` processor]({{site.url}}{{site.baseurl}}/api-reference/ingest-apis/processors/text-embedding/), which converts the text in a document field to vector embeddings. The processor's `field_map` determines the input fields from which to generate vector embeddings and the output fields in which to store the embeddings.
 
-The following example request creates an ingest pipeline that converts the text from `passage_text` to text embeddings and stores the embeddings in `passage_embedding`:
+The following example request creates an ingest pipeline that converts the text from `passage_text` to text embeddings and stores the embeddings in `passage_embedding`. Replace the model ID with the ID of your text embedding model:
 
 ```json
 PUT /_ingest/pipeline/nlp-ingest-pipeline
@@ -100,9 +100,9 @@ PUT /_ingest/pipeline/nlp-ingest-pipeline
 
 ### Step 2: Create an index for ingestion
 
-In order to use the text embedding processor defined in your pipeline, create a vector index, adding the pipeline created in the previous step as the default pipeline. Ensure that the fields defined in the `field_map` are mapped as correct types. Continuing with the example, the `passage_embedding` field must be mapped as a k-NN vector with a dimension that matches the model dimension. Similarly, the `passage_text` field should be mapped as `text`.
+To use the text embedding processor defined in your pipeline, create a vector index and set the pipeline created in the previous step as the default ingest pipeline. Map the fields defined in the `field_map` as the correct types. In this example, map the `passage_embedding` field as a `knn_vector` with a `dimension` that matches the model's embedding dimension, and map the `passage_text` field as `text`.
 
-The following example request creates a vector index that is set up with a default ingest pipeline:
+The following example request creates a vector index that uses the ingest pipeline as its default pipeline. The `dimension` is `768`, which matches the `huggingface/sentence-transformers/msmarco-distilbert-base-tas-b` model:
 
 ```json
 PUT /my-nlp-index
@@ -135,12 +135,11 @@ PUT /my-nlp-index
 ```
 {% include copy-curl.html %}
 
-For more information about creating a vector index and using supported methods, see [Creating a vector index]({{site.url}}{{site.baseurl}}/search-plugins/knn/knn-index/).
-
+For more information about creating a vector index and using supported methods, see [Creating a vector index]({{site.url}}{{site.baseurl}}/vector-search/creating-vector-index/).
 
 ### Step 3: Configure a search pipeline
 
-To configure a search pipeline with a [`normalization-processor`]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/normalization-processor/), use the following request. The normalization technique in the processor is set to `min_max`, and the combination technique is set to `arithmetic_mean`. The `weights` array specifies the weights assigned to each query clause as decimal percentages:
+To configure a search pipeline containing a [normalization processor]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/normalization-processor/), send the following request. The processor normalizes the scores using the `min_max` technique and combines them using the `arithmetic_mean` technique. The `weights` array assigns a weight to each query clause, in the order in which the clauses appear in the `hybrid` query. The weights must sum to `1.0`:
 
 ```json
 PUT /_search/pipeline/nlp-search-pipeline
@@ -196,17 +195,15 @@ Before the document is ingested into the index, the ingest pipeline runs the `te
 
 ### Step 5: Search the index using hybrid search
 
-To perform hybrid search on your index, use the [`hybrid` query]({{site.url}}{{site.baseurl}}/query-dsl/compound/hybrid/), which combines the results of keyword and semantic search.
+To run hybrid search on your index, use a [`hybrid` query]({{site.url}}{{site.baseurl}}/query-dsl/compound/hybrid/), which combines the results of keyword and semantic search.
 
-#### Example: Combining a neural query and a match query
-
-The following example request combines two query clauses---a `neural` query and a `match` query. It specifies the search pipeline created in the previous step as a query parameter:
+The following example request combines a `match` query and a `neural` query. It specifies the search pipeline created in Step 3 in the `search_pipeline` query parameter:
 
 ```json
 GET /my-nlp-index/_search?search_pipeline=nlp-search-pipeline
 {
   "_source": {
-    "exclude": [
+    "excludes": [
       "passage_embedding"
     ]
   },
@@ -236,13 +233,11 @@ GET /my-nlp-index/_search?search_pipeline=nlp-search-pipeline
 ```
 {% include copy-curl.html %}
 
-Alternatively, you can set a default search pipeline for the `my-nlp-index` index. For more information, see [Default search pipeline]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/using-search-pipeline/#default-search-pipeline).
-
 The response contains the matching documents:
 
 ```json
 {
-  "took" : 32,
+  "took" : 154,
   "timed_out" : false,
   "_shards" : {
     "total" : 1,
@@ -280,33 +275,33 @@ The response contains the matching documents:
 }
 ```
 
-#### Example: Combining a match query and a term query
+You can also set the search pipeline as the default search pipeline for the `my-nlp-index` index. For more information, see [Default search pipeline]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/using-search-pipeline/#default-search-pipeline).
 
-The following example request combines two query clauses---a `match` query and a `term` query. It specifies the search pipeline created in the previous step as a query parameter:
+The query clauses of a hybrid query do not have to include a semantic query. The following example request combines a `match` query and a `term` query and uses the same search pipeline:
 
 ```json
 GET /my-nlp-index/_search?search_pipeline=nlp-search-pipeline
 {
   "_source": {
-    "exclude": [
+    "excludes": [
       "passage_embedding"
     ]
   },
   "query": {
     "hybrid": {
       "queries": [
-           {
-             "match":{
-                 "passage_text": "hello"
-              }
-           },
-           {
-             "term":{
-              "passage_text":{
-                 "value":"planet"
-              }
-             }
-           }
+        {
+          "match": {
+            "passage_text": "hello"
+          }
+        },
+        {
+          "term": {
+            "passage_text": {
+              "value": "planet"
+            }
+          }
+        }
       ]
     }
   }
@@ -318,54 +313,54 @@ The response contains the matching documents:
 
 ```json
 {
-    "took": 3,
-    "timed_out": false,
-    "_shards": {
-        "total": 1,
-        "successful": 1,
-        "skipped": 0,
-        "failed": 0
+  "took" : 5,
+  "timed_out" : false,
+  "_shards" : {
+    "total" : 1,
+    "successful" : 1,
+    "skipped" : 0,
+    "failed" : 0
+  },
+  "hits" : {
+    "total" : {
+      "value" : 2,
+      "relation" : "eq"
     },
-    "hits": {
-        "total": {
-            "value": 2,
-            "relation": "eq"
-        },
-        "max_score": 0.7,
-        "hits": [
-            {
-                "_index": "my-nlp-index",
-                "_id": "2",
-                "_score": 0.7,
-                "_source": {
-                    "id": "s2",
-                    "passage_text": "Hi planet"
-                }
-            },
-            {
-                "_index": "my-nlp-index",
-                "_id": "1",
-                "_score": 0.3,
-                "_source": {
-                    "id": "s1",
-                    "passage_text": "Hello world"
-                }
-            }
-        ]
-    }
+    "max_score" : 0.7,
+    "hits" : [
+      {
+        "_index" : "my-nlp-index",
+        "_id" : "2",
+        "_score" : 0.7,
+        "_source" : {
+          "passage_text" : "Hi planet",
+          "id" : "s2"
+        }
+      },
+      {
+        "_index" : "my-nlp-index",
+        "_id" : "1",
+        "_score" : 0.3,
+        "_source" : {
+          "passage_text" : "Hello world",
+          "id" : "s1"
+        }
+      }
+    ]
+  }
 }
 ```
 
-To create the ingest pipeline, index, and search pipeline in one step, you can use the [hybrid search workflow template]({{site.url}}{{site.baseurl}}/vector-search/ai-search/workflows/workflow-templates/#hybrid-search).
+To create the ingest pipeline, index, and search pipeline in one step, use the [hybrid search workflow template]({{site.url}}{{site.baseurl}}/vector-search/ai-search/workflows/workflow-templates/#hybrid-search).
 {: .tip}
 
 ## Filtering data
 
-Hybrid search supports two approaches to filtering:
+Hybrid search supports the following filtering approaches:
 
-- **Pre-filtering** removes documents before they are scored. To use pre-filtering, add a top-level `filter` to the `hybrid` query. This is the most common approach for filtering hybrid search results. For more information, see [Hybrid search with pre-filtering]({{site.url}}{{site.baseurl}}/vector-search/ai-search/hybrid-search/pre-filtering/)
-- **Post-filtering** removes documents after all scoring is complete. To use post-filtering, add a `post_filter` to the search request. Use this approach for faceted search with aggregations when you want the facets to reflect the unfiltered query while filtering only the displayed hits. For more information, see [Hybrid search with post-filtering]({{site.url}}{{site.baseurl}}/vector-search/ai-search/hybrid-search/post-filtering/).
+- Pre-filtering removes documents before they are scored. To use pre-filtering, add a top-level `filter` to the `hybrid` query. This is the most common approach for filtering hybrid search results. For more information, see [Hybrid search with pre-filtering]({{site.url}}{{site.baseurl}}/vector-search/ai-search/hybrid-search/pre-filtering/).
+- Post-filtering removes documents after all scoring is complete. To use post-filtering, add a `post_filter` to the search request. Use this approach for faceted search with aggregations when you want the facets to reflect the unfiltered query while filtering only the displayed hits. For more information, see [Hybrid search with post-filtering]({{site.url}}{{site.baseurl}}/vector-search/ai-search/hybrid-search/post-filtering/).
 
 ## Next steps
 
-- Explore our [tutorials]({{site.url}}{{site.baseurl}}/vector-search/tutorials/) to learn how to build AI search applications. 
+- To learn how to build AI search applications, see the [vector search tutorials]({{site.url}}{{site.baseurl}}/tutorials/vector-search/). 

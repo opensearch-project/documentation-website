@@ -15,39 +15,26 @@ redirect_from:
 
 Agentic search lets you ask questions in natural language and have OpenSearch plan and execute the retrieval automatically. A preconfigured agent reads the question, plans the search, and returns relevant results.
 
-You can configure agentic search using the API or OpenSearch Dashboards. This guide describes configuring agentic search using the API. To learn how to configure it in OpenSearch Dashboards, see [Building Agentic Search Flows]({{site.url}}{{site.baseurl}}/vector-search/ai-search/workflows/building-agentic-search-flows/).
+You can configure agentic search using the API or OpenSearch Dashboards. This guide describes configuring agentic search using the API. To learn how to configure it in OpenSearch Dashboards, see [Configuring agentic search]({{site.url}}{{site.baseurl}}/vector-search/ai-search/workflows/building-agentic-search-flows/).
 
 ## Agent types
 
-Agentic search supports two types of agents, each optimized for different use cases.
+Agentic search supports the following agent types.
 
-### Conversational agents
+Agent type | Tools | Conversation memory | Use when
+:--- | :--- | :--- | :---
+`conversational` | The `QueryPlanningTool` and other tools, such as tools for index discovery, index mapping retrieval, and external data access | Supported. To continue a conversation, provide a memory ID in the next query. | You need multi-step reasoning, automatic index selection, conversation context, or detailed reasoning traces for complex or ambiguous questions.
+`flow` | The `QueryPlanningTool` only | Not supported | You need lower latency and cost, the questions are straightforward, and you specify the target index in the request.
 
-Conversational agents provide the most flexible and powerful agentic search experience. They support multiple tools, conversation memory, and detailed reasoning traces. Use conversational agents when you need:
-
-- **Multi-tool workflows**: Automatic index discovery, schema analysis, and external data integration.
-- **Conversation memory**: The ability to continue conversations across multiple queries using memory IDs.
-- **Complex reasoning**: Detailed step-by-step reasoning traces and tool orchestration.
-- **Highest query quality**: Maximum flexibility for handling complex or ambiguous queries.
-
-### Flow agents
-
-Flow agents offer a streamlined alternative focused solely on query planning. They provide faster response times and lower costs by using only the `QueryPlanningTool`. Use flow agents when you need:
-
-- **Low latency**: Faster query processing with fewer large language model (LLM) calls.
-- **Cost efficiency**: Reduced computational overhead and API costs.
-- **Simple queries**: Straightforward search requirements without complex reasoning.
-- **Known indexes**: When you can specify target indexes directly in requests.
-
-The following tutorial uses a conversational agent. To learn about flow agents, see [Using flow agents for agentic search]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/flow-agent/).
+Flow agents make fewer large language model (LLM) calls, so they respond faster and cost less to run. The following tutorial uses a conversational agent. To learn about flow agents, see [Using flow agents for agentic search]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/flow-agent/).
 
 ## Prerequisite
 
-Before using agentic search, you must configure an agent with the [`QueryPlanningTool`]({{site.url}}{{site.baseurl}}/ml-commons-plugin/agents-tools/tools/query-planning-tool/).
+Agentic search requires an agent configured with the [`QueryPlanningTool`]({{site.url}}{{site.baseurl}}/ml-commons-plugin/agents-tools/tools/query-planning-tool/). The following steps create this agent.
 
-## Step 1: Create an index for ingestion
+## Step 1: Create an index
 
-Create an index for ingestion:
+Create an index for the documents that you want to search:
 
 ```json
 PUT /iris-index
@@ -83,7 +70,7 @@ PUT /iris-index
 
 ## Step 2: Ingest documents into the index
 
-To ingest documents into the index created in the previous step, send the following requests:
+To ingest documents into the index created in the previous step, send the following request:
 
 ```json
 POST _bulk
@@ -96,7 +83,9 @@ POST _bulk
 
 ## Step 3: Create a model for the agent and QueryPlanningTool
 
-Register a single model that will be used by both the conversational agent and the `QueryPlanningTool`. This model analyzes natural language questions, coordinates tool usage, and generates the OpenSearch query domain-specific language (DSL). For available model options, see [Model configurations]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/agent-customization/#model-configuration):
+Register a model for both the conversational agent and the `QueryPlanningTool`. This model analyzes natural language questions, coordinates tool usage, and generates OpenSearch query domain-specific language (DSL). For other model configurations, see [Model configuration]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/agent-customization/#model-configuration).
+
+The following request registers an OpenAI GPT-5 model:
 
 ```json
 POST /_plugins/_ml/models/_register
@@ -113,7 +102,7 @@ POST /_plugins/_ml/models/_register
             "model": "gpt-5"
         },
         "credential": {
-            "openAI_key": "<OPEN AI KEY>"    
+            "openAI_key": "<OPENAI_API_KEY>"
         },
         "actions": [
             {
@@ -131,13 +120,23 @@ POST /_plugins/_ml/models/_register
 ```
 {% include copy-curl.html %}
 
+The response contains the model ID:
+
+```json
+{
+  "task_id": "2g_FPKIB_goH4sf39bgS",
+  "status": "CREATED",
+  "model_id": "2w_FPKIB_goH4sf39rg5"
+}
+```
+
 ## Step 4: Create an agent
 
-Create a `conversational` agent with the `QueryPlannerTool` (required). You can add other tools as needed. 
+Create a `conversational` agent containing the `QueryPlanningTool`, which is required. You can add other tools as needed. The agent can use either a conversation index memory or an agentic memory.
 
 ### Create an agent with a conversation index memory
 
-The following example creates a `conversational` agent that uses a `conversation_index` memory:
+The following request creates a `conversational` agent that uses a `conversation_index` memory:
 
 ```json
 POST /_plugins/_ml/agents/_register
@@ -146,10 +145,9 @@ POST /_plugins/_ml/agents/_register
   "type": "conversational",
   "description": "Use this for Agentic Search",
   "llm": {
-    "model_id": <Model ID from Step 3>,
+    "model_id": "<model ID from step 3>",
     "parameters": {
-      "max_iteration": 15,
-      "embedding_model_id": "<Provide if you want to use semantic search>"
+      "max_iteration": 15
     }
   },
   "memory": {
@@ -170,7 +168,7 @@ POST /_plugins/_ml/agents/_register
 
 ### Create an agent with an agentic memory
 
-To save memories and interactions, you can configure your agent to use [agentic memory]({{site.url}}{{site.baseurl}}/ml-commons-plugin/agentic-memory/). For more information, see [Using agentic memory]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/agentic-memory/). The following example creates a `conversational` agent that uses an `agentic_memory` memory: 
+To save memories and interactions in a memory container, configure your agent to use [agentic memory]({{site.url}}{{site.baseurl}}/ml-commons-plugin/agentic-memory/). The following request creates a `conversational` agent that uses an `agentic_memory` memory. Provide the ID of an existing memory container:
 
 ```json
 POST /_plugins/_ml/agents/_register
@@ -179,15 +177,14 @@ POST /_plugins/_ml/agents/_register
   "type": "conversational",
   "description": "Use this for Agentic Search",
   "llm": {
-    "model_id": <Model ID from Step 3>,
+    "model_id": "<model ID from step 3>",
     "parameters": {
-      "max_iteration": 15,
-      "embedding_model_id": "<Provide if you want to use semantic search>"
+      "max_iteration": 15
     }
   },
   "memory": {
     "type": "agentic_memory",
-    "memory_container_id": <Memory Container ID>
+    "memory_container_id": "<memory container ID>"
   },
   "parameters": {
     "_llm_interface": "openai/v1/chat/completions"
@@ -202,9 +199,19 @@ POST /_plugins/_ml/agents/_register
 ```
 {% include copy-curl.html %}
 
+For more information, see [Using agentic memory]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/agentic-memory/).
+
+Both requests return the agent ID:
+
+```json
+{
+  "agent_id": "4w_GPKIB_goH4sf3LLiV"
+}
+```
+
 ## Step 5: Create a search pipeline
 
-Create a search pipeline with an agentic query translator search request processor and pass the agent ID created in the previous step:
+Create a search pipeline containing an [`agentic_query_translator`]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/agentic-query-translator-processor/) search request processor and provide the agent ID from the previous step. The `embedding_model_id` parameter is optional. Provide it if you want the agent to generate semantic (`neural`) queries:
 
 ```json
 PUT _search/pipeline/agentic-pipeline
@@ -212,7 +219,8 @@ PUT _search/pipeline/agentic-pipeline
   "request_processors": [
     {
       "agentic_query_translator": {
-        "agent_id": "<Agent ID from Step 4>"
+        "agent_id": "<Agent ID from Step 4>",
+        "embedding_model_id": "<embedding model ID for semantic search>"
       }
     }
   ]
@@ -220,9 +228,11 @@ PUT _search/pipeline/agentic-pipeline
 ```
 {% include copy-curl.html %}
 
+For more information, see [Configuring agents for semantic search]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/neural-search/).
+
 ## Step 6: Search the index
 
-To perform agentic search, use an `agentic` query. The `query_text` parameter contains the natural language question, and the `query_fields` parameter lists the fields that the agent should consider when generating the search query:
+To perform agentic search, use an [`agentic` query]({{site.url}}{{site.baseurl}}/query-dsl/specialized/agentic/). The `query_text` parameter contains the natural language question (up to 1,000 characters). The optional `query_fields` parameter lists up to 25 fields that the agent should consider when generating the search query:
 
 ```json
 GET iris-index/_search?search_pipeline=agentic-pipeline
@@ -237,7 +247,9 @@ GET iris-index/_search?search_pipeline=agentic-pipeline
 ```
 {% include copy-curl.html %}
 
-The agentic search request executes the agent with the `QueryPlanningTool` and sends the natural language question, along with the index mapping and a default prompt, to an LLM to generate a DSL query. The returned DSL query is then executed as a search request in OpenSearch:
+The search pipeline runs the agent, which uses the `QueryPlanningTool` to send the natural language question, the index mapping, and a default prompt to the LLM. The LLM generates a query in query DSL, and OpenSearch runs this query on the index. The `agentic` query must be the top-level query, and you cannot combine it with aggregations, sorting, highlighting, post filters, suggesters, rescoring, or field collapsing in the same request.
+
+The response contains the matching documents:
 
 ```json
 "hits": {
@@ -277,26 +289,26 @@ The agentic search request executes the agent with the `QueryPlanningTool` and s
 
 ## Advanced configurations
 
-After setting up basic agentic search, you can enhance your implementation with these advanced features:
+After you configure basic agentic search, you can add the following features:
 
-- [Configure agentic search agents]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/agent-customization/) -- Learn how to configure your agentic search agent with different models, tools, and configurations.
+- [Configure agentic search agents]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/agent-customization/): Configure your agent with different models, tools, and prompts.
 
-- [Use flow agents]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/flow-agent/) -- Use streamlined flow agents for faster, more cost-effective query planning when you don't need conversation memory or complex tool orchestration.
+- [Use flow agents]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/flow-agent/): Use flow agents for faster, lower-cost query planning when you don't need conversation memory or multiple tools.
 
-- [Configure semantic search]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/neural-search/) -- Configure agents to automatically choose between keyword and semantic vector searches based on user intent, providing more relevant results for conceptual questions.
+- [Configure semantic search]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/neural-search/): Configure agents to choose between keyword and semantic search based on the question.
 
-- [Use search templates as examples]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/search-templates/) -- Add predefined search templates to handle complex query patterns that would be challenging for LLMs to generate consistently, ensuring predictable query structure and improved reliability.
+- [Use search templates as examples]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/search-templates/): Provide search templates that the LLM uses as examples for query patterns that are difficult to generate consistently.
 
-- [Fill search templates]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/agentic-search-templates/index/) -- Have the LLM fill the parameters of registered search templates instead of writing the full query, in either OpenSearch or the OpenSearch Agent Server.
+- [Fill search templates]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/agentic-search-templates/index/): Have the LLM fill the parameters of registered search templates in OpenSearch or the OpenSearch Agent Server.
 
-- [Connect external MCP servers]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/mcp-server/) -- Extend agentic search with external tools and data sources through Model Context Protocol (MCP) servers for enhanced functionality and real-time information access.
+- [Connect external MCP servers]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/mcp-server/): Provide the agent with access to external tools and data sources through Model Context Protocol (MCP) servers.
 
-- [Build agentic search flows]({{site.url}}{{site.baseurl}}/vector-search/ai-search/workflows/building-agentic-search-flows/) -- Configure agents and execute agentic search using AI search flows in OpenSearch Dashboards. 
+- [Build agentic search flows]({{site.url}}{{site.baseurl}}/vector-search/ai-search/workflows/building-agentic-search-flows/): Configure agents and run agentic search using AI search flows in OpenSearch Dashboards.
 
-- [Rerank agentic search results]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/rerank-agentic-search-results/) -- Add a rerank search response processor to your agentic search pipeline to further rerank search results.
+- [Rerank agentic search results]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/rerank-agentic-search-results/): Add a rerank search response processor to your agentic search pipeline.
 
-- [Use agentic memory]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/agentic-memory/) -- Configure agentic search to save memories and interactions using memory containers, enabling persistent context across conversations.
+- [Use agentic memory]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/agentic-memory/): Save memories and interactions in memory containers to keep context across conversations.
 
 ## Next steps
 
-- [Inspecting agentic search and continuing conversations]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/agent-converse/) -- Inspect agent behavior, view generated DSL, and continue conversations using a memory ID.
+- [Inspecting agentic search and continuing conversations]({{site.url}}{{site.baseurl}}/vector-search/ai-search/agentic-search/agent-converse/): View the agent's reasoning steps and generated query DSL and continue conversations using a memory ID.

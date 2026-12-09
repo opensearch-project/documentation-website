@@ -14,24 +14,24 @@ OpenSearch provides a variety of open-source pretrained models that can assist w
 
 ## Supported pretrained models
 
-OpenSearch supports the following models, categorized by type. Text embedding models are sourced from [Hugging Face](https://huggingface.co/). Sparse encoding models are trained by OpenSearch. Although models with the same type will have similar use cases, each model has a different model size and will perform differently depending on your cluster setup. For a performance comparison of some pretrained models, see the [SBERT documentation](https://www.sbert.net/docs/sentence_transformer/pretrained_models.html#original-models).
+OpenSearch supports the following models, categorized by type. Sentence transformer models are sourced from [Hugging Face](https://huggingface.co/). Dense embedding and sparse encoding models are trained by OpenSearch. Models of the same type have similar use cases, but each model has a different size and performs differently depending on your cluster setup. For a performance comparison of some pretrained models, see the [SBERT documentation](https://www.sbert.net/docs/sentence_transformer/pretrained_models.html#original-models).
 
-Running local models on the CentOS 7 operating system is not supported. Moreover, not all local models can run on all hardware and operating systems.
+Running local models on the CentOS 7 operating system is not supported. Additionally, some local models can't run on all hardware and operating systems.
 {: .important}
 
 ### Sentence transformers
 
-Sentence transformer models map sentences and paragraphs across a dimensional dense vector space. The number of vectors depends on the type of model. You can use these models for use cases such as clustering or semantic search.
+Sentence transformer models map sentences and paragraphs to a dense vector space. The number of vector dimensions depends on the model. You can use these models for use cases such as clustering or semantic search.
 
 The following table provides a list of sentence transformer models and artifact links you can use to download them. Note that you must prefix the model name with `huggingface/`, as shown in the **Model name** column.
 
-**Token limits and truncation**: Text embedding models have maximum token limits (typically 512 tokens for BERT-based models). When a document exceeds this limit, the model automatically truncates the text, and the truncated content is not represented in the embeddings. This can significantly impact search relevance because documents may not be returned in search results if the relevant content was truncated. To avoid this issue, split long documents into smaller chunks before generating embeddings. 
+Each text embedding model accepts a maximum number of tokens, which is set in the model's tokenizer configuration. For example, `all-MiniLM-L6-v2` accepts up to 128 tokens. Models that support auto-truncation truncate longer text, and the truncated content is not represented in the embedding. If the relevant content of a document is truncated, the document may not be returned in search results. To avoid this issue, split long documents into smaller chunks before generating embeddings. For more information, see [Text chunking]({{site.url}}{{site.baseurl}}/vector-search/ingesting-data/text-chunking/).
 {: .warning}
 
 | Model name | Version | Vector dimensions | Auto-truncation | TorchScript artifact | ONNX artifact |
 |:---|:---|:---|:---|:---|:---|
 | `huggingface/sentence-transformers/all-distilroberta-v1` | 1.0.2 | 768-dimensional dense vector space. | Yes | - [model_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/all-distilroberta-v1/1.0.2/torch_script/sentence-transformers_all-distilroberta-v1-1.0.2-torch_script.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/all-distilroberta-v1/1.0.2/torch_script/config.json) | - [model_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/all-distilroberta-v1/1.0.2/onnx/sentence-transformers_all-distilroberta-v1-1.0.2-onnx.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/all-distilroberta-v1/1.0.2/onnx/config.json) |
-| `huggingface/sentence-transformers/all-MiniLM-L6-v2` | 1.0.2 | 384-dimensional dense vector space.  | Yes | - [model_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/all-MiniLM-L6-v2/1.0.2/torch_script/sentence-transformers_all-MiniLM-L6-v2-1.0.2-torch_script.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/all-MiniLM-L6-v2/1.0.2/torch_script/config.json) | - [model_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/all-MiniLM-L6-v2/1.0.2/onnx/sentence-transformers_all-MiniLM-L6-v2-1.0.2-onnx.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/all-MiniLM-L6-v2/1.0.2/onnx/config.json) |
+| `huggingface/sentence-transformers/all-MiniLM-L6-v2` | 1.0.2 | 384-dimensional dense vector space. | Yes | - [model_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/all-MiniLM-L6-v2/1.0.2/torch_script/sentence-transformers_all-MiniLM-L6-v2-1.0.2-torch_script.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/all-MiniLM-L6-v2/1.0.2/torch_script/config.json) | - [model_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/all-MiniLM-L6-v2/1.0.2/onnx/sentence-transformers_all-MiniLM-L6-v2-1.0.2-onnx.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/all-MiniLM-L6-v2/1.0.2/onnx/config.json) |
 | `huggingface/sentence-transformers/all-MiniLM-L12-v2` | 1.0.2 | 384-dimensional dense vector space. | Yes | - [model_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/all-MiniLM-L12-v2/1.0.2/torch_script/sentence-transformers_all-MiniLM-L12-v2-1.0.2-torch_script.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/all-MiniLM-L12-v2/1.0.2/torch_script/config.json) | - [model_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/all-MiniLM-L12-v2/1.0.2/onnx/sentence-transformers_all-MiniLM-L12-v2-1.0.2-onnx.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/all-MiniLM-L12-v2/1.0.2/onnx/config.json) |
 | `huggingface/sentence-transformers/all-mpnet-base-v2` | 1.0.2 | 768-dimensional dense vector space. | Yes | - [model_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/all-mpnet-base-v2/1.0.2/torch_script/sentence-transformers_all-mpnet-base-v2-1.0.2-torch_script.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/all-mpnet-base-v2/1.0.2/torch_script/config.json) | - [model_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/all-mpnet-base-v2/1.0.2/onnx/sentence-transformers_all-mpnet-base-v2-1.0.2-onnx.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/all-mpnet-base-v2/1.0.2/onnx/config.json) |
 | `huggingface/sentence-transformers/msmarco-distilbert-base-tas-b` | 1.0.3 | 768-dimensional dense vector space. Optimized for semantic search. | Yes | - [model_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/msmarco-distilbert-base-tas-b/1.0.3/torch_script/sentence-transformers_msmarco-distilbert-base-tas-b-1.0.3-torch_script.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/msmarco-distilbert-base-tas-b/1.0.3/torch_script/config.json) | - [model_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/msmarco-distilbert-base-tas-b/1.0.3/onnx/sentence-transformers_msmarco-distilbert-base-tas-b-1.0.3-onnx.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/msmarco-distilbert-base-tas-b/1.0.3/onnx/config.json) |
@@ -42,12 +42,26 @@ The following table provides a list of sentence transformer models and artifact 
 | `huggingface/sentence-transformers/paraphrase-mpnet-base-v2` | 1.0.1 | 768-dimensional dense vector space. | Yes | - [model_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/paraphrase-mpnet-base-v2/1.0.1/torch_script/sentence-transformers_paraphrase-mpnet-base-v2-1.0.1-torch_script.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/paraphrase-mpnet-base-v2/1.0.1/torch_script/config.json) | - [model_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/paraphrase-mpnet-base-v2/1.0.1/onnx/sentence-transformers_paraphrase-mpnet-base-v2-1.0.1-onnx.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/paraphrase-mpnet-base-v2/1.0.1/onnx/config.json) |
 | `huggingface/sentence-transformers/distiluse-base-multilingual-cased-v1` | 1.0.2 | 512-dimensional dense vector space. | Yes | - [model_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/distiluse-base-multilingual-cased-v1/1.0.2/torch_script/sentence-transformers_distiluse-base-multilingual-cased-v1-1.0.2-torch_script.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/huggingface/sentence-transformers/distiluse-base-multilingual-cased-v1/1.0.2/torch_script/config.json) | Not available |
 
+### Dense embedding models
+
+OpenSearch provides the `amazon/neural-embed/opensearch-neural-embed-v1` dense embedding model, which converts text into dense vectors for semantic search. The model is asymmetric, so it embeds queries and documents differently. The model configuration contains a `query_prefix` instruction that OpenSearch automatically adds to query text. When you use the model in a [text embedding processor]({{site.url}}{{site.baseurl}}/ingest-pipelines/processors/text-embedding/) and a [`neural` query]({{site.url}}{{site.baseurl}}/query-dsl/specialized/neural/), OpenSearch adds the prefix to queries only, so no additional configuration is required. When you call the [Predict API]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/train-predict/predict/) directly, you must set the `content_type` parameter to `query` or `passage`. For more information, see [Text embedding model](#text-embedding-model) and [Semantic search using an asymmetric embedding model]({{site.url}}{{site.baseurl}}/tutorials/vector-search/semantic-search/semantic-search-asymmetric/).
+
+The model truncates text longer than 512 tokens. To avoid losing content, split long documents into smaller chunks before generating embeddings. For more information, see [Text chunking]({{site.url}}{{site.baseurl}}/vector-search/ingesting-data/text-chunking/).
+
+This model is approximately 2.4 GB, which is larger than the sentence transformer models, so registering it takes several minutes and deploying it requires approximately 3 GB of memory on each ML node. The ONNX version of the model requires OpenSearch 3.6 or later.
+{: .note}
+
+The following table lists the supported dense embedding model and the artifact links you can use to download it.
+
+| Model name | Version | Vector dimensions | Auto-truncation | TorchScript artifact | ONNX artifact | Description |
+|:---|:---|:---|:---|:---|:---|:---|
+| `amazon/neural-embed/opensearch-neural-embed-v1` | 1.0.0 | 2,048-dimensional dense vector space. | Yes | - [model_url](https://artifacts.opensearch.org/models/ml-models/amazon/neural-embed/opensearch-neural-embed-v1/1.0.0/torch_script/neural-embed_opensearch-neural-embed-v1-1.0.0-torch_script.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/amazon/neural-embed/opensearch-neural-embed-v1/1.0.0/torch_script/config.json) | - [model_url](https://artifacts.opensearch.org/models/ml-models/amazon/neural-embed/opensearch-neural-embed-v1/1.0.0/onnx/neural-embed_opensearch-neural-embed-v1-1.0.0-onnx.zip)<br>- [config_url](https://artifacts.opensearch.org/models/ml-models/amazon/neural-embed/opensearch-neural-embed-v1/1.0.0/onnx/config.json) | An English dense embedding model that has 598 million parameters. Embeddings are L2-normalized, so use the `cosinesimil` space type. To experiment with this model using the Sentence Transformers library, see the [Hugging Face documentation](https://huggingface.co/opensearch-project/opensearch-neural-embed-v1). |
 
 ### Sparse encoding models
 **Introduced 2.11**
 {: .label .label-purple }
 
-Sparse encoding models transfer text into a sparse vector and convert the vector to a list of `<token: weight>` pairs representing the text entry and its corresponding weight in the sparse vector. You can use these models for use cases such as clustering or neural sparse search.
+Sparse encoding models transform text into a sparse vector and convert the vector to a list of `<token: weight>` pairs representing the text entry and its corresponding weight in the sparse vector. You can use these models for use cases such as clustering or neural sparse search.
 
 We recommend the following combinations for optimal performance:
 
@@ -57,7 +71,7 @@ We recommend the following combinations for optimal performance:
 
 Both `amazon/neural-sparse/opensearch-neural-sparse-encoding-doc-v3-distill` and `amazon/neural-sparse/opensearch-neural-sparse-encoding-doc-v3-gte` are pruned with a maximum value ratio of 0.1, providing an improved trade-off between retrieval performance and index size.
 
-For more information about the preceding options for running neural sparse search, see [Generating sparse vector embeddings automatically]({{site.url}}{{site.baseurl}}/search-plugins/neural-sparse-with-pipelines/).
+For more information about the preceding options for running neural sparse search, see [Generating sparse vector embeddings automatically]({{site.url}}{{site.baseurl}}/vector-search/ai-search/neural-sparse-with-pipelines/).
 
 The following table provides a list of sparse encoding models and artifact links you can use to download them.
 
@@ -78,14 +92,14 @@ The following table provides a list of sparse encoding models and artifact links
 **Introduced 2.12**
 {: .label .label-purple }
 
-Cross-encoder models support query reranking. 
+Cross-encoder models support query reranking.
 
-The following table provides a list of cross-encoder models and artifact links you can use to download them. Note that you must prefix the model name with `huggingface/cross-encoders`, as shown in the **Model name** column. 
+The following table provides a list of cross-encoder models and artifact links you can use to download them. Note that you must prefix the model name with `huggingface/cross-encoders/`, as shown in the **Model name** column.
 
 | Model name | Version | TorchScript artifact | ONNX artifact |
 |:---|:---|:---|:---|
 | `huggingface/cross-encoders/ms-marco-MiniLM-L-6-v2` | 1.0.2 | - [model_url](https://artifacts.opensearch.org/models/ml-models/huggingface/cross-encoders/ms-marco-MiniLM-L-6-v2/1.0.2/torch_script/cross-encoders_ms-marco-MiniLM-L-6-v2-1.0.2-torch_script.zip) <br>- [config_url](https://artifacts.opensearch.org/models/ml-models/huggingface/cross-encoders/ms-marco-MiniLM-L-6-v2/1.0.2/torch_script/config.json) | - [model_url](https://artifacts.opensearch.org/models/ml-models/huggingface/cross-encoders/ms-marco-MiniLM-L-6-v2/1.0.2/onnx/cross-encoders_ms-marco-MiniLM-L-6-v2-1.0.2-onnx.zip) <br>- [config_url](https://artifacts.opensearch.org/models/ml-models/huggingface/cross-encoders/ms-marco-MiniLM-L-6-v2/1.0.2/onnx/config.json) |
-| `huggingface/cross-encoders/ms-marco-MiniLM-L-12-v2` | 1.0.2 | - [model_url](https://artifacts.opensearch.org/models/ml-models/huggingface/cross-encoders/ms-marco-MiniLM-L-12-v2/1.0.2/torch_script/cross-encoders_ms-marco-MiniLM-L-12-v2-1.0.2-torch_script.zip) <br>- [config_url](https://artifacts.opensearch.org/models/ml-models/huggingface/cross-encoders/ms-marco-MiniLM-L-12-v2/1.0.2/torch_script/config.json) | - [model_url](https://artifacts.opensearch.org/models/ml-models/huggingface/cross-encoders/ms-marco-MiniLM-L-12-v2/1.0.2/onnx/cross-encoders_ms-marco-MiniLM-L-12-v2-1.0.2-onnx.zip) <br>- [config_url](https://artifacts.opensearch.org/models/ml-models/huggingface/cross-encoders/ms-marco-MiniLM-L-12-v2/1.0.2/onnx/config.json)
+| `huggingface/cross-encoders/ms-marco-MiniLM-L-12-v2` | 1.0.2 | - [model_url](https://artifacts.opensearch.org/models/ml-models/huggingface/cross-encoders/ms-marco-MiniLM-L-12-v2/1.0.2/torch_script/cross-encoders_ms-marco-MiniLM-L-12-v2-1.0.2-torch_script.zip) <br>- [config_url](https://artifacts.opensearch.org/models/ml-models/huggingface/cross-encoders/ms-marco-MiniLM-L-12-v2/1.0.2/torch_script/config.json) | - [model_url](https://artifacts.opensearch.org/models/ml-models/huggingface/cross-encoders/ms-marco-MiniLM-L-12-v2/1.0.2/onnx/cross-encoders_ms-marco-MiniLM-L-12-v2-1.0.2-onnx.zip) <br>- [config_url](https://artifacts.opensearch.org/models/ml-models/huggingface/cross-encoders/ms-marco-MiniLM-L-12-v2/1.0.2/onnx/config.json) |
 
 ### Semantic sentence highlighting models
 **Introduced 3.0**
@@ -104,7 +118,7 @@ The following table provides a list of semantic sentence highlighting models and
 
 ## Prerequisites
 
-On clusters with dedicated ML nodes, specify `"only_run_on_ml_node": "true"` for improved performance. For more information, see [ML Commons cluster settings]({{site.url}}{{site.baseurl}}/ml-commons-plugin/cluster-settings/). 
+On clusters with dedicated ML nodes, set `plugins.ml_commons.only_run_on_ml_node` to `true` for improved performance. For more information, see [ML Commons cluster settings]({{site.url}}{{site.baseurl}}/ml-commons-plugin/cluster-settings/).
 
 This example uses a simple setup with no dedicated ML nodes and allows running a model on a non-ML node. To ensure that this basic local setup works, specify the following cluster settings:
 
@@ -153,7 +167,7 @@ To learn more about model groups, see [Model access control]({{site.url}}{{site.
 
 To register an OpenSearch-provided model to the model group created in step 1, provide the model group ID from step 1 in the following request.
 
-Because pretrained models originate from the ML Commons model repository, you only need to provide the `name`, `version`, `model_group_id`, and `model_format` in the register API request:  
+Because pretrained models originate from the ML Commons model repository, you only need to provide the `name`, `version`, `model_group_id`, and `model_format` in the register API request. For a semantic sentence highlighting model, also set `function_name` to `QUESTION_ANSWERING`. The following request registers a text embedding model:
 
 ```json
 POST /_plugins/_ml/models/_register
@@ -203,7 +217,7 @@ Take note of the returned `model_id` because you'll need it to deploy the model.
 
 ## Step 3: Deploy the model
 
-The deploy operation reads the model's chunks from the model index and then creates an instance of the model to load into memory. The bigger the model, the more chunks the model is split into and longer it takes for the model to load into memory.
+The deploy operation reads the model's chunks from the model index and then creates an instance of the model to load into memory. The bigger the model, the more chunks the model is split into and the longer it takes for the model to load into memory.
 
 To deploy the registered model, provide its model ID from step 2 in the following request:
 
@@ -281,9 +295,49 @@ The response contains text embeddings for the provided sentence:
             768
           ],
           "data" : [
-            0.25517133,
-            -0.28009856,
-            0.48519906,
+            0.25517115,
+            -0.28009883,
+            0.48519894,
+            ...
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+For an asymmetric model, such as `amazon/neural-embed/opensearch-neural-embed-v1`, specify the `content_type` parameter as `query` or `passage`. OpenSearch adds the model's `query_prefix` to text sent as `query`:
+
+```json
+POST /_plugins/_ml/_predict/text_embedding/cleMb4kBJ1eYAeTMFFg4
+{
+  "text_docs":[ "what is the weather in new york"],
+  "parameters": {
+    "content_type": "query"
+  },
+  "target_response": ["sentence_embedding"]
+}
+```
+{% include copy-curl.html %}
+
+The response contains a 2,048-dimensional embedding of the query:
+
+```json
+{
+  "inference_results" : [
+    {
+      "output" : [
+        {
+          "name" : "sentence_embedding",
+          "data_type" : "FLOAT32",
+          "shape" : [
+            2048
+          ],
+          "data" : [
+            -0.0041945227,
+            0.010940972,
+            -0.0600123,
             ...
           ]
         }
@@ -305,7 +359,7 @@ POST /_plugins/_ml/_predict/sparse_encoding/cleMb4kBJ1eYAeTMFFg4
 ```
 {% include copy-curl.html %}
 
-The response contains the extracted tokens and their corresponding weights:
+For a sparse encoding model, the response contains the extracted tokens and their corresponding weights. The tokens include related terms that don't appear in the input text:
 
 ```json
 {
@@ -317,11 +371,11 @@ The response contains the extracted tokens and their corresponding weights:
           "dataAsMap": {
             "response": [
               {
-                "saturday": 0.48336542,
-                "week": 0.1034762,
-                "mood": 0.09698499,
-                "sunshine": 0.5738209,
-                "bright": 0.1756877,
+                "sunny": 1.2776517,
+                "today": 1.25719,
+                "weather": 1.0257074,
+                "sunshine": 0.99076074,
+                "now": 0.80880827,
                 ...
               }
             ]
@@ -333,7 +387,31 @@ The response contains the extracted tokens and their corresponding weights:
 }
 ```
 
-The preceding example uses the default `lexical` output format, which returns strings as keys. You can control the output key format by setting `parameters.sparse_embedding_format` to `lexical` (returns string tokens) or `token_id` (returns integer token IDs). The following example sets the `sparse_embedding_format` to `token_id`:
+For a sparse tokenizer, the response contains only the tokens from the input text. Each token is weighted by its IDF:
+
+```json
+{
+  "inference_results": [
+    {
+      "output": [
+        {
+          "dataAsMap": {
+            "response": [
+              {
+                "today": 4.2526464,
+                "is": 0.60975236,
+                "sunny": 6.7363973
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+The preceding example uses the default `word` output format, which returns tokens as keys. To control the format of the keys, set the `sparse_embedding_format` parameter in the `parameters` object to `word` (returns tokens) or `token_id` (returns integer token IDs). The following example sets the `sparse_embedding_format` parameter to `token_id`:
 
 ```json
 POST /_plugins/_ml/_predict/sparse_encoding/cleMb4kBJ1eYAeTMFFg4
@@ -346,7 +424,7 @@ POST /_plugins/_ml/_predict/sparse_encoding/cleMb4kBJ1eYAeTMFFg4
 ```
 {% include copy-curl.html %}
 
-The response contains the token IDs and their corresponding token weights:
+For a sparse encoding model, the response contains the token IDs and their corresponding token weights:
 
 ```json
 {
@@ -358,8 +436,12 @@ The response contains the token IDs and their corresponding token weights:
           "dataAsMap": {
             "response": [
               {
-                "2088": 3.4208686,
-                "7592": 6.9377565
+                "2088": 1.2570226,
+                "7592": 1.1907114,
+                "1029": 0.9114354,
+                "8484": 0.79704714,
+                "14806": 0.7531725,
+                ...
               }
             ]
           }
@@ -375,7 +457,7 @@ The response contains the token IDs and their corresponding token weights:
 For a cross-encoder model, send the following request:
 
 ```json
-POST _plugins/_ml/models/{model_id}/_predict
+POST /_plugins/_ml/models/{model_id}/_predict
 {
     "query_text": "today is sunny",
     "text_docs": [
@@ -402,10 +484,10 @@ The model calculates the similarity score of `query_text` and each document in `
             1
           ],
           "data": [
-            -6.077798
+            -11.055185
           ],
           "byte_buffer": {
-            "array": "Un3CwA==",
+            "array": "CuIwwQ==",
             "order": "LITTLE_ENDIAN"
           }
         }
@@ -420,10 +502,10 @@ The model calculates the similarity score of `query_text` and each document in `
             1
           ],
           "data": [
-            10.223609
+            8.969884
           ],
           "byte_buffer": {
-            "array": "55MjQQ==",
+            "array": "pYQPQQ==",
             "order": "LITTLE_ENDIAN"
           }
         }
@@ -438,10 +520,10 @@ The model calculates the similarity score of `query_text` and each document in `
             1
           ],
           "data": [
-            -1.3987057
+            -5.736348
           ],
           "byte_buffer": {
-            "array": "ygizvw==",
+            "array": "KpC3wA==",
             "order": "LITTLE_ENDIAN"
           }
         }
@@ -456,10 +538,10 @@ The model calculates the similarity score of `query_text` and each document in `
             1
           ],
           "data": [
-            -4.5923924
+            -10.045216
           ],
           "byte_buffer": {
-            "array": "4fSSwA==",
+            "array": "NLkgwQ==",
             "order": "LITTLE_ENDIAN"
           }
         }
@@ -469,22 +551,22 @@ The model calculates the similarity score of `query_text` and each document in `
 }
 ```
 
-A higher document score means higher similarity. In the preceding response, documents are scored as follows against the query text `today is sunny`:
+A higher document score means higher similarity. In the preceding response, documents are scored as follows against the query text `today is sunny`.
 
 Document text | Score
 :--- | :---
-`how are you` | -6.077798
-`today is sunny` | 10.223609
-`today is july fifth` | -1.3987057
-`it is winter` | -4.5923924
+`how are you` | -11.055185
+`today is sunny` | 8.969884
+`today is july fifth` | -5.736348
+`it is winter` | -10.045216
 
 The document that contains the same text as the query is scored the highest, and the remaining documents are scored based on the text similarity.
 
 ## Step 5: Use the model for search
 
-To learn how to set up a vector index and use text embedding models for search, see [Semantic search]({{site.url}}{{site.baseurl}}/search-plugins/semantic-search/).
+To learn how to set up a vector index and use text embedding models for search, see [Semantic search]({{site.url}}{{site.baseurl}}/vector-search/ai-search/semantic-search/).
 
-To learn how to set up a vector index and use sparse encoding models for search, see [Neural sparse search]({{site.url}}{{site.baseurl}}/search-plugins/neural-sparse-search/).
+To learn how to set up a vector index and use sparse encoding models for search, see [Neural sparse search]({{site.url}}{{site.baseurl}}/vector-search/ai-search/neural-sparse-search/).
 
 To learn how to use cross-encoder models for reranking, see [Reranking search results]({{site.url}}{{site.baseurl}}/search-plugins/search-relevance/reranking-search-results/).
 

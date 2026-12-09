@@ -67,17 +67,12 @@ layout: table_wrappers
         {%- assign section_href = page.section-url | default: default_section_href -%}
         <div class="version-wrapper" id="version-panel">
           {% if page.section == "opensearch" %}
-            <a href="{{site.url}}{{site.baseurl}}/about/" class="site-category">{{ page.section-name }}</a>
+          <a href="{{site.url}}{{site.baseurl}}/about/" class="site-category">{{ page.section-name }}</a>
+          <version-selector selected="{{ site.data.versions.current }}"></version-selector>
           {% else %}
-            <a href="{{site.url}}{{site.baseurl}}{{ section_href }}" class="site-category">{{ page.section-name }}</a>
+          <a href="{{site.url}}{{site.baseurl}}{{ section_href }}" class="site-category">{{ page.section-name }}</a>
           {% endif %}
-          
-          <a href="{{site.url}}{{site.latesturl}}/" class="back-link">&#x2190; Back to docs home</a>
-          
-          {% if page.section == "opensearch" %}
-            <version-selector selected="{{ site.data.versions.current }}"></version-selector>
-          {% endif %}
-          </div>
+        </div>
         {% assign pages_top_size = site.html_pages
             | where_exp:"item", "item.title != nil"
             | where_exp:"item", "item.parent == nil"
@@ -247,13 +242,12 @@ layout: table_wrappers
             {{ content }}
           {% endif %}
           
-          <a class="top-link" href="#top">
+          <a class="top-link" href="#top" aria-label="Back to top">
             <svg viewBox="0 0 24 24"><use xlink:href="#svg-arrow-right"></use></svg>
           </a>
 
           {% if page.has_children == true and page.has_toc != false %}
-            <hr>
-            <h2>Related documentation</h2>
+            <h2 class="related-documentation">Related documentation</h2>
             <ul>
               {% for child in toc_list %}
                 <li>
@@ -262,6 +256,8 @@ layout: table_wrappers
               {% endfor %}
             </ul>
           {% endif %}
+
+          <div id="page-end" class="page-end" hidden></div>
 
           {% capture footer_custom %}
             {%- include footer_custom.html -%}
@@ -302,12 +298,38 @@ layout: table_wrappers
       </div>
       <div class="toc-wrap">
         <div class="sticky-wrap">
+          {% include page-actions.html %}
           <div class="toc">
             {% include toc.html html=content h_min=2 h_max=3 class="toc-list" item_class="toc-item" sanitize=true %}
           </div>
           {% include feedback.html %}
         </div>
       </div>
+      <script>
+        (function () {
+          /* Below xl (79.75rem), move the feedback form and page actions to the end of the content. */
+          var wide = window.matchMedia('(min-width: 79.75rem)');
+          var column = document.querySelector('.toc-wrap .sticky-wrap');
+          var end = document.getElementById('page-end');
+          var actions = document.querySelector('.page-actions');
+          var feedback = document.querySelector('.div-feedback');
+          if (!column || !end || !actions || !feedback) return;
+          var toc = column.querySelector('.toc');
+          var place = function () {
+            if (wide.matches) {
+              column.insertBefore(actions, toc);
+              column.appendChild(feedback);
+              end.hidden = true;
+            } else {
+              end.appendChild(feedback);
+              end.appendChild(actions);
+              end.hidden = false;
+            }
+          };
+          place();
+          wide.addEventListener('change', place);
+        })();
+      </script>
       {% if site.search_enabled != false %}
         {% if site.search.button %}
           <a href="#" id="search-button" class="search-button">

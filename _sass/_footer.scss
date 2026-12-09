@@ -79,8 +79,8 @@ $footer-gradient-end: #011C2D;
                         }
                         @media screen and (max-width: $footer-1-column-max) {
                             flex-basis: 100%;
-                            padding-left: 10px;
-                            padding-bottom: 80px;
+                            padding-left: 20px;
+                            padding-bottom: 16px;
                         }
                         > h4 {
                             @include header-level4($white);
@@ -92,12 +92,7 @@ $footer-gradient-end: #011C2D;
                             margin: 0;
                             padding: 0;
                             > li {
-                                @media screen and (max-width: $footer-1-column-max) {
-                                    @include body-text($white);
-                                }
-                                @media screen and (min-width: $footer-2-column-min) {
-                                    @include header-level5($white);
-                                }
+                                @include header-level5($white);
                             }
                         }
                     }
