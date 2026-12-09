@@ -35,20 +35,20 @@ To integrate an ML model into your search workflow, choose one of the following 
 
 Upload a model to the OpenSearch cluster and use it locally. This option allows you to serve the model in your OpenSearch cluster but may require significant system resources.
 
-{% include cards.html cards=page.local_model %}
+{% include cards.html cards=page.local_model variant="spaced" %}
 
 ### Externally hosted model
 
 Connect to a model hosted on a third-party platform. This option requires more setup but lets you use models that are already hosted on a service other than OpenSearch.
 
-{% include cards.html cards=page.external_model %}
+{% include cards.html cards=page.external_model variant="spaced" %}
 
 You can use local and externally hosted models in the same cluster.
 {: .note}
 
 ## Tutorial
 
-{% include cards.html cards=page.more_cards %}
+{% include cards.html cards=page.more_cards variant="spaced" %}
 
 ## Using a model
 

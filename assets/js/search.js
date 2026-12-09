@@ -40,6 +40,40 @@ const formatSnippet = text => {
     return blocks.join(' … ');
 };
 
+const RESULT_TYPE_LABELS = {
+    DOCS: 'Documentation',
+    Blogs: 'Blog',
+    Announcements: 'Announcement',
+    News: 'News',
+    Events: 'Event',
+};
+
+// Builds DOM nodes, not HTML, so text from the index is never parsed as markup.
+const highlightTerms = (text, query) => {
+    const fragment = document.createDocumentFragment();
+    const terms = [...new Set(String(query || '').toLowerCase().split(/\s+/))]
+        .filter(term => term.length > 1)
+        .map(term => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+
+    if (!terms.length) {
+        fragment.append(String(text || ''));
+        return fragment;
+    }
+
+    // Splitting on a capturing group puts the matches at the odd indexes.
+    String(text || '').split(new RegExp(`(${terms.join('|')})`, 'gi')).forEach((part, i) => {
+        if (i % 2) {
+            const mark = document.createElement('mark');
+            mark.textContent = part;
+            fragment.append(mark);
+        } else if (part) {
+            fragment.append(part);
+        }
+    });
+
+    return fragment;
+};
+
 // The version being read, which chooses the index to search: "/2.19/..." searches the 2.19 docs and
 // "/latest/..." the current ones. Only the first part of the path is read, because page names hold
 // version numbers of their own: a looser match finds "8.11" in
@@ -347,22 +381,31 @@ window.doResultsPageSearch = async (query, type, version) => {
               const resultElement = document.createElement('div');
               resultElement.classList.add('search-page--results--display--container--item');
 
-              const trail = getBreadcrumbTrail(result);
+              // getBreadcrumbTrail puts the type first for other results, so drop it here.
+              const meta = document.createElement('div');
+              meta.classList.add('search-page--results--display--container--item--meta');
+
+              const typeLabel = document.createElement('span');
+              typeLabel.classList.add('search-page--results--display--container--item--type');
+              typeLabel.textContent = RESULT_TYPE_LABELS[result.type] || result.type || '';
+              if (typeLabel.textContent) meta.appendChild(typeLabel);
+
+              const trail = getBreadcrumbTrail(result).filter(crumb => result.type === 'DOCS' || crumb !== result.type);
               const contentCite = document.createElement('cite');
               contentCite.textContent = trail.join(' › ');
-              contentCite.style.fontSize = '.8em';
+              if (trail.length) meta.appendChild(contentCite);
 
               const titleLink = document.createElement('a');
               titleLink.href = result.url;
               titleLink.classList.add('search-page--results--display--container--item--link');
               titleLink.textContent = result.title;
-              
-              const contentSpan = document.createElement('span');
-              contentSpan.textContent = formatSnippet(result.content);
-              contentSpan.style.display = 'block';
 
-              if (trail.length) resultElement.appendChild(contentCite);
+              const contentSpan = document.createElement('span');
+              contentSpan.classList.add('search-page--results--display--container--item--snippet');
+              contentSpan.appendChild(highlightTerms(formatSnippet(result.content), query));
+
               resultElement.appendChild(titleLink);
+              if (meta.childNodes.length) resultElement.appendChild(meta);
               resultElement.appendChild(contentSpan);
 
               // Append the result element to the searchResultsContainer

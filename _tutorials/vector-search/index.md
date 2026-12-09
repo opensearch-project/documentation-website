@@ -56,4 +56,4 @@ Explore the following tutorials to learn about implementing vector search applic
 
 ## Vector search applications
 
-{% include cards.html cards=page.other %}
+{% include cards.html cards=page.other variant="spaced" %}

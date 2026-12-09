@@ -10,6 +10,9 @@ redirect_from:
   - /ml-commons-plugin/tutorials/
   - /ml-commons-plugin/tutorials/index/
 getting_started_cards:
+  - heading: "OpenSearch 101"
+    description: "Learn core concepts, install OpenSearch, add data, and run your first searches"
+    link: "/getting-started/"
   - heading: "Searching data 101"
     description: "Learn the fundamentals of search and explore OpenSearch query languages and types" 
     link: "/getting-started/search-data/" 
@@ -45,7 +48,7 @@ Follow step-by-step tutorials to get started with OpenSearch and build search fe
 
 Learn the basics of searching and visualizing data in OpenSearch.
 
-{% include cards.html cards=page.getting_started_cards %}
+{% include cards.html cards=page.getting_started_cards variant="spaced" %}
 
 ## Building search features using OpenSearch
 

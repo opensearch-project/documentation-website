@@ -1,5 +1,6 @@
-<div class="card-container-wrapper">
-    <div class="card-container">
+{%- comment -%} variant="spaced": separate cards, up to three in a row. link_text: a link at the bottom of a card. {%- endcomment -%}
+<div class="card-container-wrapper{% if include.variant == 'spaced' %} card-container-wrapper--spaced{% endif %}">
+    <div class="card-container{% if include.variant == 'spaced' %} card-container--spaced{% endif %}">
       {% for card in include.cards %}
         <div class="card{% if card.image %} card-with-image{% endif %}">
           {% if card.link contains 'http://' or card.link contains 'https://' %}
@@ -33,7 +34,9 @@
               {% endfor %}
             </ul>
           {% endif %}
-          {% if include.documentation_link %}
+          {% if card.link_text %}
+            <p class="last-link card-link-text">{{ card.link_text }}<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M4.5 2.5 8 6 4.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+          {% elsif include.documentation_link %}
             <p class="last-link">Documentation &#x2192;</p>
           {% endif %}
         </div>
