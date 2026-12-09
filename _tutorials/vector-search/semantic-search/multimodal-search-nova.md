@@ -10,6 +10,8 @@ nav_order: 96
 
 This tutorial shows you how to search text, images, video, and audio using the [Amazon Nova Multimodal Embeddings model](https://docs.aws.amazon.com/nova/latest/nova2-userguide/embeddings.html) (`amazon.nova-2-multimodal-embeddings-v1:0`) on Amazon Bedrock. The model embeds all of these content types into a single semantic space, so you can search across modalities, such as finding videos using a text description. Optionally, you can use the search results as context for retrieval-augmented generation (RAG). For more information about multimodal search, see [Multimodal search]({{site.url}}{{site.baseurl}}/vector-search/ai-search/multimodal-search/).
 
+You can generate embeddings using a separate connector for each modality or a single unified connector. Steps 1--7 use per-modality connectors. To use the unified connector, see [Using the unified connector](#using-the-unified-connector).
+
 In this tutorial, you'll use the following OpenSearch components:
 - [Text embedding processor]({{site.url}}{{site.baseurl}}/ingest-pipelines/processors/text-embedding/)
 - [Neural query]({{site.url}}{{site.baseurl}}/query-dsl/specialized/neural/)
@@ -25,9 +27,9 @@ Replace the placeholders beginning with the prefix `your_` with your own values.
 
 Note the following considerations when using Nova Multimodal Embeddings with OpenSearch:
 
-- Each Nova Multimodal Embeddings request accepts exactly one input type, so this tutorial creates a separate connector and model for text, images, video, and audio. Each connector uses a modality-specific preprocessing function. Alternatively, you can use a single unified connector. For more information, see the [Nova Multimodal Embeddings connector blueprint](https://github.com/opensearch-project/ml-commons/blob/main/docs/remote_inference_blueprints/bedrock_connector_nova_multimodal_model_blueprint.md).
+- Each Nova Multimodal Embeddings request accepts exactly one input type, so each per-modality connector uses a modality-specific preprocessing function.
 - The Nova Multimodal Embeddings preprocessing functions use only the first input they receive, so use a separate `text_embedding` processor for each field. The `text_image_embedding` processor sends text and an image together: with a text model, the processor ignores the image, and with an image model, the request fails.
-- In a neural query, pass Base64-encoded images, video, or audio in the `query_text` field. The per-modality connectors don't support the `query_image` field.
+- In a neural query, pass Base64-encoded images, video, or audio in the `query_text` field. The per-modality connectors don't support the `query_image` field. When using the unified connector, wrap the media in JSON, as described in [Using the unified connector](#using-the-unified-connector).
 - Each connector specifies one media format (for example, `jpeg` for images), and the model rejects input whose format doesn't match. If your content uses multiple formats, create one model per format or convert your media to a single format before ingestion.
 - AWS recommends using the `GENERIC_INDEX` embedding purpose for content that you index and a retrieval purpose (for example, `VIDEO_RETRIEVAL`) for queries. Because a neural query uses the model's configured parameters, you'll register separate query models in [Step 2](#step-2-register-query-models).
 - The connectors in this tutorial call the synchronous Nova Multimodal Embeddings API, which accepts up to 30 seconds of video or audio and up to 25 MB of inline content per request, measured after Base64 encoding. For longer files, split them before ingestion or use the asynchronous API. For more information, see the [Nova Multimodal Embeddings request schema](https://docs.aws.amazon.com/nova/latest/userguide/embeddings-schema.html).
@@ -785,6 +787,196 @@ The response contains the search results and the generated answer in `ext.retrie
   }
 }
 ```
+
+## Using the unified connector
+**Introduced 3.5**
+{: .label .label-purple }
+
+You can use a single unified connector for all content types. The unified connector uses the `connector.pre_process.bedrock.nova.embedding` preprocessing function, which determines the content type from a JSON wrapper in the input value, such as `{"image": "<Base64-encoded image>"}`. The function treats any value that isn't wrapped in JSON, including a raw Base64 string, as text.
+
+Note the following considerations when using the unified connector:
+
+- Wrap images, video, and audio in JSON both when you ingest documents and when you search. If you send raw Base64-encoded media, the model receives it as text and rejects it as too long.
+- The connector still specifies one format for each modality (for example, the `imageFormat` parameter), so all files of a given modality must use the same format.
+- The [Nova Multimodal Embeddings connector blueprint](https://github.com/opensearch-project/ml-commons/blob/main/docs/remote_inference_blueprints/bedrock_connector_nova_multimodal_model_blueprint.md) sets the embedding purpose to `GENERIC_INDEX` in the request body. The request in [Step 1](#step-1-register-a-unified-embedding-model) sets the embedding purpose in the `embeddingPurpose` parameter so that you can create query models by changing only this parameter.
+
+To use the unified connector, follow these steps. They replace the per-modality steps earlier in this tutorial.
+
+### Step 1: Register a unified embedding model
+
+Register the unified model for indexing:
+
+```json
+POST /_plugins/_ml/models/_register?deploy=true
+{
+  "name": "Amazon Nova Multimodal Embeddings - unified",
+  "function_name": "remote",
+  "description": "Nova unified embedding model for indexing",
+  "connector": {
+    "name": "Amazon Bedrock connector: Nova unified embedding",
+    "description": "Unified connector to the Amazon Nova Multimodal Embeddings model for all content types",
+    "version": 1,
+    "protocol": "aws_sigv4",
+    "credential": {
+      "access_key": "your_aws_access_key",
+      "secret_key": "your_aws_secret_key",
+      "session_token": "your_aws_session_token"
+    },
+    "parameters": {
+      "region": "your_aws_region",
+      "service_name": "bedrock",
+      "model": "amazon.nova-2-multimodal-embeddings-v1:0",
+      "input_docs_processed_step_size": 1,
+      "dimensions": 1024,
+      "normalize": true,
+      "embeddingTypes": [
+        "float"
+      ],
+      "truncationMode": "END",
+      "imageFormat": "jpeg",
+      "detailLevel": "STANDARD_IMAGE",
+      "videoFormat": "mp4",
+      "embeddingMode": "AUDIO_VIDEO_COMBINED",
+      "audioFormat": "mp3",
+      "embeddingPurpose": "GENERIC_INDEX"
+    },
+    "actions": [
+      {
+        "action_type": "predict",
+        "method": "POST",
+        "headers": {
+          "content-type": "application/json",
+          "x-amz-content-sha256": "required"
+        },
+        "url": "https://bedrock-runtime.${parameters.region}.amazonaws.com/model/${parameters.model}/invoke",
+        "request_body": "{\n  \"taskType\": \"SINGLE_EMBEDDING\",\n  \"singleEmbeddingParams\": {\n    \"embeddingPurpose\": \"${parameters.embeddingPurpose}\",\n    \"embeddingDimension\": ${parameters.dimensions},\n    \"text\": {\n      \"truncationMode\": \"${parameters.truncationMode:-null}\",\n      \"value\": \"${parameters.text:-null}\"\n    },\n    \"image\": {\n      \"detailLevel\": \"${parameters.detailLevel:-null}\",\n      \"format\": \"${parameters.imageFormat:-null}\",\n      \"source\": {\n        \"bytes\": \"${parameters.image:-null}\"\n      }\n    },\n    \"video\": {\n      \"format\": \"${parameters.videoFormat:-null}\",\n      \"source\": {\n        \"bytes\": \"${parameters.video:-null}\"\n      },\n      \"embeddingMode\": \"${parameters.embeddingMode:-null}\"\n    },\n    \"audio\": {\n      \"format\": \"${parameters.audioFormat:-null}\",\n      \"source\": {\n        \"bytes\": \"${parameters.audio:-null}\"\n      }\n    }\n  }\n}",
+        "pre_process_function": "connector.pre_process.bedrock.nova.embedding",
+        "post_process_function": "connector.post_process.bedrock.nova.embedding"
+      }
+    ]
+  }
+}
+```
+{% include copy-curl.html %}
+
+Note the `model_id` in the response because you'll use it in [Step 3](#step-3-create-a-unified-ingest-pipeline).
+
+### Step 2: Register unified query models
+
+Because a unified model accepts every content type, you need only one query model for each type of content that you search. For example, a model that uses `VIDEO_RETRIEVAL` can search video embeddings using a text query or an image query. To register each query model, send the same request that you used to register the unified embedding model, changing only the `name` and the `embeddingPurpose` parameter. This section uses the following query models.
+
+Model ID | `embeddingPurpose` | Searches
+:--- | :--- | :---
+`your_unified_image_query_model_id` | `IMAGE_RETRIEVAL` | Image embeddings
+`your_unified_video_query_model_id` | `VIDEO_RETRIEVAL` | Video embeddings
+
+### Step 3: Create a unified ingest pipeline
+
+The following pipeline uses a `script` processor to wrap each media field in the JSON format that the unified connector requires. It then generates embeddings for all fields using the unified model and removes the media fields:
+
+```json
+PUT /_ingest/pipeline/nova-unified-pipeline
+{
+  "description": "Generates Nova embeddings for text, images, video, and audio using the unified connector",
+  "processors": [
+    {
+      "script": {
+        "description": "Wrap media in the JSON format that the unified connector expects",
+        "source": "for (String f : ['image', 'video', 'audio']) { if (ctx[f] != null) { ctx[f] = '{\"' + f + '\": \"' + ctx[f] + '\"}'; } }"
+      }
+    },
+    {
+      "text_embedding": {
+        "model_id": "your_unified_model_id",
+        "field_map": {
+          "description": "description_embedding",
+          "image": "image_embedding",
+          "video": "video_embedding",
+          "audio": "audio_embedding"
+        }
+      }
+    },
+    {
+      "remove": {
+        "field": ["image", "video", "audio"],
+        "ignore_missing": true
+      }
+    }
+  ]
+}
+```
+{% include copy-curl.html %}
+
+### Step 4: Create a unified index
+
+Create an index that uses the unified pipeline. The mappings are the same as in [Step 4: Create an index](#step-4-create-an-index):
+
+```json
+PUT /nova-unified-index
+{
+  "settings": {
+    "index.knn": true,
+    "default_pipeline": "nova-unified-pipeline"
+  },
+  "mappings": {
+    "properties": {
+      "description": { "type": "text" },
+      "image": { "type": "binary" },
+      "video": { "type": "binary" },
+      "audio": { "type": "binary" },
+      "description_embedding": { "type": "knn_vector", "dimension": 1024 },
+      "image_embedding": { "type": "knn_vector", "dimension": 1024 },
+      "video_embedding": { "type": "knn_vector", "dimension": 1024 },
+      "audio_embedding": { "type": "knn_vector", "dimension": 1024 }
+    }
+  }
+}
+```
+{% include copy-curl.html %}
+
+### Step 5: Ingest data into the unified index
+
+Send the bulk request from [Step 5: Ingest data](#step-5-ingest-data), replacing `nova-multimodal-index` with `nova-unified-index` in each action line. The documents contain raw Base64-encoded media. The `script` processor wraps the media in JSON before the `text_embedding` processor runs.
+
+### Step 6: Search the unified index
+
+Pass text queries as plain strings. The following request searches the video embeddings using a text description:
+
+```json
+GET /nova-unified-index/_search
+{
+  "query": {
+    "neural": {
+      "video_embedding": {
+        "query_text": "emergency vehicle",
+        "model_id": "your_unified_video_query_model_id",
+        "k": 3
+      }
+    }
+  }
+}
+```
+{% include copy-curl.html %}
+
+To search using an image, video, or audio file, provide the Base64-encoded file, wrapped in JSON, in the `query_text` field. The following request searches the image embeddings using an image:
+
+```json
+GET /nova-unified-index/_search
+{
+  "query": {
+    "neural": {
+      "image_embedding": {
+        "query_text": "{\"image\": \"/9j/4AAQSkZJRgABAQAAAQABAAD...\"}",
+        "model_id": "your_unified_image_query_model_id",
+        "k": 3
+      }
+    }
+  }
+}
+```
+{% include copy-curl.html %}
+
+To generate answers using RAG, follow [Step 7 (Optional): Generate answers using RAG](#step-7-optional-generate-answers-using-rag), replacing `nova-multimodal-index` with `nova-unified-index` and `your_text_to_video_query_model_id` with `your_unified_video_query_model_id`.
 
 ## Using Amazon OpenSearch Service
 
