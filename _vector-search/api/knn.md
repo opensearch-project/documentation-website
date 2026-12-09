@@ -261,12 +261,67 @@ The response contains the shard counts for the operation:
   "_shards" : {
     "total" : 6,
     "successful" : 6,
+    "skipped" : 0,
     "failed" : 0
   }
 }
 ```
 
-The `total` value indicates the number of shards that the k-NN plugin attempted to warm up. The response also includes the number of shards that the plugin successfully warmed up and failed to warm up.
+`total` is the number of shards that the k-NN plugin attempted to warm up. `successful` and `failed` are the number of shards that the plugin warmed up or failed to warm up. Starting in OpenSearch 3.11, `skipped` is the number of shards whose warmup was skipped. A skipped shard is also counted in `successful`.
+
+### Skip status
+Introduced 3.11
+{: .label .label-purple }
+
+Starting in OpenSearch 3.11, warmup can finish successfully without loading any native library indexes. The response uses `skipped`, `skip_reasons`, and `skipped_fields` to show when that happened.
+
+Warmup is skipped in the following cases:
+
+* The index is a warm index backed by a [searchable snapshot]({{site.url}}{{site.baseurl}}/tuning-your-cluster/availability-and-recovery/snapshots/searchable_snapshot/). Loading graphs into native memory is skipped because the data is read from remote storage when a search needs it.
+* None of the index's k-NN fields store a native library index. This is currently true when every field uses the `lucene` engine. Lucene reads vectors from its own files, so there is nothing to load into native memory.
+
+`indices.<index>.skip_reasons` is returned only when at least one of that index's shards was skipped. The value is `warm_tier_index` or `no_off_heap_warmup`. `indices.<index>.skipped_fields` lists the k-NN fields that were not loaded. It is also returned when an index mixes engines and warmup runs for the fields that have native library indexes. In that case `skipped` is `0` because the warmup itself ran.
+
+The following response is for a request that warms up one `faiss` index and one `lucene` index:
+
+```json
+{
+  "_shards" : {
+    "total" : 2,
+    "successful" : 2,
+    "skipped" : 1,
+    "failed" : 0
+  },
+  "indices" : {
+    "hot-faiss" : {
+      "_shards" : {
+        "total" : 1,
+        "successful" : 1,
+        "skipped" : 0,
+        "failed" : 0
+      }
+    },
+    "hot-lucene" : {
+      "_shards" : {
+        "total" : 1,
+        "successful" : 1,
+        "skipped" : 1,
+        "failed" : 0
+      },
+      "skip_reasons" : ["no_off_heap_warmup"],
+      "skipped_fields" : ["target"]
+    }
+  }
+}
+```
+
+Field | Description
+:--- | :---
+`_shards.skipped` | The number of shards whose warmup was skipped. A skipped shard is also included in `_shards.successful`.
+`indices` | Per-index warmup details, keyed by index name. Returned when the request targets at least one index.
+`indices.<index>._shards` | `total`, `successful`, `skipped`, and `failed` for that index.
+`indices.<index>.skip_reasons` | Why the index's shards were skipped: `warm_tier_index` or `no_off_heap_warmup`. Returned only when at least one shard was skipped.
+`indices.<index>.skipped_fields` | The k-NN fields that were not loaded. Also returned for a mixed-engine index when warmup ran for the other fields.
 
 The call does not return results until the warmup operation finishes or the request times out. If the request times out, then the operation continues on the cluster. To monitor the warmup operation, use the OpenSearch `_tasks` API:
 
