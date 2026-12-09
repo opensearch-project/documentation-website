@@ -31,7 +31,7 @@ If you added sample data, you have index patterns that you can use to analyze th
 
 1. Select the {::nomarkdown}<img src="{{site.url}}{{site.baseurl}}/images/icons/menu-icon.png" class="inline-icon" alt="menu icon"/>{:/} (menu) icon, and then go to **Management** > **Dashboards Management** > **Index patterns**.
 2. Select **Create index pattern**.
-3. In the **Index pattern name** field, enter a name for your index pattern. When you start typing, OpenSearch Dashboards adds a wildcard (`*`) to the end of the name so that the pattern matches multiple indexes. The indexes, data streams, and aliases that match the pattern are listed below the field. To leave out some of the matching indexes, see [Excluding indexes from an index pattern](#excluding-indexes-from-an-index-pattern).
+3. In the **Index pattern name** field, enter a name for your index pattern. When you start typing, OpenSearch Dashboards adds a wildcard (`*`) to the end of the name so that the pattern matches multiple indexes. The indexes, data streams, and aliases that match the pattern are listed below the field. To exclude some of the matching indexes, see [Excluding indexes from an index pattern](#excluding-indexes-from-an-index-pattern).
 4. (Optional) In the **Display name** field, enter a name for OpenSearch Dashboards to display for this index pattern. If you leave this field empty, OpenSearch Dashboards displays the index pattern name.
 5. (Optional) To match system and hidden indexes, turn on **Include system and hidden indices**.
 6. Select **Next step**.
@@ -68,7 +68,7 @@ To manage an existing index pattern, select the {::nomarkdown}<img src="{{site.u
 
 You can't edit the name of an index pattern, so you can't change the indexes it matches. To remove indexes from an index pattern, delete the index pattern and create a new one that [excludes them](#excluding-indexes-from-an-index-pattern).
 
-Visualizations, dashboards, and saved searches refer to an index pattern by its ID. To keep them working, assign the new index pattern the same ID as the deleted one in the **Custom index pattern ID** field when you [configure the settings](#step-2-configure-the-settings). The ID of an index pattern is the last part of its page URL, after `/patterns/`.
+Visualizations, dashboards, and saved searches refer to an index pattern by its ID. To use the new index pattern in existing visualizations, dashboards, and saved searches, assign it the same ID as the deleted index pattern in the **Custom index pattern ID** field when you [configure the settings](#step-2-configure-the-settings). The ID of an index pattern is the last part of its page URL, after `/patterns/`.
 
 ### Deleting an index pattern
 
