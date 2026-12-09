@@ -14,7 +14,7 @@ This guide shows you how to install the [OpenSearch MCP Server](https://github.c
 Before using the OpenSearch MCP Server, ensure that you have the following components:
 
 - A running OpenSearch cluster reachable from the machine running the server.
-- An authentication method for that cluster. The examples use basic authentication. For remote streaming deployments, see [OAuth for remote clients](#oauth-for-remote-clients).
+- An authentication method for that cluster. The examples use basic authentication. If your MCP client connects over HTTP, see [OAuth for MCP over HTTP](#oauth-for-mcp-over-http).
 - Python 3.11 or later.
 - One of the following tools:
   - [`uv`](https://docs.astral.sh/uv/getting-started/installation/) (recommended) -- Runs the server using `uvx` without requiring a local installation.
@@ -338,9 +338,9 @@ When OAuth is disabled, the server attempts authentication methods in the follow
 
 For information about IAM and AWS credential options, see the [`opensearch-mcp-server-py` repository](https://github.com/opensearch-project/opensearch-mcp-server-py/blob/main/USER_GUIDE.md#authentication).
 
-### OAuth for remote clients
+### OAuth for MCP over HTTP
 
-To authenticate remote MCP clients and apply each user's OpenSearch permissions, set `MCP_OAUTH_ENABLED=true` on a standalone MCP server version that supports OAuth. This option applies to Streamable HTTP and Server-Sent Events (SSE).
+To authenticate MCP clients that connect over HTTP and apply each user's OpenSearch permissions, set `MCP_OAUTH_ENABLED=true` on a standalone MCP server version that supports OAuth. This option applies to Streamable HTTP and Server-Sent Events (SSE).
 
 The client presents a bearer token issued for the MCP server. The server validates that token and exchanges it with the identity provider for a separate token issued for OpenSearch. OpenSearch Security validates the exchanged token and maps its claims to roles. If the exchange fails, the tool call fails.
 
