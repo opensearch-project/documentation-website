@@ -259,3 +259,5 @@ The following breaking changes were introduced in OpenSearch 3.11.0.
 The Generate User Token API (`POST /_plugins/_security/api/internalusers/{username}/authtoken`) has been removed. This API regenerated the password of a service account and returned the new credentials as a Basic authentication token. To set the password of a service account, use the [Create User API]({{site.url}}{{site.baseurl}}/security/api/users/create-user/) or the [Patch Users API]({{site.url}}{{site.baseurl}}/security/api/users/patch-users/). To access OpenSearch programmatically, create a dedicated internal user or use another authentication method, such as [JSON Web Tokens]({{site.url}}{{site.baseurl}}/security/authentication-backends/jwt/).
 
 For more information, see pull request [#6783](https://github.com/opensearch-project/security/pull/6783).
+
+The experimental Extensions feature relies on service account tokens. On clusters that use the Security plugin, extensions no longer initialize. For more information about retiring Extensions, see issue [#22372](https://github.com/opensearch-project/OpenSearch/issues/22372).

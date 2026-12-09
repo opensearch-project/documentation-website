@@ -36,7 +36,3 @@ Setting | Data type | Description
 `plugins.jobscheduler.retry_count` | Integer | The number of times the background sweep retries a failed search of a job index. Default is `3`.
 `plugins.jobscheduler.sweeper.backoff_millis` | Time unit | The initial wait time before the background sweep retries a failed search of a job index. The wait time increases exponentially with each retry. Default is `50ms`.
 `plugins.jobscheduler.sweeper.orphan_reconciliation.enabled` | Boolean | Whether the background sweep stops jobs whose job document has been deleted. In a cluster that uses [remote-backed storage]({{site.url}}{{site.baseurl}}/tuning-your-cluster/availability-and-recovery/remote-store/index/), a node that stores a replica of a job index does not detect document deletions, so a deleted job can keep running on that node. For example, an Index State Management policy can continue to run after you remove it from an index. Default is `true` on nodes configured for remote-backed storage and `false` on all other nodes.
-
-## Related documentation
-
-- [Job Scheduler]({{site.url}}{{site.baseurl}}/developer-documentation/job-scheduler/index/): Build a plugin that schedules jobs using Job Scheduler.

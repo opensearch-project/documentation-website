@@ -101,9 +101,6 @@ collections:
   api-reference:
     permalink: /:collection/:path/
     output: true  
-  developer-documentation:
-    permalink: /:collection/:path/
-    output: true
   about:
     permalink: /:collection/:path/
     output: true
@@ -194,9 +191,6 @@ opensearch_collection:
       nav_fold: true
     api-reference:
       name: API reference
-      nav_fold: true
-    developer-documentation:
-      name: Developer documentation
       nav_fold: true
     
 
