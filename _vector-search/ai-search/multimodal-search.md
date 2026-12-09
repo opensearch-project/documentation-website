@@ -25,7 +25,7 @@ Use multimodal search to search text, image, video, and audio data using multimo
 > For complete setup instructions, see [Integrating ML models]({{site.url}}{{site.baseurl}}/ml-commons-plugin/integrating-ml-models/) and [OpenSearch-provided connector blueprints]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/supported-connectors/).
 {: .note}
 
-The steps on this page use the `text_image_embedding` processor, which supports models that embed text and images together, such as Titan Multimodal Embeddings. Amazon Nova Multimodal Embeddings accepts one input type per request, so it requires a different setup: one model per modality, one `text_embedding` processor per field, and Base64-encoded media passed in the `query_text` field of a neural query. If you use the `text_image_embedding` processor with a Nova Multimodal Embeddings text model, the processor ignores the image. If you use it with an image model, the request fails. For a complete example, see [Multimodal search using Amazon Nova Multimodal Embeddings]({{site.url}}{{site.baseurl}}/tutorials/vector-search/semantic-search/multimodal-search-nova/).
+The steps on this page use the `text_image_embedding` processor, which supports models that embed text and images together, such as Titan Multimodal Embeddings. Amazon Nova Multimodal Embeddings accepts only one input type per request, so it doesn't work with this processor and requires a different setup. For instructions, see [Multimodal search using Amazon Nova Multimodal Embeddings]({{site.url}}{{site.baseurl}}/tutorials/vector-search/semantic-search/multimodal-search-nova/).
 {: .note}
 
 ## Configuring multimodal search
