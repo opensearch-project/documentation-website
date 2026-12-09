@@ -31,7 +31,7 @@ If you added sample data, you have index patterns that you can use to analyze th
 
 1. Select the {::nomarkdown}<img src="{{site.url}}{{site.baseurl}}/images/icons/menu-icon.png" class="inline-icon" alt="menu icon"/>{:/} (menu) icon, and then go to **Management** > **Dashboards Management** > **Index patterns**.
 2. Select **Create index pattern**.
-3. In the **Index pattern name** field, enter a name for your index pattern. When you start typing, OpenSearch Dashboards adds a wildcard (`*`) to the end of the name so that the pattern matches multiple indexes. The indexes, data streams, and aliases that match the pattern are listed below the field.
+3. In the **Index pattern name** field, enter a name for your index pattern. When you start typing, OpenSearch Dashboards adds a wildcard (`*`) to the end of the name so that the pattern matches multiple indexes. The indexes, data streams, and aliases that match the pattern are listed below the field. To leave out some of the matching indexes, see [Excluding indexes from an index pattern](#excluding-indexes-from-an-index-pattern).
 4. (Optional) In the **Display name** field, enter a name for OpenSearch Dashboards to display for this index pattern. If you leave this field empty, OpenSearch Dashboards displays the index pattern name.
 5. (Optional) To match system and hidden indexes, turn on **Include system and hidden indices**.
 6. Select **Next step**.
@@ -53,6 +53,38 @@ The following image shows the index pattern `security*`, which matches three ind
 After you create the index pattern, OpenSearch Dashboards opens the index pattern page, which lists the fields in the matching indexes along with their data types and properties, as shown in the following image.
 
 ![Index pattern table UI ]({{site.url}}{{site.baseurl}}/images/dashboards/index-pattern-table.png){: width="700" }
+
+## Excluding indexes from an index pattern
+
+To exclude indexes that match a wildcard, add a comma to the index pattern name, followed by a minus sign (`-`) and the indexes to exclude. For example, the `logs-*,-logs-archive*` index pattern matches all indexes starting with `logs-` except those starting with `logs-archive`.
+
+The list of matching indexes below the **Index pattern name** field doesn't include the excluded indexes, so you can verify the exclusion before you create the index pattern.
+
+## Managing index patterns
+
+To manage an existing index pattern, select the {::nomarkdown}<img src="{{site.url}}{{site.baseurl}}/images/icons/menu-icon.png" class="inline-icon" alt="menu icon"/>{:/} (menu) icon, go to **Management** > **Dashboards Management** > **Index patterns**, and then select the index pattern.
+
+### Changing the matched indexes
+
+You can't edit the name of an index pattern, so you can't change the indexes it matches. To remove indexes from an index pattern, delete the index pattern and create a new one that [excludes them](#excluding-indexes-from-an-index-pattern).
+
+Visualizations, dashboards, and saved searches refer to an index pattern by its ID. To keep them working, assign the new index pattern the same ID as the deleted one in the **Custom index pattern ID** field when you [configure the settings](#step-2-configure-the-settings). The ID of an index pattern is the last part of its page URL, after `/patterns/`.
+
+### Deleting an index pattern
+
+To delete an index pattern, follow these steps:
+
+1. On the index pattern page, select the {::nomarkdown}<img src="{{site.url}}{{site.baseurl}}/images/icons/trash-icon.png" class="inline-icon" alt="trash icon"/>{:/} (trash) icon.
+2. In the **Delete index pattern?** dialog, select **Delete**.
+
+Deleting an index pattern doesn't delete the indexes or data that it matches. Visualizations and saved searches that use the deleted index pattern can't be opened until you create an index pattern with the same ID. For more information, see [Changing the matched indexes](#changing-the-matched-indexes).
+
+To delete multiple index patterns at once, follow these steps:
+
+1. Go to **Management** > **Dashboards Management** > **Saved objects**.
+2. From the **Type** list, select **index-pattern**.
+3. Select the checkboxes next to the index patterns that you want to delete, and then select **Delete**.
+4. In the **Delete assets** dialog, review the list and select **Delete**.
 
 ## Best practices
 
