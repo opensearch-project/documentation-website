@@ -23,15 +23,16 @@ const tpl = `
         box-sizing: border-box;
     }
     
+    /* Theme variables reach into the shadow DOM, so dark mode works. Fallbacks are light theme values. */
     #root {
         text-decoration: none;
-        color: #FFFFFF;
-        background-color: #00509c;
-        background-image: var(--normal-bg);
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25), 0 4px 10px rgba(0, 0, 0, 0.12);
-        border-radius: 4px;
-        padding: 0.3em 3.8em 0.3em 1em;
+        color: var(--link-color, #0055a6);
+        background-color: var(--body-bg, #ffffff);
+        border: 1px solid currentColor;
+        border-radius: var(--border-radius-sm, 4px);
+        padding: calc(0.3em - 1px) calc(3.8em - 1px) calc(0.3em - 1px) calc(1em - 1px);
         margin: 0;
+        font-weight: 600;
 
         position: relative;
         display: block;
@@ -40,16 +41,16 @@ const tpl = `
     }
     
     #root:hover {
-        background-image: var(--hover-bg);
+        background-color: var(--card-hover-bg, #f4f8fb);
     }
     
     #root:focus {
         outline: none;
     }
     
-    :host(:not([aria-expanded="true"])) #root:focus,
-    #root:focus:hover {
-        box-shadow: 0 0 0 3px rgba(0, 0, 255, 0.25);
+    #root:focus-visible {
+        outline: 2px solid var(--focus-ring, rgba(0, 94, 184, 0.4));
+        outline-offset: 2px;
     }
     
     #root:before {
@@ -57,12 +58,10 @@ const tpl = `
         position: absolute;
         top: 5px;
         bottom: 5px;
-        width: 0;
-        border-width: 0 1px;
-        border-color: #000 rgba(0, 0, 0, .2) #000 rgba(255, 255, 255, .6);
         right: 2em;
-        border-style: solid;
-        background-blend-mode: multiply;
+        width: 0;
+        border-left: 1px solid currentColor;
+        opacity: 0.35;
     }
     
     #root > svg {
@@ -73,17 +72,17 @@ const tpl = `
     
     #dropdown {
         position: absolute;
-        width: calc(100% - 2px);
-        top: 100%;
+        width: 100%;
+        top: calc(100% + 4px);
         left: 0;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25), 0 4px 10px rgba(0, 0, 0, 0.12);
 
-        margin: -5px 1px 0 1px;
-        padding-top: 5px;
+        margin: 0;
+        padding: 4px 0;
         white-space: nowrap;
-        border-radius: 0 0 4px 4px;
+        border: 1px solid var(--border-color, #d9e1e2);
+        border-radius: var(--border-radius-sm, 4px);
 
-        background: #fff;
+        background: var(--body-bg, #ffffff);
         z-index: 1;
 
         /* for scroll */
@@ -136,30 +135,26 @@ const tpl = `
         display: block;
         white-space: nowrap;
         padding: 0.3em calc(3.8em - 1px) 0.3em calc(1em - 1px);
-        border-bottom: 1px solid #eee;
         text-decoration: none;
-        color: #0053b8;
+        color: var(--link-color, #0055a6);
+        font-weight: 600;
         position: relative;
         line-height: 1.6em;
     }
     
-    #dropdown > a:last-child {
-        border: 0;
-    }
-    
     #dropdown > a:hover {
-        background: #efefef;
+        background: var(--nav-hover-bg, #f4f8fb);
     }
     
     a.latest:after {
-        content: "LATEST";
+        content: "Latest";
         position: absolute;
-        left: 15.6em;
-        font-size: 0.6em;
-        font-weight: 700;
+        right: 1.25em;
+        font-size: 0.75em;
+        font-weight: 600;
         top: 50%;
         transform: translateY(-50%);
-        color: #999;
+        color: var(--text-light, #4d8399);
         white-space: nowrap;
     }
     
@@ -168,9 +163,8 @@ const tpl = `
     #dropdown > a.archived,
     #dropdown > a.show-archived {
         font-size: .8em;
-        text-transform: uppercase;
-        color: #999;
-        font-weight: 700;
+        color: var(--text-light, #4d8399);
+        font-weight: 600;
         line-height: 2em;
         display: flex;
         align-items: center;

@@ -18,4 +18,4 @@ flows:
 
 Learn how to create AI-powered search workflows that combine embedding models, vector indexes, and search pipelines into end-to-end search solutions.
 
-{% include cards.html cards=page.flows %}
+{% include cards.html cards=page.flows variant="spaced" %}

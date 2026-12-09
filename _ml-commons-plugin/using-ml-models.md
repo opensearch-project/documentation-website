@@ -27,7 +27,7 @@ gpu:
 
 You can upload machine learning (ML) models to your OpenSearch cluster and run them locally. Choose one of the following options.
 
-{% include cards.html cards=page.models %}
+{% include cards.html cards=page.models variant="spaced" %}
 
 For production environments, run local models on dedicated ML nodes. For more information, see [Node selection settings]({{site.url}}{{site.baseurl}}/ml-commons-plugin/cluster-settings/#node-selection-settings).
 {: .important}
@@ -35,4 +35,4 @@ For production environments, run local models on dedicated ML nodes. For more in
 Running local models on the CentOS 7 operating system is not supported. Additionally, some local models can't run on all hardware and operating systems.
 {: .important}
 
-{% include cards.html cards=page.gpu %}
+{% include cards.html cards=page.gpu variant="spaced" %}

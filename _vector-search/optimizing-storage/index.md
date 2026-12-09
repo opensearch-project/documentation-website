@@ -19,7 +19,7 @@ storage_cards:
 
 Vector search operations can be resource intensive, especially when dealing with large-scale vector datasets. OpenSearch provides several optimization techniques for reducing memory usage.
 
-{% include cards.html cards=page.storage_cards %}
+{% include cards.html cards=page.storage_cards variant="spaced" %}
 
 ## Disk-friendly quantization using the opensearch-jvector plugin
 

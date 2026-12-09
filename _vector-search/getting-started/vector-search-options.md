@@ -67,7 +67,7 @@ Working with embeddings generated outside of OpenSearch involves the following s
 
 </details>
 
-{% include cards.html cards=page.quickstart_cards %}
+{% include cards.html cards=page.quickstart_cards variant="spaced" %}
 
 ### Option 2: Generate embeddings within OpenSearch
 
@@ -91,4 +91,4 @@ Working with text that is automatically converted to embeddings within OpenSearc
 
 </details>
 
-{% include cards.html cards=page.tutorial_cards %}
+{% include cards.html cards=page.tutorial_cards variant="spaced" %}

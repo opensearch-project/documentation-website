@@ -7,7 +7,3 @@ nav_exclude: true
 permalink: /search.html
 sitemap: false
 ---
-
-{% include banner.html %}
-
-{% include cards.html %}

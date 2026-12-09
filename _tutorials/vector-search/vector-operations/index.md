@@ -33,4 +33,4 @@ vector_operations:
 
 Learn how to perform vector operations in OpenSearch, including generating embeddings from structured data, indexing vectors, and running vector searches.
 
-{% include cards.html cards=page.vector_operations %}
+{% include cards.html cards=page.vector_operations variant="spaced" %}

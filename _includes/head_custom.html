@@ -38,6 +38,9 @@
   })();
 </script>
 
+<link rel="preload" href="{{ '/assets/fonts/noto-sans/noto-sans-latin-normal-variable.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ '/assets/fonts/source-sans-3/source-sans-3-latin-normal-variable.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+
 {% if site.doc_version != "latest" or page.url == "/search.html" or page.url == "/404.html" %}
 <meta name="robots" content="noindex, follow">
 {% endif %}

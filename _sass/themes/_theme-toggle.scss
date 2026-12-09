@@ -79,36 +79,22 @@
   }
 }
 
+// Two toggles: one for small screens, one for desktop. Show one at a time.
 .theme-toggle-desktop {
   display: none;
   align-items: center;
 
-  @include mq(lg) {
+  @media screen and (min-width: $header-banner-min-width) {
     display: flex;
-    margin-right: 1rem;
   }
 }
 
-.theme-toggle {
-  @media screen and (max-width: ($content-width + $nav-width - 1)) {
-    position: absolute;
-    top: 15px;
-    right: 70px;
-    z-index: 10;
-  }
+#top > .navigation-container > .theme-toggle {
+  width: 44px;
+  height: 44px;
 
-  @include mq(lg) {
-    display: none; // use .theme-toggle-desktop instead
-  }
-}
-
-.theme-toggle-desktop .theme-toggle {
-  @include mq(lg) {
-    display: flex !important;
-    position: static;
-    top: auto;
-    right: auto;
-    z-index: auto;
+  @media screen and (min-width: $header-banner-min-width) {
+    display: none;
   }
 }
 

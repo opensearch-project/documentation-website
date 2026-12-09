@@ -54,7 +54,7 @@ OpenSearch provides observability capabilities for monitoring applications, infr
 
 To get started, choose the type of data that you want to explore. The log and trace analytics tutorials ingest sample data into OpenSearch and explore it in OpenSearch Dashboards.
 
-{% include cards.html cards=page.getting_started_cards %}
+{% include cards.html cards=page.getting_started_cards variant="spaced" %}
 
 ---
 

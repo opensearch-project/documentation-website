@@ -16,4 +16,4 @@ more_cards:
 
 In addition to general benchmarking, OpenSearch Benchmark provides several specialized features.
 
-{% include cards.html cards=page.more_cards %}
+{% include cards.html cards=page.more_cards variant="spaced" %}

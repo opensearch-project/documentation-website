@@ -16,7 +16,6 @@ tutorial_cards:
   - heading: "Choosing a workload"
     description: "Choose a benchmark workload based on your cluster's use case"
     link: "/benchmark/choosing-a-workload/"
-more_cards:
   - heading: "User guide"
     description: "Learn how to benchmark the performance of your cluster"
     link: "/benchmark/user-guide/index/"
@@ -57,4 +56,3 @@ OpenSearch Benchmark is a macrobenchmark utility provided by the [OpenSearch Pro
 ## Resources
 
 {% include cards.html cards=page.tutorial_cards %}
-{% include cards.html cards=page.more_cards %}
