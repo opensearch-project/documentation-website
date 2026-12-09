@@ -57,7 +57,9 @@ module Jekyll::LinkChecker
   ##
   # Anchors that only JavaScript adds to the page, so the link checker can't find them.
   # Maps URL patterns (matched without the fragment) to fragment patterns.
-  @fragments_to_skip = LinkChecker::Config::DEFAULT_FRAGMENTS_TO_SKIP.merge(
+  # The production build runs Ruby 3.2, which installs a ruby-link-checker older than 0.7.0 without this constant.
+  default_fragments_to_skip = defined?(LinkChecker::Config::DEFAULT_FRAGMENTS_TO_SKIP) ? LinkChecker::Config::DEFAULT_FRAGMENTS_TO_SKIP : {}
+  @fragments_to_skip = default_fragments_to_skip.merge(
     %r{\Ahttps://([a-z0-9-]+\.)?console\.aws\.amazon\.com/} => /./, # console app routes, such as #/functions
     %r{\Ahttps://docs\.ogc\.org/} => /./, # section anchors added by JavaScript
     %r{\Ahttps://kafka\.apache\.org/} => /./ # heading anchors added by JavaScript
