@@ -66,7 +66,7 @@ POST /_ltr/_featureset/my_featureset/_addfeatures/titleSearch
 
 This adds the `titleSearch` feature to the next ordinal position within the `my_featureset` feature set.
 
-By default, adding a feature whose name already exists in the feature set fails. To update existing features instead, set the `merge` query parameter to `true`. Features with matching names are replaced and keep their ordinal positions, and features with new names are appended to the end of the feature set:
+By default, adding a feature that has the same name as an existing feature in the feature set fails. To replace existing features, set the `merge` query parameter to `true`. OpenSearch replaces features that have matching names, retaining their ordinal positions, and appends features that have new names to the end of the feature set:
 
 ```json
 POST /_ltr/_featureset/my_featureset/_addfeatures/titleSearch?merge=true
@@ -202,7 +202,7 @@ DELETE _ltr/wikipedia/_featureset/attempt_1
 
 ## Model caching
 
-The Learning to Rank plugin uses internal caches for features, feature sets, and compiled models. To force the models to be recompiled, you can clear the cache for a feature store. The following request clears the cache for the default feature store:
+OpenSearch uses internal caches for Learning to Rank features, feature sets, and compiled models. To force OpenSearch to recompile the models, clear the cache for a feature store. The following request clears the cache for the default feature store:
 
 ```json
 POST /_ltr/_clearcache
@@ -216,20 +216,20 @@ POST /_ltr/wikipedia/_clearcache
 ```
 {% include copy-curl.html %}
 
-To get cluster-wide cache statistics, use the following request:
+To retrieve cluster-wide cache statistics, send the following request:
 
 ```json
 GET /_ltr/_cachestats
 ```
 {% include copy-curl.html %}
 
-You can control the characteristics of the internal caches by using the following settings.
+You can configure the internal caches using the following settings.
 
 Setting | Dynamic | Description
 :--- | :--- | :---
 `ltr.caches.max_mem` | Yes | The maximum amount of memory each cache can use. This limit applies to the feature, feature set, and model caches separately, so the total memory used by the caches on a node can reach three times this value. Default is 1% of the JVM heap, but at least 10 MB and at most 10% of the heap.
-`ltr.caches.expire_after_write` | No | The amount of time after which a cache entry is evicted following its insertion. Set to `0` to disable. Default is `1h`.
-`ltr.caches.expire_after_read` | No | The amount of time after which a cache entry is evicted following its last access. Set to `0` to disable. Default is `1h`.
+`ltr.caches.expire_after_write` | No | The amount of time after which a cache entry is evicted following its insertion. Set to `0` to disable expiration. Default is `1h`.
+`ltr.caches.expire_after_read` | No | The amount of time after which a cache entry is evicted following its last access. Set to `0` to disable expiration. Default is `1h`.
 
 To configure the static settings, add them to `opensearch.yml` on each node, as shown in the following example:
 
