@@ -284,20 +284,27 @@ The example logs the features in the response, enabling future model retraining 
 
 Feature sets can be expanded. For example, as shown in the following example request, if a new feature, such as `user_rating`, needs to be incorporated, it can be added to the existing feature set `more_movie_features`:
 
-``` json
-PUT _ltr/_feature/user_rating/_addfeatures
+```json
+POST _ltr/_featureset/more_movie_features/_addfeatures
 {
     "features": [
-        "name": "user_rating",
-        "params": [],
-        "template_language": "mustache",
-        "template" : {
-            "function_score": {
-                "functions": {
-                    "field": "vote_average"
-                },
-                "query": {
-                    "match_all": {}
+        {
+            "name": "user_rating",
+            "params": [],
+            "template_language": "mustache",
+            "template": {
+                "function_score": {
+                    "functions": [
+                        {
+                            "field_value_factor": {
+                                "field": "vote_average",
+                                "missing": 0
+                            }
+                        }
+                    ],
+                    "query": {
+                        "match_all": {}
+                    }
                 }
             }
         }
