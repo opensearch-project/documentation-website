@@ -7,7 +7,7 @@
 {% endif %}
 <div role="banner" id="top">
   <div class="navigation-container">
-    <a class="navigation-container--logo" href="https://docs.opensearch.org/">
+    <a class="navigation-container--logo" href="{{ site.url }}{{ site.latesturl }}/">
       <span class="navigation-container--logo-text">OpenSearch</span>
       <svg width="200" height="39" viewBox="0 0 200 39" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
         <g clip-path="url(#clip0_723_1352)">
@@ -85,8 +85,9 @@
       </div>
       <nav class="top-sections" aria-label="Documentation sections">
         {%- assign current_section_label = site.data.top_nav.sections.first.label -%}
+        {%- if page.layout == 'home' -%}{%- assign current_section = '' -%}{%- else -%}{%- assign current_section = page.section -%}{%- endif -%}
         {%- for nav_section in site.data.top_nav.sections -%}
-          {%- if nav_section.match contains page.section -%}{%- assign current_section_label = nav_section.label -%}{%- endif -%}
+          {%- if nav_section.match contains current_section -%}{%- assign current_section_label = nav_section.label -%}{%- endif -%}
         {%- endfor %}
         <button type="button" class="top-sections--button" aria-expanded="false" aria-controls="top-sections-list">
           <span class="top-sections--button-label">Section</span>
@@ -100,7 +101,7 @@
             {%- else -%}
               {%- assign nav_section_url = site.url | append: site.latesturl | append: nav_section.path -%}
             {%- endif %}
-          <li><a href="{{ nav_section_url }}"{% if nav_section.match contains page.section %} aria-current="true"{% endif %}>{{ nav_section.label }}</a></li>
+          <li><a href="{{ nav_section_url }}"{% if current_section != '' and nav_section.match contains current_section %} aria-current="true"{% endif %}>{{ nav_section.label }}</a></li>
           {%- endfor %}
         </ul>
       </nav>

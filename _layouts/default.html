@@ -67,17 +67,12 @@ layout: table_wrappers
         {%- assign section_href = page.section-url | default: default_section_href -%}
         <div class="version-wrapper" id="version-panel">
           {% if page.section == "opensearch" %}
-            <a href="{{site.url}}{{site.baseurl}}/about/" class="site-category">{{ page.section-name }}</a>
+          <a href="{{site.url}}{{site.baseurl}}/about/" class="site-category">{{ page.section-name }}</a>
+          <version-selector selected="{{ site.data.versions.current }}"></version-selector>
           {% else %}
-            <a href="{{site.url}}{{site.baseurl}}{{ section_href }}" class="site-category">{{ page.section-name }}</a>
+          <a href="{{site.url}}{{site.baseurl}}{{ section_href }}" class="site-category">{{ page.section-name }}</a>
           {% endif %}
-          
-          <a href="{{site.url}}{{site.latesturl}}/" class="back-link">&#x2190; Back to docs home</a>
-          
-          {% if page.section == "opensearch" %}
-            <version-selector selected="{{ site.data.versions.current }}"></version-selector>
-          {% endif %}
-          </div>
+        </div>
         {% assign pages_top_size = site.html_pages
             | where_exp:"item", "item.title != nil"
             | where_exp:"item", "item.parent == nil"

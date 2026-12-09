@@ -329,93 +329,11 @@
 }
 
 
-.os-banner {
-    background: var(--banner-bg);
-    border-top: 6px solid $blue-vibrant-300;
-    border-radius: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    color: $white;
-    margin-bottom: 2.5rem;
-    @include mq(md) {
-        margin-bottom: 3.5rem;
+.home-get-started {
+    margin: 1.25rem 0 2.5rem;
+
+    .btn-dark-blue {
+        display: inline-block;
+        margin-left: 0;
     }
 }
-
-  .banner-head {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    padding: 2rem 1.5rem;
-    @include mq(md) {
-        flex-direction: row;
-        align-items: flex-end;
-        justify-content: space-between;
-        padding: 3rem 3rem 2.75rem;
-    }
-  }
-
-  .banner-text-div {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    max-width: 44rem;
-  }
-
-  .banner-text-header {
-    @include heading-sans-serif;
-    display: block;
-    font-size: 2rem;
-    font-weight: 600;
-    line-height: 1.1;
-    overflow-wrap: break-word;
-    @include mq(sm) {
-        font-size: 2.25rem;
-    }
-    @include mq(md) {
-        font-size: 3rem;
-    }
-    color: $white;
-  }
-
-  .banner-text-description {
-    margin: 1rem 0 0;
-    font-size: 1.0625rem;
-    font-weight: 400;
-    font-style: normal;
-    line-height: 1.55;
-    @include mq(md) {
-        font-size: 1.25rem;
-    }
-    color: $primary-open-sky-t3;
-  }
-
-  .btn-contribute {
-    @extend .btn-general;
-    flex-shrink: 0;
-    margin: 0;
-    padding: 0.7rem 1.25rem;
-    float: none;
-    font-size: 1rem;
-    color: $white;
-    background-color: transparent;
-    border-color: rgba(255, 255, 255, 0.6);
-    &:hover:not([disabled]) {
-      color: $blue-dk-300;
-      background-color: $white;
-      border-color: $white;
-    }
-  }
-
-  .btn-contribute span {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    pointer-events: none;
-
-    svg {
-      fill: currentColor;
-    }
-  }

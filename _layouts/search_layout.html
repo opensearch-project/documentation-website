@@ -27,7 +27,6 @@ layout: table_wrappers
       </head>
   
       <div class="search-page--wrapper">
-        <!-- Search input box at the top -->
         <div class="search-page--input-container">
             <div class="search-page--results--wrapper">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" class="search-page--results--input-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -37,7 +36,7 @@ layout: table_wrappers
                 <input type="search" class="search-page--results--input-box" id="searchPageInput" placeholder="Search" aria-label="Search" autocomplete="off">
             </div>
         </div>
-    
+
         <div class="search-page">
             <aside class="search-page--sidebar" aria-labelledby="searchPageFiltersHeading">
             <h2 class="search-page--sidebar--heading" id="searchPageFiltersHeading">Filters</h2>
@@ -122,7 +121,9 @@ layout: table_wrappers
 }
 </script>
 <script>
-    const searchInput = document.getElementById('searchPageInput');
+    /* The header field, plus a field on the page for phones, where the header field is behind a button. */
+    const searchInputs = [document.getElementById('search-input'), document.getElementById('searchPageInput')];
+    function setSearchInputs(query) { searchInputs.forEach(input => { if (input) input.value = query; }); }
     const checkboxes = document.querySelectorAll('.category-checkbox');
 
     function getSelectedCategory() {
@@ -185,14 +186,16 @@ layout: table_wrappers
     /* Puts the search box and the results back in step with the address bar when the reader moves
        between two searches with the back or forward button, which does not reload the page. */
     window.addEventListener('popstate', () => {
-      searchInput.value = getUrlQuery();
-      runSearch(searchInput.value.trim());
+      setSearchInputs(getUrlQuery());
+      runSearch(getUrlQuery().trim());
     });
 
-    searchInput.addEventListener('keydown', function(event) {
+    document.getElementById('searchPageInput').addEventListener('keydown', event => {
       if (event.key === 'Enter') {
-          event.preventDefault();
-          triggerSearch(searchInput.value.trim());
+        event.preventDefault();
+        const query = event.target.value.trim();
+        setSearchInputs(query);
+        triggerSearch(query);
       }
     });
       
@@ -205,8 +208,6 @@ layout: table_wrappers
         const categoryEvent = document.getElementById('categoryEvent');
         const categoryAnnouncements = document.getElementById('categoryAnnouncements');
         const categoryNews = document.getElementById('categoryNews');
-        const searchInput = document.getElementById('searchPageInput');
-
         function updateAllCheckbox() {
             if (categoryDocumentation.checked && categoryBlog.checked && categoryEvent.checked && categoryAnnouncements.checked && categoryNews.checked) {
                 categoryAll.checked = true;
@@ -233,33 +234,32 @@ layout: table_wrappers
 
         categoryAll.addEventListener('change', () => {
             updateChildCheckboxes(); 
-            triggerSearch(searchInput.value.trim());
+            triggerSearch(getUrlQuery().trim());
         });
         categoryDocumentation.addEventListener('change',  () => {
             updateAllCheckbox(); 
-            triggerSearch(searchInput.value.trim());
+            triggerSearch(getUrlQuery().trim());
         });
         categoryBlog.addEventListener('change', () => {
             updateAllCheckbox(); 
-            triggerSearch(searchInput.value.trim());
+            triggerSearch(getUrlQuery().trim());
         });
         categoryAnnouncements.addEventListener('change', () => {
             updateAllCheckbox(); 
-            triggerSearch(searchInput.value.trim());
+            triggerSearch(getUrlQuery().trim());
         });
         categoryNews.addEventListener('change', () => {
             updateAllCheckbox(); 
-            triggerSearch(searchInput.value.trim());
+            triggerSearch(getUrlQuery().trim());
         });
         categoryEvent.addEventListener('change', () => {
             updateAllCheckbox(); 
-            triggerSearch(searchInput.value.trim());
+            triggerSearch(getUrlQuery().trim());
         });
     });
 </script>
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-      const searchInput = document.getElementById('searchPageInput');
 
       /* Fills the box from the address bar and searches, so that a copied link or a reload shows the
          results it promises. `getUrlQuery` returns the query ready to use, decoded once, which is what
@@ -267,8 +267,8 @@ layout: table_wrappers
       const searchQuery = getUrlQuery();
 
       if (searchQuery) {
-        searchInput.value = searchQuery;
-        triggerSearch(searchInput.value.trim());
+        setSearchInputs(searchQuery);
+        triggerSearch(searchQuery.trim());
       }
     });
 </script>

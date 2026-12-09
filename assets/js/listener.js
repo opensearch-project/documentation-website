@@ -52,6 +52,7 @@ function debounce(fn, delay) {
 }
 
 function handleNavScroll() {
+    if (!versionPanel) return;
     if (nav.scrollTop > 0) {
         versionPanel.classList.add('nav-shadow');
     } else {

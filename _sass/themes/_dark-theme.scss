@@ -216,25 +216,17 @@ $text-light-primary: #F0F2F4;
     }
   }
 
-  .back-link:not(.site-category) {
-    color: var(--link-color) !important;
-  }
-
   .site-category,
   .side-bar .site-category,
   a.site-category {
     color: var(--body-text) !important;
     text-decoration: none !important;
-    background-image: linear-gradient(var(--border-color) 0%, var(--border-color) 100%) !important;
-    background-repeat: repeat-x !important;
-    background-position: 0 100% !important;
-    background-size: 1px 1px !important;
+    background-image: none !important;
 
     &:hover,
     &:active,
     &:focus {
       color: var(--body-text) !important;
-      background-image: linear-gradient(var(--border-color) 0%, var(--border-color) 100%) !important;
     }
   }
 
