@@ -45,7 +45,7 @@ The response contains the shard counts for the operation:
 }
 ```
 
-Starting in OpenSearch 3.11, `skipped` counts shards whose warmup did not load any native library indexes, and the response includes per-index details. For the fields, see [Warmup operation]({{site.url}}{{site.baseurl}}/vector-search/api/knn/#warmup-operation).
+The `skipped` field contains the number of shards that didn't require warmup, and the `indices` object contains warmup details for each index. For more information about the response fields, see [Warm up indexes]({{site.url}}{{site.baseurl}}/vector-search/api/knn/#warm-up-indexes).
 
 The warmup API operation loads all native library indexes for all shards (primaries and replicas) for the specified indexes into the cache, so there's no penalty for loading native library indexes during initial searches.
 
