@@ -41,12 +41,12 @@ $light-theme-navigation-background: #F1FBFF;
   // Colors
 
   --body-bg: #{$white};
-  --body-text: #{$grey-dk-300};
+  --body-text: #{$grey-dk-200};
   --heading-color: #{$blue-dk-300};
 
   --sidebar-bg: #{$grey-lt-000};
   --code-bg: #{$grey-lt-000};
-  --nav-bg: #{$light-theme-navigation-background};
+  --nav-bg: var(--body-bg);
   --nav-link-color: #{$primary-open-sky-s3};
   --nav-link-hover-color: #{$primary-open-sky-s2};
   --link-color: #{$blue-300};
@@ -78,7 +78,7 @@ $light-theme-navigation-background: #F1FBFF;
   --text-light: #{$grey-dk-000};
   --text-inverse: #{$white};
 
-  --light-theme-navigation-background: #{$light-theme-navigation-background};
+  --light-theme-navigation-background: var(--body-bg);
 
   --input-bg: #{$primary-pacific-sky-t2};
 
@@ -93,44 +93,47 @@ $light-theme-navigation-background: #F1FBFF;
   --search-hover-overlay: rgba(0, 85, 166, 0.45);
   --hover-overlay-light: #{$blue-lt-000};
 
-  --callout-note-bg: rgba(0, 163, 224, 0.1);
-  --callout-tip-bg: rgba(44, 213, 196, 0.1);
+  --callout-note-bg: #{$primary-pacific-sky-t3};
+  --callout-note-border: #{$blue-200};
+  --callout-note-label: #{$blue-300};
+  --callout-tip-bg: rgba(44, 213, 196, 0.07);
   --callout-tip-border: #{$green-100};
-  --callout-warning-bg: rgba(255, 184, 28, 0.1);
+  --callout-tip-label: #{$green-300};
+  --callout-warning-bg: rgba(255, 184, 28, 0.09);
   --callout-warning-border: #{$yellow-000};
-  --callout-error-bg: rgba(246, 82, 117, 0.1);
+  --callout-warning-label: #{$yellow-300};
+  --callout-error-bg: rgba(246, 82, 117, 0.07);
   --callout-error-border: #{$red-100};
+  --callout-error-label: #{$red-300};
+
+  --search-input-bg: #{$white};
+  --search-input-border: #{$blue-dk-100};
+  --rule-color: #{$grey-lt-300};
+  --rule-strong: #{$blue-dk-300};
+  --link-underline: #{$blue-000};
+  --focus-ring: #{$blue-vibrant-300};
+  --button-outline: #{$blue-dk-100};
+  --label-yellow-text: #{$yellow-300};
+  --inline-code-bg: rgba(0, 94, 184, 0.07);
+  --inline-code-text: #{$primary-deep-blue-sea-s3};
+  --code-panel-bg: #{$primary-deep-blue-sea-s3};
+  --code-panel-text: #{$primary-open-sky-t3};
+  --code-panel-rule: rgba(255, 255, 255, 0.1);
+  --code-panel-button: #{$primary-open-sky-t2};
+  --code-panel-button-border: rgba(155, 207, 237, 0.35);
+  --nav-hover-bg: #{$primary-pacific-sky-t3};
+  --nav-active-bg: #{$primary-pacific-sky-t3};
+  --search-meta-text: #{$grey-dk-100};
+  --search-mark-bg: rgba(0, 163, 224, 0.12);
+  --card-hover-bg: #{$primary-pacific-sky-t3};
+  --step-number: #{$blue-200};
+  --banner-bg: #{$blue-dk-300};
 
   --error-bright: #{$blue-300};
   --card-hover-description: #{$blue-100};
   --disabled-text: rgba(42, 47, 55, 0.6);
   --disabled-bg: rgba(245, 247, 247, 0.5);
   --stripe-pattern: rgba(0, 0, 0, 0.04);
-
-  .top-banner-search--field-with-results--field--wrapper--search-component--search-input {
-    background-color: var(--input-bg);
-    color: var(--nav-link-hover-color);
-    border: 1px solid var(--input-bg);
-    border-radius: 6px;
-
-    &::placeholder {
-      color: var(--nav-link-hover-color);
-    }
-
-    &:focus {
-      outline: 0;
-      background-color: var(--surface-primary);
-      border-color: var(--input-bg);
-    }
-  }
-
-  .top-banner-search--field-with-results--field--wrapper--search-component--search-icon {
-    color: #{$grey-dk-000};
-  }
-
-  .top-banner-search--field-with-results--field--wrapper--search-component--search-input:focus + .top-banner-search--field-with-results--field--wrapper--search-component--search-label .top-banner-search--field-with-results--field--wrapper--search-component--search-icon {
-    color: var(--link-color);
-  }
 
   #search-results.top-banner-search--field-with-results--field--wrapper--search-component--search-results {
     background-color: var(--surface-primary);

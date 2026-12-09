@@ -37,12 +37,12 @@ OpenSearch Benchmark provides a built-in synthetic data generator that can creat
 
 OpenSearch Benchmark supports the following data generation methods.
 
-{% include cards.html cards=page.cards %}
+{% include cards.html cards=page.cards variant="spaced" %}
 
 For advanced synthetic data generation capabilities, explore vector generation.
 
-{% include cards.html cards=page.more_cards %}
+{% include cards.html cards=page.more_cards variant="spaced" %}
 
 ## Tips and best practices
 
-{% include cards.html cards=page.tip_cards %}
+{% include cards.html cards=page.tip_cards variant="spaced" %}

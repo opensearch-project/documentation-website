@@ -20,6 +20,7 @@ demo_cards:
   - heading: "Explore AI search and RAG demos"
     description: "Try interactive Hugging Face demos showcasing AI search, multimodal RAG, and agentic RAG"
     link: "https://huggingface.co/spaces/opensearch-project/OpenSearch-AI"
+    link_text: "Try the demos"
 more_cards:
   - heading: "AI search"
     description: "Discover AI search, from <b>semantic</b>, <b>hybrid</b>, and <b>multimodal</b> search to <b>RAG</b>"
@@ -1142,14 +1143,14 @@ DELETE /_search/pipeline/hybrid-search-pipeline
 
 ## Interactive demos
 
-{% include cards.html cards=page.demo_cards %}
+{% include cards.html cards=page.demo_cards variant="spaced" %}
 
 ## Getting started
 
 You can bring your own vectors or let OpenSearch generate embeddings automatically from your data. For more information, see [Preparing vectors]({{site.url}}{{site.baseurl}}/vector-search/getting-started/vector-search-options/).
 {: .info }
 
-{% include cards.html cards=page.tutorial_cards %}
+{% include cards.html cards=page.tutorial_cards variant="spaced" %}
 
 {% include list.html list_items=page.items%}
 

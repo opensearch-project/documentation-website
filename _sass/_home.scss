@@ -1,40 +1,43 @@
-@mixin gradient-open-sky {
-    background: linear-gradient(180deg, var(--home-card-bg-start) 0%, var(--home-card-bg-mid) 48.15%, var(--home-card-bg-end) 100%);
-}
-
-
-@mixin thick-edge-left {
-    border-left: var(--card-accent-border) 10px solid;
-}
-
 * {
     box-sizing: border-box;
 }
 
 .main-content-wrap-home {
     width: 100%;
-    background-color: var(--surface-secondary);
-    padding: 3rem 4rem;
-  }
+    background-color: var(--body-bg);
+    padding: 1.5rem $gutter-spacing-sm 2.5rem;
+
+    @include mq(md) {
+        padding: 3rem 4rem;
+    }
+}
 
 // Card style
 
+// Each cell overlaps its neighbors by 1px, so shared edges draw as one line.
+@mixin ruled-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin: 1.25rem 0 0;
+    padding: 0 1px 1px 0; // room for the last column's and row's 1px overlap
+
+    > * {
+        border: 1px solid var(--border-color);
+        margin: 0 -1px -1px 0;
+    }
+}
+
 .home-card-container-wrapper {
-    @include gradient-open-sky;
-    margin-bottom: 2rem;
+    margin-bottom: 3rem;
 }
 
 .card-container-wrapper {
-    margin-bottom: 0;
+    margin: 1.5rem 0 2rem;
 }
 
 .home-card-container {
-    display: grid;
-    grid-template-columns: 1fr;
-    margin: 0 auto;
-    padding: 2rem;
-    grid-row-gap: 1rem;
-    grid-column-gap: 1rem;
+    @include ruled-grid;
     grid-auto-rows: 1fr;
     @include mq(md) {
         grid-template-columns: repeat(2, 1fr);
@@ -45,65 +48,81 @@
 }
 
 .card-container {
-    display: grid;
-    grid-template-columns: 1fr;
-    margin: 0 auto;
-    padding: 2rem 0;
-    grid-row-gap: 1rem;
-    grid-column-gap: 1rem;
+    @include ruled-grid;
     grid-auto-rows: 1fr;
-    @include mq(md) {
-        grid-template-columns: repeat(1, 1fr);
-    }
     @include mq(lg) {
         grid-template-columns: repeat(2, 1fr);
     }
 }
 
 .home-card {
-    @extend .panel;
-    @include thick-edge-left;
-    padding: 1rem;
-    margin-bottom: 2rem;
+    padding: 1.25rem 1.25rem 1rem;
     text-align: left;
-    background-color: var(--surface-primary);
+    background-color: var(--body-bg);
     display: flex;
     flex-direction: column;
     position: relative;
-    &:hover {
-        transition: all 0.25s ease;
-        box-shadow:2px 3px 5px var(--shadow-hover);
-        color: var(--link-color);
-        transform: scale(1.02);
-        > .heading {
+    transition: background-color var(--transition-fast);
+
+    &:hover,
+    &:focus-within {
+        background-color: var(--card-hover-bg);
+
+        .heading {
             color: var(--link-color);
         }
-        > .last-link {
+
+        .last-link {
             text-decoration: underline;
-            text-underline-offset: 3px;
+            text-underline-offset: 0.2em;
         }
+    }
+
+    &:focus-within {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: -2px;
     }
 }
 
 @mixin heading-font($size: 1.5rem) {
     @include heading-sans-serif;
     font-size: $size;
-    font-weight: 700;
+    font-weight: 600;
+    line-height: 1.25;
     color: var(--heading-color);
 }
 
 .heading {
-    @include heading-font;   
-    flex-grow: 1;
-    flex-basis: 1rem;
-    margin: 1rem 0 1.5rem 0;
+    @include heading-font(1.125rem);
+    flex-grow: 0;
+    margin: 0 0 0.5rem 0;
 }
 
 .card {
     @extend .home-card;
-    margin-bottom: 0;
     .heading {
-        @include heading-font(1.2rem);
+        @include heading-font(1.1875rem);
+        margin-bottom: 0.875rem;
+    }
+
+    ul {
+        margin: 0 0 0.75rem;
+        padding-left: 0;
+        list-style: none;
+
+        > li {
+            margin: 0 0 0.25rem;
+            padding-left: 0;
+
+            &::before {
+                content: none;
+            }
+        }
+
+        b,
+        strong {
+            font-weight: 600;
+        }
     }
 }
 
@@ -111,8 +130,8 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 1rem;
-    margin: 1rem 0 1.5rem 0;
+    gap: 0.75rem;
+    margin: 0 0 0.75rem 0;
 
     .heading {
         flex: 1;
@@ -122,20 +141,20 @@
 
 .card-image {
     flex-shrink: 0;
-    width: 60px;
-    height: 60px;
+    width: 40px;
+    height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    border-radius: 8px;
 
     img {
         width: 100%;
         height: 100%;
         object-fit: contain;
+        border: 0 !important;
         box-shadow: none;
-        border-radius: 8px;
+        border-radius: 0;
     }
 }
 
@@ -143,26 +162,33 @@
     height: 1.2em;
     width: auto;
     vertical-align: middle;
+    border: 0 !important;
     box-shadow: none;
-    border-radius: 4px;
+    border-radius: 0;
 }
 
 .heading-main {
-    @include heading-font;
+    @include heading-font(1.625rem);
     margin: 0;
-    padding: 3rem 0 0 2rem;
+    padding: 0 0 0.6rem 0;
+    border-bottom: 2px solid var(--rule-strong);
 }
 
 .description {
-    margin-top: auto;
+    margin-top: 0;
+    margin-bottom: 0.75rem;
+    font-size: $font-size-4;
+    line-height: 1.5;
+    color: var(--body-text);
 }
 
 .last-link {
-    height: 24px;
     margin-top: auto;
-    margin-bottom: 1rem;
+    margin-bottom: 0;
     padding: 0;
-    background-color: var(--surface-primary);
+    font-size: $font-size-3;
+    font-weight: 700;
+    background-color: transparent;
     border: none;
     color: var(--link-color);
     text-align: left;
@@ -170,38 +196,120 @@
 
 .card-link {
     position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 100%;
+    inset: 0;
+    z-index: 1;
+
+    &:focus-visible {
+        outline: none;
+    }
 }
 
-// List layout
+.card-link-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding-top: 0.25rem;
+    font-weight: 600;
+
+    svg {
+        flex-shrink: 0;
+        transition: transform var(--transition-fast);
+    }
+}
+
+.card:hover .card-link-text svg,
+.card:focus-within .card-link-text svg {
+    transform: translateX(2px);
+}
+
+// auto-fill keeps empty columns, so one or two cards keep a third of the width. max() caps the row at three.
+.card-container--spaced {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(max(13.5rem, calc((100% - 2rem) / 3)), 1fr));
+    grid-auto-rows: auto;
+    gap: 1rem;
+
+    > .card {
+        margin: 0;
+        padding: 1.25rem;
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-lg);
+        transition: background-color var(--transition-fast), border-color var(--transition-fast);
+
+        &:hover,
+        &:focus-within {
+            border-color: var(--link-color);
+        }
+
+        &:focus-within {
+            outline-offset: 2px;
+        }
+
+        .heading {
+            margin-bottom: 0.75rem;
+        }
+
+        .description {
+            margin-bottom: 1rem;
+        }
+
+        .description:last-child {
+            margin-bottom: 0;
+        }
+
+        .card-header {
+            gap: 0.625rem;
+            margin-bottom: 0.75rem;
+
+            .heading {
+                margin: 0;
+            }
+        }
+
+        .card-image {
+            width: 28px;
+            height: 28px;
+        }
+    }
+}
+
 
 .numbered-list {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
-    padding: 1rem;
+    gap: 0;
+    padding: 0;
+    margin: 1.5rem 0 2rem;
+
+    > .heading {
+        @include heading-font(1.25rem);
+        margin-bottom: 0.75rem;
+    }
 }
 
 .list-item {
     display: flex;
-    align-items: flex-start;
-    gap: 1rem;
+    align-items: baseline;
+    gap: 1.25rem;
+    padding: 1.1rem 0 0.6rem;
+    border-top: 1px solid var(--border-color);
+
+    &:last-child {
+        border-bottom: 1px solid var(--border-color);
+    }
 }
 
 .number-circle {
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 50%;
-    background-color: var(--hover-overlay-light); 
-    color: var(--heading-color); 
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    font-size: 1.2rem;
+    @include monospace;
+    width: 2rem;
+    height: auto;
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--step-number);
+    display: block;
+    font-weight: 700;
+    font-size: 1.375rem;
+    line-height: 1.2;
     flex-shrink: 0;
 }
 
@@ -210,90 +318,22 @@
 }
 
 .list-heading {
-    @include heading-font (1.2rem); 
-    margin: 0 0 0.75rem 0; 
-    font-size: 1.2rem;
-    color: var(--heading-color);
-    font-weight: bold;
+    @include heading-font(1.1875rem);
+    margin: 0 0 0.35rem 0;
 }
 
 .list-content p {
-    margin: 0.5rem 0;
+    margin: 0 0 0.5rem;
     font-size: 1rem;
-    line-height: 1.5;
+    line-height: 1.55;
 }
 
-// Banner style
 
-.os-banner {
-    @extend .panel;
-    background: linear-gradient(180deg, #016BA7 0%, #011C2D 97.92%);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    color: #FFFFFF;
-    margin-bottom: 2rem;
-    @include mq(md) {
-        margin-bottom: 4rem;
+.home-get-started {
+    margin: 1.25rem 0 2.5rem;
+
+    .btn-dark-blue {
+        display: inline-block;
+        margin-left: 0;
     }
 }
-  
-  .banner-head {
-    @extend .panel;
-    background-size: cover;  
-  }
-  
-  .banner-text-div {
-    margin: 1rem 1rem 0 1.5rem;
-    padding: 0 1.5rem;
-    border-style: none none none solid;
-    border-color: #b9d9eb;
-    border-width: 4px;
-    border-radius: 1px;
-    max-width: 47rem;
-    @include mq(md) {
-        margin: 2rem 4rem 0 4rem;
-    }
-  }
-  
-  .banner-text-header {
-    font-size: 2.1rem;
-    font-family: "Open Sans";
-    font-weight: 300;
-    @include mq(md) {
-        font-size: 3.2rem;
-    }
-    color: #FFFFFF;
-  }
-  
-  .banner-text-description {
-    font-size: 1rem;
-    font-weight: 700;
-    font-style: normal;
-    line-height: 2.25rem;
-    @include mq(md) {
-        font-size: 1.3rem;
-    }
-    color: #FFFFFF;
-  }
-  
-  .btn-contribute {
-    @extend .btn-general;
-    margin-bottom: 2rem;
-    margin-right: 4rem;
-    padding: 1rem 2rem;
-    float: right;
-    color: var(--heading-color);
-    font-size: 1.13rem;
-    box-shadow: 2px 3px 5px var(--shadow-light);
-    &:hover {
-      box-shadow: 2px 3px 5px var(--shadow-hover) !important;
-    }
-  }
-  
-  .btn-contribute span {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
-  }

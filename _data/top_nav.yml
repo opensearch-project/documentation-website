@@ -1,58 +1,48 @@
-items:
-  - label: About
-    url: https://opensearch.org/about.html
-    children:
-      - label: Releases
-        url: https://opensearch.org/releases.html
-      - label: Roadmap
-        url: https://github.com/orgs/opensearch-project/projects/1
-      - label: FAQ
-        url: https://opensearch.org/faq/
-  - label: Platform
-    url: https://opensearch.org/platform/index.html
-    children:
-      - label: Search
-        url: https://opensearch.org/platform/search/index.html
-      - label: Observability
-        url: https://opensearch.org/platform/observability/index.html
-      - label: Security Analytics
-        url: https://opensearch.org/platform/security-analytics/index.html
-      - label: Vector Database
-        url: https://opensearch.org/platform/search/vector-database.html
-      - label: Playground Demo
-        url: https://playground.opensearch.org/
-      - label: Performance Benchmarks
-        url: https://opensearch.org/benchmarks/
-  - label: Community
-    url: https://opensearch.org/community/
-    children:
-      - label: Forum
-        url: https://forum.opensearch.org/
-      - label: Slack
-        url: https://opensearch.org/slack.html
-      - label: Events
-        url: https://opensearch.org/events/
-        class_name: events-page-menu-link__device-based
-      - label: Solutions Providers
-        url: https://opensearch.org/solutions-providers/
-      - label: Projects
-        url: https://opensearch.org/community_projects/
-      - label: Members
-        url: https://opensearch.org/authors-list/
-  - label: Documentation
-    url: https://docs.opensearch.org/latest/
-    children:
-      - label: OpenSearch and Dashboards
-        url: https://docs.opensearch.org/latest/about/
-      - label: Data Prepper
-        url: https://docs.opensearch.org/latest/data-prepper/
-      - label: Clients
-        url: https://docs.opensearch.org/latest/clients/
-      - label: Benchmark
-        url: https://docs.opensearch.org/latest/benchmark/
-      - label: Migration Assistant
-        url: https://docs.opensearch.org/latest/migration-assistant/
+# Top menu bar (_includes/header.html).
+#
+# The header has two rows. The first holds the logo, search, the Resources menu, the Download
+# button, and the theme toggle. The second holds the documentation sections.
+#
+# sections: the documentation sets. A section is highlighted when the page's `section` value
+#   (set in the `defaults` block of _config.yml) is in `match`. `versioned: true` links to the
+#   version being viewed. Other sections link to /latest/ because they have only one edition.
+# resources: related sites, listed in the Resources menu.
+# download: the Download button.
+sections:
+  - label: OpenSearch
+    path: /about/
+    versioned: true
+    match: [opensearch]
+  - label: Data Prepper
+    path: /data-prepper/
+    match: [data-prepper]
+  - label: Clients
+    path: /clients/
+    match: [clients]
+  - label: Benchmark
+    path: /benchmark/
+    match: [benchmark]
+  - label: Migration Assistant
+    path: /migration-assistant/
+    match: [migration-assistant, migration-assistant-classic]
+
+resources:
+  - label: OpenSearch Project
+    description: Project website at opensearch.org
+    url: https://opensearch.org/
+  - label: Forum
+    description: Community questions and answers
+    url: https://forum.opensearch.org/
+  - label: Slack
+    description: "Chat with the docs team in #documentation"
+    url: https://opensearch.org/slack/
   - label: Blog
+    description: Releases, features, and project news
     url: https://opensearch.org/blog/
-  - label: Download
-    url: https://opensearch.org/downloads.html
+  - label: GitHub
+    description: Documentation source and issues
+    url: https://github.com/opensearch-project/documentation-website
+
+download:
+  label: Download
+  url: https://opensearch.org/downloads/

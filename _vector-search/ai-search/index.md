@@ -61,7 +61,7 @@ Before using AI search, you must set up a machine learning (ML) model that gener
 
 ## Tutorial
 
-{% include cards.html cards=page.tutorial_cards %}
+{% include cards.html cards=page.tutorial_cards variant="spaced" %}
 
 ---
 

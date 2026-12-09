@@ -10,6 +10,7 @@ const versionPanel = document.getElementById('version-panel');
 const actionHandlers = {
     submit_issue_click: () => gtag('event', 'submit_issue_click'),
     edit_page_click: () => gtag('event', 'edit_page_click'),
+    view_markdown_click: () => gtag('event', 'view_markdown_click'),
     forum_link_click: () => gtag('event', 'forum_link_click'),
     enable_send_button: () => sendButton.disabled = false,
     send_feedback: () => sendFeedback(),
@@ -51,6 +52,7 @@ function debounce(fn, delay) {
 }
 
 function handleNavScroll() {
+    if (!versionPanel) return;
     if (nav.scrollTop > 0) {
         versionPanel.classList.add('nav-shadow');
     } else {

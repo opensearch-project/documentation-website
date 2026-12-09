@@ -33,5 +33,5 @@ chatbots:
 
 Learn how to build conversational chatbots that use OpenSearch agents to retrieve relevant documents and generate context-aware responses.
 
-{% include cards.html cards=page.chatbots %}  
+{% include cards.html cards=page.chatbots variant="spaced" %}  
   

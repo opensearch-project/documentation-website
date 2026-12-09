@@ -100,7 +100,7 @@ OpenSearch is a scalable, open-source search and analytics suite for full-text s
 
 ## Getting started
 
-{% include cards.html cards=page.getting_started %}
+{% include cards.html cards=page.getting_started variant="spaced" %}
 
 ## Use cases
 

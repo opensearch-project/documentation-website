@@ -22,4 +22,4 @@ cards:
 
 OpenSearch supports the following specialized vector search applications. 
 
-{% include cards.html cards=page.cards %}
+{% include cards.html cards=page.cards variant="spaced" %}

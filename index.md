@@ -9,6 +9,11 @@ seo:
   type: "WebSite" # override the site-wide TechArticle default
 ---
 
-{% include banner.html %}
+# OpenSearch documentation
+
+Explore the documentation for the OpenSearch engine and its companion tools.
+
+[Get started]({{site.url}}{{site.baseurl}}/getting-started/){: .btn-dark-blue}
+{: .home-get-started}
 
 {% include home_cards.html %}
