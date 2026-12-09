@@ -27,11 +27,11 @@ getting_started_cards:
 
 OpenSearch Dashboards is the web UI for OpenSearch. Use it to search and explore your data, build visualizations and dashboards, and manage your cluster without writing API requests.
 
-{% include cards.html cards=page.start_cards %}
+{% include cards.html cards=page.start_cards variant="spaced" %}
 
 ## Getting started
 
-{% include cards.html cards=page.getting_started_cards %}
+{% include cards.html cards=page.getting_started_cards variant="spaced" %}
 
 ## Adding data
 

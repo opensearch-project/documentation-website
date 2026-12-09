@@ -30,21 +30,26 @@ layout: table_wrappers
         <!-- Search input box at the top -->
         <div class="search-page--input-container">
             <div class="search-page--results--wrapper">
-                <input type="text" class="search-page--results--input-box" id="searchPageInput" placeholder="Search for anything" aria-label="Search" autocomplete="off">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" class="search-page--results--input-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" class="search-page--results--input-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="8"></circle>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
+                <input type="search" class="search-page--results--input-box" id="searchPageInput" placeholder="Search" aria-label="Search" autocomplete="off">
             </div>
         </div>
     
         <div class="search-page">
-            <aside class="search-page--sidebar">
-            <h3>Filter results</h3>
-            <div class="version-selector-wrapper" id="version-panel">
-                <version-selector selected="{{ site.data.versions.current }}"></version-selector>
+            <aside class="search-page--sidebar" aria-labelledby="searchPageFiltersHeading">
+            <h2 class="search-page--sidebar--heading" id="searchPageFiltersHeading">Filters</h2>
+            <div class="search-page--sidebar--group">
+                <div class="search-page--sidebar--label">Version</div>
+                <div class="version-selector-wrapper" id="version-panel">
+                    <version-selector selected="{{ site.data.versions.current }}"></version-selector>
+                </div>
             </div>
-            <form class="search-page--sidebar--category-filter">
+            <form class="search-page--sidebar--category-filter search-page--sidebar--group">
+                <fieldset>
+                <legend class="search-page--sidebar--label">Content type</legend>
                 <div class="search-page--sidebar--category-filter--checkbox">
                 <input type="checkbox" id="categoryAll" name="categoryGroup" value="All" class="category-checkbox" checked>
                 <label for="categoryAll">All</label>
@@ -69,13 +74,14 @@ layout: table_wrappers
                 <input type="checkbox" id="categoryEvent" name="categoryGroup" value="events" class="category-checkbox" checked>
                 <label for="categoryEvent">Events</label>
                 </div>
+                </fieldset>
             </form>
             </aside>
     
             <!-- Search Results Section -->
             <div class="search-page--results">
             <main class="search-page--results--display">
-                <h2 class="search-page--results--display--header" id="searchPageResultsHeader">Search Results</h2>
+                <h1 class="search-page--results--display--header" id="searchPageResultsHeader" aria-live="polite">Search results</h1>
                 <div class="search-page--results--display--container" id="searchPageResultsContainer">
                 <!-- API results will be displayed here -->
                 </div>
@@ -84,7 +90,7 @@ layout: table_wrappers
         </div>
       </div>
   
-      <a class="top-link" href="#top">
+      <a class="top-link" href="#top" aria-label="Back to top">
         <svg viewBox="0 0 24 24">
           <use xlink:href="#svg-arrow-right"></use>
         </svg>
@@ -148,7 +154,7 @@ layout: table_wrappers
       }
 
       const searchType = Array.from(getSelectedCategory()).map(element => element.value).join(',');
-      searchResultsHeader.textContent = `Search results for "${truncateSentence(query, 20)}"`;
+      searchResultsHeader.textContent = `Results for “${truncateSentence(query, 40)}”`;
       doResultsPageSearch(query, searchType, getDocsVersion());
     }
 

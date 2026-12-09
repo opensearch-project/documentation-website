@@ -28,7 +28,7 @@ OpenSearch supports keyword (BM25) search, vector search, and AI-powered search,
 
 OpenSearch supports multiple search methods to meet different use cases and requirements.
 
-{% include cards.html cards=page.search_methods %}
+{% include cards.html cards=page.search_methods variant="spaced" %}
 
 ## Query languages
 

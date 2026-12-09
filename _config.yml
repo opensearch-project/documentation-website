@@ -148,7 +148,7 @@ opensearch_collection:
       name: Managing indexes
       nav_fold: true
     ingest-pipelines:
-      name: Ingest Pipelines
+      name: Ingest pipelines
       nav_fold: true
     mappings:
       name: Mappings
