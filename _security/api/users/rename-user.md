@@ -80,7 +80,7 @@ The response body is a JSON object with the following fields.
 | Status | Cause |
 | :--- | :--- |
 | `400` | The request body is missing or invalid, or `new_username` is not a valid user name or matches the current name. |
-| `403` | The user, or a role mapping that references the user, is reserved and the caller does not have permission to change it. |
+| `403` | The user is a static user, which no one can rename, or the user or a role mapping that references the user is reserved and the caller does not have permission to change it. |
 | `404` | The user does not exist, or the user or a role mapping that references it is hidden and the caller does not have permission to change it. |
 | `409` | A user named `new_username` already exists, or the security configuration was changed by another request at the same time. Retry the request. |
-| `500` | The rename could not be completed. If its changes were rolled back, the message says so and you can retry the request. If they could not be rolled back, the message names the role mappings that still reference the old name, which you must update manually. |
+| `500` | The rename could not be completed, or not every node loaded it. The message says which. If the changes were rolled back, you can retry the request. If they could not be rolled back, the message names the role mappings that still reference the old name, which you must update manually. If the rename is saved but some nodes did not reload the security configuration, do not repeat the request; an administrator can reload the configuration with the [Flush Cache API]({{site.url}}{{site.baseurl}}/security/api/flush-cache/). |
