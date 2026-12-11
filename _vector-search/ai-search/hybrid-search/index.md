@@ -39,7 +39,7 @@ Consider using fusion mode in the following cases:
 
 - You want to run hybrid search without creating and maintaining a search pipeline. The normalization and combination configuration is part of each request, so different requests to the same index can use different techniques.
 - You want candidate selection that does not depend on the number of shards. With a search pipeline, each subquery contributes its top results from each shard, so the set of candidates increases with the number of shards. In fusion mode, each subquery contributes its top `window_size` results across all shards, so the set of candidates is the same regardless of how the documents are distributed. For more information, see [Candidate window size]({{site.url}}{{site.baseurl}}/vector-search/ai-search/hybrid-search/fusion-mode/#candidate-window-size).
-- You need to nest the hybrid query inside another query, such as a `bool` or `dis_max` query, or apply a `rescore` to the combined results. For more information, see [Nesting a hybrid query]({{site.url}}{{site.baseurl}}/vector-search/ai-search/hybrid-search/fusion-mode/#nesting-a-hybrid-query) and [Rescoring]({{site.url}}{{site.baseurl}}/vector-search/ai-search/hybrid-search/fusion-mode/#rescoring).
+- You need to nest the hybrid query inside another query, such as a `bool`, `dis_max`, or `function_score` query, combine several hybrid queries in one request, or apply a `rescore` to the combined results. For more information, see [Nesting a hybrid query]({{site.url}}{{site.baseurl}}/vector-search/ai-search/hybrid-search/fusion-mode/#nesting-a-hybrid-query) and [Rescoring]({{site.url}}{{site.baseurl}}/vector-search/ai-search/hybrid-search/fusion-mode/#rescoring).
 
 Consider using a search pipeline in the following cases:
 
@@ -47,7 +47,7 @@ Consider using a search pipeline in the following cases:
 - You need the `lower_bounds` and `upper_bounds` normalization parameters.
 - You need to paginate deeper than the fusion mode [window size limits]({{site.url}}{{site.baseurl}}/vector-search/ai-search/hybrid-search/fusion-mode/#window-size-limits) allow.
 
-For the features that fusion mode does not support, see [Limitations]({{site.url}}{{site.baseurl}}/vector-search/ai-search/hybrid-search/fusion-mode/#limitations).
+For the features that fusion mode does not support, see [Limitations]({{site.url}}{{site.baseurl}}/vector-search/ai-search/hybrid-search/fusion-mode/#limitations). To move an existing query from a search pipeline to fusion mode, see [Migrating a hybrid query to fusion mode]({{site.url}}{{site.baseurl}}/vector-search/ai-search/hybrid-search/fusion-mode/#migrating-a-hybrid-query-to-fusion-mode).
 
 ## Configuring hybrid search
 
