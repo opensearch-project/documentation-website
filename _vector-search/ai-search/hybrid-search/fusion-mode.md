@@ -312,7 +312,7 @@ A larger window can improve the combined ranking but increases the work required
 
 A `knn` or `neural` subquery returns at most `k` results from each shard or segment, regardless of `window_size`. A `neural` subquery that does not specify `k` uses the default of `10`. To let a vector subquery fill the window, set `k` to at least `window_size`. For more information, see [The number of returned results]({{site.url}}{{site.baseurl}}/vector-search/vector-search-techniques/approximate-knn/#number-of-returned-results).
 
-For a top-level hybrid query, when results are sorted by `_score` (the default), the query returns at most as many documents as the window contains. A page that starts past the end of the window is empty, and OpenSearch returns it with HTTP status 200. A page that is partly past the end contains only the remaining documents in the window. To paginate deeper, increase `window_size`.
+For a top-level hybrid query, when results are sorted by `_score` (the default), the query returns at most as many documents as the window contains. A page that starts past the end of the window is empty. A page that is partly past the end contains only the remaining documents in the window. To paginate deeper, increase `window_size`.
 
 ### Paginating results
 
