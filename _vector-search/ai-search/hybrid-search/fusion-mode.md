@@ -312,7 +312,7 @@ A larger window can improve the combined ranking but increases the work required
 
 A `knn` or `neural` subquery returns at most `k` results from each shard or segment, regardless of `window_size`. A `neural` subquery that does not specify `k` uses the default of `10`. To let a vector subquery fill the window, set `k` to at least `window_size`. For more information, see [The number of returned results]({{site.url}}{{site.baseurl}}/vector-search/vector-search-techniques/approximate-knn/#number-of-returned-results).
 
-For a top-level hybrid query, when results are sorted by `_score` (the default), the query returns at most as many documents as the window contains. A page that starts past the end of the window is empty. To paginate deeper, increase `window_size`.
+For a top-level hybrid query, when results are sorted by `_score` (the default), the query returns at most as many documents as the window contains. A page that starts past the end of the window is empty, and OpenSearch returns it with HTTP status 200. A page that is partly past the end contains only the remaining documents in the window. To paginate deeper, increase `window_size`.
 
 ### Paginating results
 
@@ -327,14 +327,25 @@ The window cannot exceed either of the following limits:
 
 These limits apply to `window_size` and, when `window_size` is not set, to `pagination_depth`.
 
+The clauses of the query itself also count toward `indices.query.bool.max_clause_count`. If the window is close to the maximum, a request that counts total hits can fail on the shards. For a query that contains many clauses, set `window_size` well below the maximum.
+
 If you do not set `window_size` and a limit is lower than the default window of `100`, OpenSearch uses the lower value and returns a `Warning` header naming the setting. For example, if a request targets `logs-*` and one of the matching indexes sets `index.max_result_window` to `10`, the window is `10` for the entire request.
 {: .note}
 
 ## Nesting a hybrid query
 
-A hybrid query that uses a search pipeline must be the top-level query. A hybrid query in fusion mode can be nested inside a `bool` query, a `dis_max` query, or another hybrid query that specifies `fusion`.
+A hybrid query that uses a search pipeline must be the top-level query. A hybrid query in fusion mode can be nested inside other queries, including the following:
 
-A hybrid query in fusion mode must be in the request's `query` object. It cannot be used elsewhere, such as in a `post_filter` or `highlight_query`. To filter or highlight by the same clauses, use a `bool` query with the subqueries as `should` clauses.
+- Compound queries, such as `bool`, `dis_max`, and `boosting`.
+- Scoring queries, such as `function_score`, `script_score`, and `constant_score`. These queries operate on the combined score.
+- Another hybrid query that specifies `fusion`.
+
+The following restrictions apply to nesting:
+
+- If the request contains a `rescore` parameter, the hybrid query must be the top-level query. For more information, see [Rescoring](#rescoring).
+- The total number of subqueries across all hybrid queries in fusion mode in the request cannot exceed the `plugins.neural_search.hybrid.fusion.max_leg_searches` setting. For more information, see [Related settings](#related-settings).
+
+A hybrid query in fusion mode must be in the request's `query` object. OpenSearch rejects a request that contains a hybrid query in fusion mode in any other location, such as a `post_filter`, an aggregation filter, the `filter` of a nested sort, a `rescore` query, or a `highlight_query`, or inside a `wrapper` query. The request's own `sort` parameter is not affected. To filter or highlight by the same clauses, use a `bool` query with the subqueries as `should` clauses.
 
 When a hybrid query in fusion mode is nested in a `bool` query, OpenSearch selects the candidate window before applying the enclosing `bool` query's other clauses, so a `must` or `filter` clause in the enclosing query can remove documents from the window. The effect on the results depends on whether OpenSearch runs the subqueries a second time, which it does by default to count total hits:
 
@@ -394,6 +405,29 @@ When using rescoring in fusion mode, note the following considerations:
 - The `rescore.window_size` parameter (default `10`) is the number of documents that each shard rescores, counted from the top of the combined ranking. To rescore every document in the candidate window, set it to at least `fusion.window_size`.
 - Combined scores are on a normalized scale (for example, 0--1 for `min_max`), but rescore query scores are not normalized and can be much larger. Use `query_weight` and `rescore_query_weight` to control how much the rescore changes the ranking.
 - The hybrid query must be the top-level `query` and cannot be nested inside another query.
+- Only the `query` rescorer type is supported. To apply several rescore queries in sequence, specify an array of `query` rescorers.
+
+## Migrating a hybrid query to fusion mode
+
+To migrate a hybrid query that uses a search pipeline to fusion mode, follow these steps:
+
+1. Upgrade all nodes in the cluster to OpenSearch 3.10 or later. OpenSearch rejects hybrid queries in fusion mode until all nodes run OpenSearch 3.10 or later.
+1. Add a `fusion` object to the `hybrid` query. To reuse the normalization and combination configuration from your search pipeline, specify `"fusion": "pipeline"`. Alternatively, specify the techniques and weights in the `fusion` object. For more information, see [Reading the configuration from a search pipeline](#reading-the-configuration-from-a-search-pipeline) and [Fusion parameters](#fusion-parameters).
+1. Set the candidate window size:
+    - If the query specifies `pagination_depth` and you do not set `window_size`, OpenSearch sets the window to `pagination_depth` or `100`, whichever is larger. You can keep `pagination_depth` in the query.
+    - Otherwise, set `window_size` to at least the largest `from` + `size` value that your application requests.
+1. Optionally, increase `window_size` to retrieve a number of candidates comparable to the search pipeline query. With a search pipeline, each subquery contributes its top results from each shard, so the number of candidates grows with the number of shards. To keep the pipeline's techniques while setting the window, specify `"fusion": {"source": "pipeline", "window_size": <window_size>}`. For more information, see [Candidate window size](#candidate-window-size).
+1. Before moving production traffic to fusion mode, compare the results with those of the search pipeline query. Evaluate the rankings against your relevance judgments, and compare the total hits and the order of documents that have equal scores.
+
+### Differences in results
+
+A hybrid query in fusion mode can return different results than the same query run using a search pipeline:
+
+- **Rankings**: Fusion mode combines the global top `window_size` results of each subquery, while a search pipeline combines the top results from each shard. Different candidates can produce a different combined ranking.
+- **Pagination**: In fusion mode, a page past the end of the candidate window is empty or partial, and the response has HTTP status 200. A query that uses a search pipeline returns an error with HTTP status 400 for a page past `pagination_depth`.
+- **Total hits**: In fusion mode, `hits.total` counts all documents that match any subquery, up to the `track_total_hits` threshold and subject to any enclosing query's filters. A query that uses a search pipeline can report a lower total.
+
+To return to a search pipeline, remove the `fusion` object from the query. To disable fusion mode for the entire cluster, see [Disabling fusion mode](#disabling-fusion-mode).
 
 ## Limitations
 
@@ -406,6 +440,11 @@ A hybrid query in fusion mode does not support the following features:
 - The `stored_fields` parameter set to `_none_`. To omit stored fields, specify an empty array (`"stored_fields": []`).
 - [Derived fields]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/derived/) defined in the search request.
 - Cross-cluster search.
+- The gRPC Search API. You cannot specify a `fusion` object in a gRPC search request.
+- [Search templates]({{site.url}}{{site.baseurl}}/api-reference/search-apis/search-template/) and `wrapper` queries. OpenSearch rejects a request in which a hybrid query in fusion mode is defined in a search template or a `wrapper` query.
+
+In OpenSearch 3.10, fusion mode does not correctly identify documents in an index that uses [custom routing]({{site.url}}{{site.baseurl}}/mappings/metadata-fields/routing/) if multiple documents have the same `_id` but different routing values. OpenSearch does not return an error, but the results can be incorrect. If your index contains such documents, use a search pipeline instead of fusion mode.
+{: .warning}
 
 ## Performance considerations
 
@@ -431,7 +470,7 @@ To determine whether a request ran the subqueries a second time, run it with `"p
 
 Fusion mode is enabled by default. To disable it, set the `plugins.neural_search.hybrid.fusion.enabled` cluster setting to `false`. The setting is dynamic, so you can change it without restarting nodes. For more information, see [Neural Search plugin settings]({{site.url}}{{site.baseurl}}/vector-search/settings/#neural-search-plugin-settings).
 
-When fusion mode is disabled, hybrid queries must use a search pipeline. To convert a fusion mode query to use a search pipeline, remove the `fusion` object and specify a search pipeline that contains a normalization processor or a score ranker processor. For an example, see [Configuring score-based hybrid search using a search pipeline]({{site.url}}{{site.baseurl}}/vector-search/ai-search/hybrid-search/index/#configuring-score-based-hybrid-search-using-a-search-pipeline).
+When fusion mode is disabled, hybrid queries must use a search pipeline. OpenSearch rejects a hybrid query that contains a `fusion` object instead of running it using a search pipeline. To convert a fusion mode query to use a search pipeline, remove the `fusion` object and specify a search pipeline that contains a normalization processor or a score ranker processor. For an example, see [Configuring score-based hybrid search using a search pipeline]({{site.url}}{{site.baseurl}}/vector-search/ai-search/hybrid-search/index/#configuring-score-based-hybrid-search-using-a-search-pipeline).
 
 ## Related settings
 
