@@ -327,7 +327,7 @@ The window cannot exceed either of the following limits:
 
 These limits apply to `window_size` and, when `window_size` is not set, to `pagination_depth`.
 
-The clauses of the query itself also count toward `indices.query.bool.max_clause_count`. If the window is close to the maximum, a request that counts total hits can fail on the shards. For a query that contains many clauses, set `window_size` well below the maximum.
+The clauses of the query itself also count toward `indices.query.bool.max_clause_count`. OpenSearch counts the clauses of a query and all of its nested queries together, and the subquery clauses are not counted when OpenSearch validates the window. If the window is close to the maximum, a request that runs the subqueries a second time can fail on the shards. Running the subqueries a second time is the default because counting total hits requires it; for the other features that require it, see [Performance considerations](#performance-considerations). For a query that contains many clauses, set `window_size` well below the maximum.
 
 If you do not set `window_size` and a limit is lower than the default window of `100`, OpenSearch uses the lower value and returns a `Warning` header naming the setting. For example, if a request targets `logs-*` and one of the matching indexes sets `index.max_result_window` to `10`, the window is `10` for the entire request.
 {: .note}
@@ -337,15 +337,16 @@ If you do not set `window_size` and a limit is lower than the default window of 
 A hybrid query that uses a search pipeline must be the top-level query. A hybrid query in fusion mode can be nested inside other queries, including the following:
 
 - Compound queries, such as `bool`, `dis_max`, and `boosting`.
-- Scoring queries, such as `function_score`, `script_score`, and `constant_score`. These queries operate on the combined score.
+- Scoring queries, such as `function_score` and `script_score`. By default these operate on the combined score: `function_score` multiplies it (its default `boost_mode` is `multiply`) and a `script_score` script can read `_score`. Setting `boost_mode` to `replace`, or using a script that ignores `_score`, discards the combined ranking.
+- `constant_score` query. OpenSearch still runs the fusion, but `constant_score` replaces the score of the query it wraps with its `boost` value (`1.0` by default), so the combined ranking is discarded. Note that `constant_score` takes its inner clause under `filter`, and that the results can include documents from outside the candidate window, which under `constant_score` are indistinguishable from the window's documents because every match has the same score.
 - Another hybrid query that specifies `fusion`.
 
 The following restrictions apply to nesting:
 
 - If the request contains a `rescore` parameter, the hybrid query must be the top-level query. For more information, see [Rescoring](#rescoring).
-- The total number of subqueries across all hybrid queries in fusion mode in the request cannot exceed the `plugins.neural_search.hybrid.fusion.max_leg_searches` setting. For more information, see [Related settings](#related-settings).
+- The `plugins.neural_search.hybrid.fusion.max_leg_searches` setting limits the total number of subqueries across all hybrid queries in fusion mode within one request. The default is `25`, and the setting accepts values from `5` to `125`. The setting is checked on every fusion-mode request, but only a request with nested or multiple hybrid queries in fusion mode can exceed it, because a single hybrid query can declare at most 5 subqueries and the setting cannot be set below 5.
 
-A hybrid query in fusion mode must be in the request's `query` object. OpenSearch rejects a request that contains a hybrid query in fusion mode in any other location, such as a `post_filter`, an aggregation filter, the `filter` of a nested sort, a `rescore` query, or a `highlight_query`, or inside a `wrapper` query. The request's own `sort` parameter is not affected. To filter or highlight by the same clauses, use a `bool` query with the subqueries as `should` clauses.
+A hybrid query in fusion mode must be in the request's `query` object. OpenSearch rejects a request that contains a hybrid query in fusion mode in any other location, such as a `post_filter`, an aggregation filter, the `filter` of a nested sort, a `rescore` query, or a `highlight_query`, or inside a `template` or `wrapper` query. The request's own `sort` parameter is not affected. To filter or highlight by the same clauses, use a `bool` query with the subqueries as `should` clauses.
 
 When a hybrid query in fusion mode is nested in a `bool` query, OpenSearch selects the candidate window before applying the enclosing `bool` query's other clauses, so a `must` or `filter` clause in the enclosing query can remove documents from the window. The effect on the results depends on whether OpenSearch runs the subqueries a second time, which it does by default to count total hits:
 
@@ -424,7 +425,7 @@ To migrate a hybrid query that uses a search pipeline to fusion mode, follow the
 A hybrid query in fusion mode can return different results than the same query run using a search pipeline:
 
 - **Rankings**: Fusion mode combines the global top `window_size` results of each subquery, while a search pipeline combines the top results from each shard. Different candidates can produce a different combined ranking.
-- **Pagination**: In fusion mode, a page past the end of the candidate window is empty or partial, and the response has HTTP status 200. A query that uses a search pipeline returns an error with HTTP status 400 for a page past `pagination_depth`.
+- **Pagination**: In fusion mode, a page past the end of the candidate window is empty or partial, and the response has HTTP status 200. A query that uses a search pipeline returns an error with HTTP status 400 and the message `Reached end of search result, increase pagination_depth value to see more results` when `from` is greater than the number of combined results.
 - **Total hits**: In fusion mode, `hits.total` counts all documents that match any subquery, up to the `track_total_hits` threshold and subject to any enclosing query's filters. A query that uses a search pipeline can report a lower total.
 
 To return to a search pipeline, remove the `fusion` object from the query. To disable fusion mode for the entire cluster, see [Disabling fusion mode](#disabling-fusion-mode).
@@ -441,9 +442,9 @@ A hybrid query in fusion mode does not support the following features:
 - [Derived fields]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/derived/) defined in the search request.
 - Cross-cluster search.
 - The gRPC Search API. You cannot specify a `fusion` object in a gRPC search request.
-- [Search templates]({{site.url}}{{site.baseurl}}/api-reference/search-apis/search-template/) and `wrapper` queries. OpenSearch rejects a request in which a hybrid query in fusion mode is defined in a search template or a `wrapper` query.
+- [`template`]({{site.url}}{{site.baseurl}}/query-dsl/specialized/template/) and [`wrapper`]({{site.url}}{{site.baseurl}}/query-dsl/specialized/wrapper/) queries. OpenSearch rejects a request in which a hybrid query in fusion mode is defined inside a `template` or `wrapper` query, because neither query exposes the query that it holds, so OpenSearch cannot confirm that the hybrid query is part of the request's `query` object. Write the hybrid query directly instead. The [Search Template API]({{site.url}}{{site.baseurl}}/api-reference/search-apis/search-template/) is not affected, because OpenSearch renders a search template into a search body before it parses the query.
 
-In OpenSearch 3.10, fusion mode does not correctly identify documents in an index that uses [custom routing]({{site.url}}{{site.baseurl}}/mappings/metadata-fields/routing/) if multiple documents have the same `_id` but different routing values. OpenSearch does not return an error, but the results can be incorrect. If your index contains such documents, use a search pipeline instead of fusion mode.
+In OpenSearch 3.10, fusion mode identifies a document by its index and ID, so it treats two documents that have the same `_id` but different routing values as one document. In an index that uses [custom routing]({{site.url}}{{site.baseurl}}/mappings/metadata-fields/routing/), both documents can therefore receive the same combined score, one of them can be missing from the results, or one of them can appear after the ranked documents with a score of `0`. OpenSearch does not return an error, and `hits.total` and aggregation counts remain correct. To avoid this, specify `routing` on the search request, which restricts every stage of the query to the routed shards, or use a search pipeline instead of fusion mode.
 {: .warning}
 
 ## Performance considerations
