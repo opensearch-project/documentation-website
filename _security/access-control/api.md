@@ -40,7 +40,7 @@ plugins.security.restapi.endpoints_disabled.<role>.<endpoint>: ["<method>", ...]
 ```
 {% include copy.html %}
 
-If a user is mapped to more than one role, an endpoint or method is disabled only when it is disabled for every one of that user's roles that has an `endpoints_disabled` entry. For example, if one role disables `DELETE` on `ROLES` but another of the user's roles does not, that user can still send `DELETE` requests to the role APIs. A per-role entry also restricts general access only: a user granted a matching [REST API admin permission](#rest-api-admin-permissions) still reaches the endpoint.
+If a user is mapped to more than one role, an endpoint or method is disabled only when it is disabled for every one of that user's roles that has an `endpoints_disabled` entry. For example, if one role disables `DELETE` on `ROLES` and another of the user's roles has an entry that does not disable it, that user can still send `DELETE` requests to the role APIs. A role without any `endpoints_disabled` entry is ignored, so to keep full access for such a role, give it an entry for an endpoint it never uses. A per-role entry also restricts general access only: a user granted a matching [REST API admin permission](#rest-api-admin-permissions) still reaches the endpoint.
 
 To disable an endpoint for every role, including the roles listed in `plugins.security.restapi.roles_enabled`, use `global` in place of the role name:
 
