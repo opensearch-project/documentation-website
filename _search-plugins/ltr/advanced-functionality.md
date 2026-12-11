@@ -223,33 +223,35 @@ GET /_ltr/_cachestats
 ```
 {% include copy-curl.html %}
 
-You can configure the internal caches using the following settings.
+You can configure the internal caches using the following settings. All three are dynamic.
 
 Setting | Dynamic | Description
 :--- | :--- | :---
 `ltr.caches.max_mem` | Yes | The maximum amount of memory each cache can use. This limit applies to the feature, feature set, and model caches separately, so the total memory used by the caches on a node can reach three times this value. Default is 1% of the JVM heap, but at least 10 MB and at most 10% of the heap.
-`ltr.caches.expire_after_write` | No | The amount of time after which a cache entry is evicted following its insertion. Set to `0` to disable expiration. Default is `1h`.
-`ltr.caches.expire_after_read` | No | The amount of time after which a cache entry is evicted following its last access. Set to `0` to disable expiration. Default is `1h`.
+`ltr.caches.expire_after_write` | Yes | The amount of time after which a cache entry is evicted following its insertion. Set to `0` to disable expiration. Default is `1h`.
+`ltr.caches.expire_after_read` | Yes | The amount of time after which a cache entry is evicted following its last access. Set to `0` to disable expiration. Default is `1h`.
 
-To configure the static settings, add them to `opensearch.yml` on each node, as shown in the following example:
+To update a setting, use the Cluster Settings API:
+
+```json
+PUT _cluster/settings
+{
+  "persistent": {
+    "ltr.caches.expire_after_write": "5m"
+  }
+}
+```
+{% include copy-curl.html %}
+
+Updating `ltr.caches.max_mem` resizes the existing caches in place. Updating `ltr.caches.expire_after_write` or `ltr.caches.expire_after_read` replaces the feature, feature set, and model caches, because OpenSearch cannot change the expiration of an existing cache. The new caches start empty and reload from the feature store as needed. The cache statistics returned by `GET /_ltr/_cachestats` and the hit, miss, and eviction counts returned by `GET /_plugins/_ltr/stats` restart from zero. Setting an expiration to its current value has no effect.
+
+To set initial values, you can also add the settings to `opensearch.yml` on each node:
 
 ```yaml
 ltr.caches.expire_after_write: 10m
 ltr.caches.expire_after_read: 10m
 ```
 {% include copy.html %}
-
-Because `ltr.caches.max_mem` is dynamic, you can also update it using the Cluster Settings API:
-
-```json
-PUT _cluster/settings
-{
-  "persistent": {
-    "ltr.caches.max_mem": "50mb"
-  }
-}
-```
-{% include copy-curl.html %}
 
 ## Extra logging
 
