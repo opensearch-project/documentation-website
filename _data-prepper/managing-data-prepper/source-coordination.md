@@ -52,6 +52,7 @@ The following table provides optional configuration values for `source_coordinat
 | Value | Type | Description |
 | :--- | :--- | :--- |
 | `partition_prefix` | String | A prefix to the `sourceIdentifier` used to differentiate between Data Prepper clusters that share the same distributed store. |
+| `lease_timeout` | Duration | The amount of time for which a node owns a partition before another node can acquire it. Applies to sources that use enhanced source coordination, where it sets the lease duration when a node acquires a partition, renews ownership, or saves progress. A lease duration that a source specifies explicitly overrides this value. Use ISO 8601 duration format, such as `PT5M`. Must be greater than zero. Default is `PT10M`. |
 | `store` | Object  | An object containing a key-value pair that configures the store. The key is the store name, such as `in_memory` or `dynamodb`, and the value is an object containing the options for that store. For a list of all supported stores, see [Supported stores](#supported-stores). |
 
 ### Supported stores
@@ -121,10 +122,11 @@ The `dynamodb` store supports the following options.
 | `provisioned_read_capacity_units` | No | Integer | The number of read capacity units to configure on the table. Default is `10`. |
 | `ttl` | No | Duration | The duration used to set the expiration time for items in the table. Use ISO 8601 duration format, such as `P7D`. Data Prepper extends the expiration time when it updates an item. By default, items do not expire. |
 
-The following example configures a DynamoDB table as the source coordination store:
+The following example configures a DynamoDB table as the source coordination store and sets the partition lease timeout to 5 minutes:
 
 ```yaml
 source_coordination:
+  lease_timeout: PT5M
   store:
     dynamodb:
       table_name: "DataPrepperSourceCoordinationStore"
