@@ -64,24 +64,31 @@ gcloud auth configure-docker us-central1-docker.pkg.dev
 ```
 {% include copy.html %}
 
-Copy each image in the release that you are deploying. Replace `<RELEASE>` with the release tag you plan to pass as `migration_release` (for example, `3.3.5`):
+Copy each image in the release that you are deploying. Replace `<RELEASE>` with the release tag you plan to pass as `migration_release` (for example, `3.4.2`). The Terraform module expects some images under different names in Artifact Registry than in the public registry, so each pair in the following loop maps the published name to the name that the module pulls:
 
 ```bash
 REG=us-central1-docker.pkg.dev/<PROJECT_ID>/migrations
-for img in migration-console reindex-from-snapshot traffic-capture-proxy traffic-replayer; do
-  docker pull public.ecr.aws/opensearchproject/opensearch-migrations-${img}:<RELEASE>
-  docker tag  public.ecr.aws/opensearchproject/opensearch-migrations-${img}:<RELEASE> ${REG}/${img}:<RELEASE>
-  docker push ${REG}/${img}:<RELEASE>
+for pair in console:migration-console \
+            reindex-from-snapshot:reindex-from-snapshot \
+            traffic-capture-proxy:capture_proxy \
+            traffic-replayer:traffic_replayer; do
+  src=public.ecr.aws/opensearchproject/opensearch-migrations-${pair%%:*}:<RELEASE>
+  dst=${REG}/${pair##*:}:<RELEASE>
+  docker pull --platform linux/amd64 ${src}
+  docker tag ${src} ${dst}
+  docker push ${dst}
 done
 ```
 {% include copy.html %}
+
+The `--platform linux/amd64` option copies the image that runs on the default `e2-standard-4` nodes, even when you run the loop on an Arm-based machine. If you set `node_machine_type` to an Arm machine type, use `--platform linux/arm64` instead.
 
 The `migration_release` tag you apply in the next step must exist for all images in this repository.
 {: .note }
 
 ## Step 2: Provision the GKE cluster and deploy Migration Assistant using Terraform
 
-The Terraform module is published in the [`opensearch-migrations` repository](https://github.com/opensearch-project/opensearch-migrations) under `deployment/terraform/gcp`. Clone the release tag you want to deploy, replacing `<RELEASE_TAG>` with a published version (for example, `3.3.5`):
+The Terraform module is published in the [`opensearch-migrations` repository](https://github.com/opensearch-project/opensearch-migrations) under `deployment/terraform/gcp`. Clone the release tag you want to deploy, replacing `<RELEASE_TAG>` with a published version (for example, `3.4.2`):
 
 ```bash
 git clone --branch <RELEASE_TAG> --depth 1 --single-branch \
@@ -98,7 +105,7 @@ The following table describes the frequently used variables. For the complete li
 |:---------|:------------------|:--------|:--------|
 | `project` | Required | N/A | The GCP project ID. |
 | `region` | Optional | `us-central1` | The GCP region. |
-| `migration_release` | Optional | `3.3.5` | The Migration Assistant release tag applied to all images. The tag must exist in the Artifact Registry repository from Step 1. |
+| `migration_release` | Optional | `3.3.4` | The Migration Assistant release tag applied to all images. The tag must exist in the Artifact Registry repository from Step 1. |
 | `node_machine_type` | Optional | `e2-standard-4` | The machine type for the cluster nodes. |
 | `create_vpc` | Optional | `true` | Controls whether to create a new VPC (`true`) or reuse an existing one (`false`). |
 | `master_authorized_cidrs` | Optional | `["0.0.0.0/0"]` | The IP ranges authorized to access the control plane. |
@@ -122,7 +129,7 @@ Provision the GKE cluster and deploy Migration Assistant:
 terraform apply \
   -var="project=<PROJECT_ID>" \
   -var="region=<REGION>" \
-  -var="migration_release=3.3.5"
+  -var="migration_release=3.4.2"
 ```
 {% include copy.html %}
 
