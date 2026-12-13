@@ -95,7 +95,7 @@ kubectl -n ma delete pvc --all
 ```
 {% include copy.html %}
 
-Destroy the Terraform infrastructure:
+From the module directory you deployed from (`opensearch-migrations/deployment/terraform/gcp`), destroy the Terraform infrastructure. Terraform keeps the deployment's state in that directory:
 
 ```bash
 terraform destroy \

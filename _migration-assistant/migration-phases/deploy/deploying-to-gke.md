@@ -47,7 +47,7 @@ To keep migration traffic off the public internet, see [Private networking]({{si
 
 The Migration Assistant images are published to Amazon Public ECR (`public.ecr.aws/opensearchproject/...`), but the GKE Terraform module pulls images from an Artifact Registry repository in your project. Copy the images into the Artifact Registry repository before you run `terraform apply`.
 
-Create the Artifact Registry repository in `us-central1`:
+Create the Artifact Registry repository in `us-central1`. The Terraform module always pulls the images from `us-central1`, even if you deploy the cluster to a different region:
 
 ```bash
 gcloud artifacts repositories create migrations \
@@ -64,7 +64,7 @@ gcloud auth configure-docker us-central1-docker.pkg.dev
 ```
 {% include copy.html %}
 
-Copy each image in the release that you are deploying. Replace `<RELEASE>` with the release tag you plan to pass as `migration_release` (for example, `3.4.2`). The Terraform module expects some images under different names in Artifact Registry than in the public registry, so each pair in the following loop maps the published name to the name that the module pulls:
+Copy each image in the release that you are deploying. Replace `<RELEASE_TAG>` with the Migration Assistant release tag (for example, `3.4.2`). Use the same tag when you clone the module and set `migration_release` in Step 2. The Terraform module expects some images under different names in Artifact Registry than in the public registry, so each pair in the following loop maps the published name to the name that the module pulls:
 
 ```bash
 REG=us-central1-docker.pkg.dev/<PROJECT_ID>/migrations
@@ -72,8 +72,8 @@ for pair in console:migration-console \
             reindex-from-snapshot:reindex-from-snapshot \
             traffic-capture-proxy:capture_proxy \
             traffic-replayer:traffic_replayer; do
-  src=public.ecr.aws/opensearchproject/opensearch-migrations-${pair%%:*}:<RELEASE>
-  dst=${REG}/${pair##*:}:<RELEASE>
+  src=public.ecr.aws/opensearchproject/opensearch-migrations-${pair%%:*}:<RELEASE_TAG>
+  dst=${REG}/${pair##*:}:<RELEASE_TAG>
   docker pull --platform linux/amd64 ${src}
   docker tag ${src} ${dst}
   docker push ${dst}
@@ -129,7 +129,7 @@ Provision the GKE cluster and deploy Migration Assistant:
 terraform apply \
   -var="project=<PROJECT_ID>" \
   -var="region=<REGION>" \
-  -var="migration_release=3.4.2"
+  -var="migration_release=<RELEASE_TAG>"
 ```
 {% include copy.html %}
 
