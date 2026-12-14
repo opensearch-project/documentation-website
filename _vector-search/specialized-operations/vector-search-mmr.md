@@ -35,7 +35,7 @@ By adjusting $$\lambda$$, you can control the trade-off between highly relevant 
 
 ## Prerequisites
 
-To use MMR, you must enable [system-generated search processor factories]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/system-generated-search-processors/). Set the `cluster.search.enabled_system_generated_factories` setting (by default, an empty list) to `*` (all factories) or explicitly include the required factories:
+To use MMR, you must enable [system-generated search processor factories]({{site.url}}{{site.baseurl}}/search-plugins/modifying-searches/automatic-processing/). Set the `cluster.search.enabled_system_generated_factories` setting (by default, an empty list) to `*` (all factories) or explicitly include the required factories:
 
 ```json
 PUT _cluster/settings
@@ -205,4 +205,4 @@ The following limitations apply to vector search with MMR reranking:
 
 ## Related documentation
 
-- [System-generated search processors]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/system-generated-search-processors/)
+- [Automatic processing based on the request]({{site.url}}{{site.baseurl}}/search-plugins/modifying-searches/automatic-processing/)

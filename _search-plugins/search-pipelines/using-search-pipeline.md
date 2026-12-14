@@ -4,6 +4,7 @@ title: Using a search pipeline
 nav_order: 20
 has_children: false
 parent: Search pipelines
+grand_parent: Modifying searches
 ---
 
 # Using a search pipeline

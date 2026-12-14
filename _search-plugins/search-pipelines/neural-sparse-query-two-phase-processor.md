@@ -4,6 +4,7 @@ title: Neural sparse query two-phase
 nav_order: 60
 parent: User-defined search processors
 grand_parent: Search pipelines
+great_grand_parent: Modifying searches
 ---
 
 # Neural sparse query two-phase processor

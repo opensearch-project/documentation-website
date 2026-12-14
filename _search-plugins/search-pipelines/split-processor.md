@@ -5,6 +5,7 @@ nav_order: 140
 has_children: false
 parent: User-defined search processors
 grand_parent: Search pipelines
+great_grand_parent: Modifying searches
 ---
 
 # Split search processor

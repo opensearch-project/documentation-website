@@ -6,6 +6,7 @@ has_children: false
 has_math: true
 parent: User-defined search processors
 grand_parent: Search pipelines
+great_grand_parent: Modifying searches
 ---
 
 # Normalization processor
