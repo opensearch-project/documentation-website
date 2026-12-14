@@ -223,7 +223,7 @@ GET /_ltr/_cachestats
 ```
 {% include copy-curl.html %}
 
-You can configure the internal caches using the following settings. All three are dynamic.
+You can configure the internal caches using the following dynamic settings.
 
 Setting | Dynamic | Description
 :--- | :--- | :---
@@ -243,7 +243,7 @@ PUT _cluster/settings
 ```
 {% include copy-curl.html %}
 
-Updating `ltr.caches.max_mem` resizes the existing caches in place. Updating `ltr.caches.expire_after_write` or `ltr.caches.expire_after_read` replaces the feature, feature set, and model caches, because OpenSearch cannot change the expiration of an existing cache. The new caches start empty and reload from the feature store as needed. The cache statistics returned by `GET /_ltr/_cachestats` and the hit, miss, and eviction counts returned by `GET /_plugins/_ltr/stats` restart from zero. Setting an expiration to its current value has no effect.
+Updating `ltr.caches.max_mem` resizes the existing caches in place. Updating `ltr.caches.expire_after_write` or `ltr.caches.expire_after_read` replaces the feature, feature set, and model caches, because OpenSearch cannot change the expiration settings of an existing cache. The new caches start empty and reload from the feature store as needed. The cache statistics returned by `GET /_ltr/_cachestats` and the hit, miss, and eviction counts returned by `GET /_plugins/_ltr/stats` restart from zero. Setting an expiration to its current value has no effect.
 
 To set initial values, you can also add the settings to `opensearch.yml` on each node:
 
