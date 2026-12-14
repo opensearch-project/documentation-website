@@ -14,6 +14,8 @@ great_grand_parent: Integrating ML models
 
 The `google_cloud` connector protocol enables OpenSearch to call Google Cloud Vertex AI models. OpenSearch generates and refreshes the Google Cloud OAuth 2.0 access token and adds an `Authorization` header to each request, so you don't need to supply or rotate a token manually. This protocol is the Google Cloud equivalent of the [`aws_sigv4` protocol]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/aws-sigv4/) for AWS services.
 
+You can also connect to Vertex AI using the `http` protocol and an `auth_config` object. For more information, see [Using the JWT bearer grant]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/#using-the-jwt-bearer-grant).
+
 Google has renamed Vertex AI to Gemini Enterprise Agent Platform. The API endpoints called by the connector, such as `aiplatform.googleapis.com`, are unchanged, so existing connectors do not require modification.
 {: .note}
 
@@ -32,6 +34,10 @@ Before creating a `google_cloud` connector, enable Vertex AI in your Google Clou
    }
    ```
    {% include copy-curl.html %}
+
+   Starting with OpenSearch 3.11, this setting also applies to model requests that use a `google_cloud` connector.
+
+   If the connector contains an `auth_config` object, also set the `plugins.ml_commons.connector.auth_enabled` setting to `true`. An `auth_config` object replaces the token flow based on the service account key: OpenSearch obtains the token as described in [OAuth 2.0 authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/) and does not use `private_key`, `client_email`, or `token_uri` for that purpose. To return to the service account key, create a new connector without an `auth_config` object.
 
 1. If you have changed the `plugins.ml_commons.trusted_connector_endpoints_regex` setting or are using a version of OpenSearch earlier than 3.10, add the Vertex AI host to the trusted connector endpoints. Starting with OpenSearch 3.10, the default value of this setting includes the Vertex AI host. 
 
@@ -134,7 +140,17 @@ POST /_plugins/_ml/connectors/_create
 ```
 {% include copy-curl.html %}
 
-Use ADC mode only on nodes hosted on Google Cloud. ADC resolves credentials from the node environment, which requires contacting the Google Cloud metadata server. The service account key and ADC modes are mutually exclusive: if you include a `credential` object in ADC mode, it must not contain `private_key` or `client_email`. OpenSearch rejects the connector otherwise.
+Use ADC mode only on nodes hosted on Google Cloud. ADC resolves credentials from the node environment, which requires contacting the Google Cloud metadata server. The service account key and ADC modes are mutually exclusive: if you include a `credential` object in ADC mode, it must not contain `private_key` or `client_email`.
+
+## Connector action requirements
+
+Because OpenSearch sends the access token with every request, `google_cloud` connectors must meet the following requirements starting with OpenSearch 3.11:
+
+- Connector actions can't define an `Authorization` header. For an existing connector that defines one, OpenSearch replaces the header with the access token and logs a warning.
+- Every action URL must use HTTPS.
+- The connector can't set `client_config.skip_ssl_verification`.
+
+Requests fail if they use an existing connector that has an action URL without HTTPS or that sets `client_config.skip_ssl_verification`.
 
 ## Request body fields
 
@@ -144,7 +160,7 @@ When `protocol` is set to `google_cloud`, the `credential` object supports the f
 |:---|:---|:---|:---|
 | `private_key` | String | Required in service account key mode | The service account's private key. Omit in ADC mode. |
 | `client_email` | String | Required in service account key mode | The service account's client email. Omit in ADC mode. |
-| `token_uri` | String | Optional | The Google OAuth 2.0 token endpoint. Default is `https://oauth2.googleapis.com/token`. The URL must use HTTPS, the host must be `oauth2.googleapis.com`, and the port must be `443` or omitted. |
+| `token_uri` | String | Optional | The Google OAuth 2.0 token endpoint. Default is `https://oauth2.googleapis.com/token`. Starting with OpenSearch 3.11, the URL must match a pattern in the `plugins.ml_commons.trusted_oauth2_token_endpoints_regex` setting, whose default list admits only `https://oauth2.googleapis.com/token` for Google. In earlier versions, the URL must use HTTPS, the host must be `oauth2.googleapis.com`, and the port must be `443` or omitted. |
 
 When `protocol` is set to `google_cloud`, the `parameters` object supports the following fields.
 

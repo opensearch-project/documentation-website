@@ -20,9 +20,11 @@ The following table lists the available protocols.
 | `aws_sigv4` | AWS services, such as Amazon SageMaker, Amazon Bedrock, Amazon Comprehend, and Amazon Textract | [AWS Signature Version 4 authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/aws-sigv4/) |
 | `google_cloud` | Google Cloud Vertex AI | [Google Cloud authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/google-cloud/) |
 
-The `aws_sigv4` and `google_cloud` protocols generate and refresh short-lived access tokens for you, so you don't supply or rotate a token by hand. The `http` protocol passes the credentials you provide, most often a token such as an API key. To find the protocol for your platform and model, see [OpenSearch-provided connector blueprints]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/supported-connectors/).
+The `aws_sigv4` and `google_cloud` protocols automatically generate and refresh short-lived access tokens, so you don't need to provide or rotate tokens manually. The `http` protocol uses the credentials you supply, for example, an API key or other token. However, if the connector includes an `auth_config` object, the `http` protocol automatically obtains OAuth 2.0 access tokens on your behalf. To find the protocol for your platform and model, see [OpenSearch-provided connector blueprints]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/supported-connectors/).
 
 Endpoints that require mutual TLS (mTLS) accept a client certificate instead of a token. This applies only to connectors that use the `http` protocol. For more information, see [Client certificate authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/http-authentication/#client-certificate-authentication).
+
+For endpoints that accept OAuth 2.0 access tokens, such as models behind Microsoft Entra ID, Okta, Keycloak, or IBM Cloud, add an `auth_config` object to a connector that uses the `http` or `google_cloud` protocol. OpenSearch then obtains, caches, and refreshes the tokens. For more information, see [OAuth 2.0 authentication]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/oauth2-authentication/).
 
 ## Next steps
 
