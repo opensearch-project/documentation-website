@@ -556,7 +556,6 @@ A hybrid query that uses a search pipeline must be the top-level query in a sear
 
 A hybrid query that uses a search pipeline uses a specialized scoring mechanism that is incompatible with wrapper queries. Wrapper queries use a different internal scorer that bypasses the hybrid query's per-subquery score collection, which the normalization and combination pipeline requires.
 
-A hybrid query uses a specialized scoring mechanism that is incompatible with wrapper queries. Wrapper queries use a different internal scorer that bypasses the hybrid query's per-subquery score collection, which the normalization and combination pipeline requires.
 
 To apply score-boosting functions to hybrid search results, replace the `hybrid` query with a `bool` query and move your subqueries into `should` clauses.
 
