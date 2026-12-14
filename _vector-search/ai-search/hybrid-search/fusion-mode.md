@@ -475,4 +475,4 @@ When fusion mode is disabled, hybrid queries must use a search pipeline. OpenSea
 
 ## Related settings
 
-The `plugins.neural_search.hybrid.fusion.max_leg_searches` setting limits the total number of subqueries across all hybrid queries in fusion mode within one request. It applies only to requests that contain nested or multiple hybrid queries in fusion mode. For this setting and the `plugins.neural_search.hybrid.fusion.fast_path_fetch_budget` setting, see [Neural Search plugin settings]({{site.url}}{{site.baseurl}}/vector-search/settings/#neural-search-plugin-settings).
+The `plugins.neural_search.hybrid.fusion.max_leg_searches` setting limits the total number of subqueries across all hybrid queries in fusion mode within one request. The setting is checked on every fusion-mode request, but only a request with nested or multiple hybrid queries in fusion mode can exceed it. For this setting and the `plugins.neural_search.hybrid.fusion.fast_path_fetch_budget` setting, see [Neural Search plugin settings]({{site.url}}{{site.baseurl}}/vector-search/settings/#neural-search-plugin-settings).
