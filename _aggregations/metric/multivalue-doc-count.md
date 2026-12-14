@@ -13,8 +13,6 @@ The `multivalue_doc_count` aggregation is a single-value metric aggregation that
 
 This aggregation is useful for identifying documents with multivalued fields, such as products assigned to multiple categories.
 
-Documents in which the field is missing, `null`, or an empty array are not counted.
-
 ## Counting duplicate values
 
 Whether duplicate values count toward the two-value threshold depends on the field type:
@@ -54,7 +52,7 @@ PUT /products
 ```
 {% include copy-curl.html %}
 
-Add four products, two of which belong to more than one category:
+Add three products, two of which belong to more than one category:
 
 ```json
 POST /products/_bulk
@@ -64,8 +62,6 @@ POST /products/_bulk
 { "name": "Novel", "categories": ["Books"] }
 { "index": { "_id": "3" } }
 { "name": "USB hub", "categories": ["Electronics", "Accessories", "Computers"] }
-{ "index": { "_id": "4" } }
-{ "name": "Gift card", "categories": [] }
 ```
 {% include copy-curl.html %}
 
@@ -93,7 +89,7 @@ The response shows that two documents contain multiple categories:
   ...
   "hits": {
     "total": {
-      "value": 4,
+      "value": 3,
       "relation": "eq"
     },
     "max_score": null,
