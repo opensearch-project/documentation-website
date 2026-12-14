@@ -125,7 +125,7 @@ The `flatten` processor creates a flattened structure in which all processed fie
   "list1[0].list2[0].name": "name1",
   "list1[0].list2[0].value": "value1",
   "list1[0].list2[1].name": "name2",
-  "list1[0].list2[1].value": "value2",
+  "list1[0].list2[1].value": "value2"
 }
 ```
 
@@ -185,7 +185,7 @@ All other nested objects in the input event, excluding the `key2` key, will be f
   "list1[0].list2[0].name": "name1",
   "list1[0].list2[0].value": "value1",
   "list1[0].list2[1].name": "name2",
-  "list1[0].list2[1].value": "value2",
+  "list1[0].list2[1].value": "value2"
 }
 ```
 
