@@ -39,6 +39,7 @@ OpenSearch supports the following metric aggregations:
 - [Matrix stats]({{site.url}}{{site.baseurl}}/aggregations/metric/matrix-stats/)
 - [Maximum]({{site.url}}{{site.baseurl}}/aggregations/metric/maximum/)
 - [Minimum]({{site.url}}{{site.baseurl}}/aggregations/metric/minimum/)
+- [Multivalue doc count]({{site.url}}{{site.baseurl}}/aggregations/metric/multivalue-doc-count/)
 - [Percentile ranks]({{site.url}}{{site.baseurl}}/aggregations/metric/percentile-ranks/)
 - [Percentile]({{site.url}}{{site.baseurl}}/aggregations/metric/percentile/)
 - [Scripted metric]({{site.url}}{{site.baseurl}}/aggregations/metric/scripted-metric/)
