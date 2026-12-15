@@ -1,7 +1,8 @@
 ---
 layout: default
 title: Search pipelines
-nav_order: 100
+nav_order: 10
+parent: Modifying searches
 has_children: true
 has_toc: false
 redirect_from:
@@ -76,12 +77,11 @@ For information about troubleshooting search pipelines, see [Debugging a search 
 
 For information about deleting a search pipeline, see [Deleting search pipelines]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/deleting-search-pipeline/).
 
-## Manual and automatic processor creation
+## User-defined and system-generated processors
 
-Search processors can be created manually or automatically:
+The processors that you configure in a search pipeline, as in the preceding [example](#example), are called _user-defined processors_. For a list of all user-defined processors, see [User-defined search processors]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/search-processors/).
 
-- [User-defined processors]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/search-processors/): Processors that you configure in a search pipeline, as in the preceding [example](#example).
-- [System-generated processors]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/system-generated-search-processors/): Processors automatically created by OpenSearch based on search request parameters.
+OpenSearch can also create processors automatically when a search request uses certain features. These system-generated processors run before or after the user-defined processors in the pipeline. For more information, see [Automatic processing based on the request]({{site.url}}{{site.baseurl}}/search-plugins/modifying-searches/automatic-processing/).
 
 ## Search pipeline metrics
 

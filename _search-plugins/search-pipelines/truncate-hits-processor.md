@@ -5,6 +5,7 @@ nav_order: 150
 has_children: false
 parent: User-defined search processors
 grand_parent: Search pipelines
+great_grand_parent: Modifying searches
 ---
 
 # Truncate hits processor

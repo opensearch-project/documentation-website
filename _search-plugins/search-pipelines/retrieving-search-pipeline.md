@@ -4,6 +4,7 @@ title: Retrieving search pipelines
 nav_order: 25
 has_children: false
 parent: Search pipelines
+grand_parent: Modifying searches
 ---
 
 # Retrieving search pipelines
