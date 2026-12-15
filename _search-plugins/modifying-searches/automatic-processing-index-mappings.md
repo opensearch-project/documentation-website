@@ -20,15 +20,13 @@ OpenSearch itself doesn't include any index-aware search request processors. If 
 ## Existing implementations
 
 {% comment %}
-TODO: Confirm the processor name, trigger condition, and description, and add the link, once the neural-search
-semantic field rewrite PR merges.
+TODO: Replace this placeholder with a table of the plugins that provide index-aware search request
+processors (plugin, trigger condition, description, and a link to the plugin's documentation) before the
+release. The first expected entry is the Neural Search plugin's rewrite of a `match` query on a `semantic` field.
 {% endcomment %}
 
-The following table lists the plugins that provide index-aware search request processors.
-
-| Plugin | Trigger condition | Description |
-| :--- | :--- | :--- |
-| [Neural Search]({{site.url}}{{site.baseurl}}/vector-search/) | A search request contains a `match` query on a field that a target index maps as a [`semantic`]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/semantic/) field. | Rewrites the `match` query into a `neural` query that uses the `semantic` field's configured model. The decision is made separately for each target index, so a search on an alias can run a `neural` query on indexes that map the field as `semantic` and the original `match` query on the others. |
+PLACEHOLDER: This section will list the plugins that provide index-aware search request processors.
+{: .note}
 
 ## Comparison with search pipelines
 
