@@ -109,6 +109,7 @@ Metric aggregations calculate statistics on numeric field values:
 - [`extended_stats`]({{site.url}}{{site.baseurl}}/aggregations/metric/extended-stats/) -- Get comprehensive statistics including standard deviation.
 - [`max`]({{site.url}}{{site.baseurl}}/aggregations/metric/maximum/) -- Find maximum values.
 - [`min`]({{site.url}}{{site.baseurl}}/aggregations/metric/minimum/) -- Find minimum values.
+- [`multivalue_doc_count`]({{site.url}}{{site.baseurl}}/aggregations/metric/multivalue-doc-count/) -- Count documents that contain two or more values for a specified field.
 - [`percentile`]({{site.url}}{{site.baseurl}}/aggregations/metric/percentile/) -- Calculate percentiles (for example, median, 95th percentile).
 - [`stats`]({{site.url}}{{site.baseurl}}/aggregations/metric/stats/) -- Get basic statistics (`count`, `sum`, `min`, `max`, and `avg`).
 - [`sum`]({{site.url}}{{site.baseurl}}/aggregations/metric/sum/) -- Calculate sum of values.
