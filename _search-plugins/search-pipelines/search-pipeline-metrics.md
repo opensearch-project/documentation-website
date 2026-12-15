@@ -4,6 +4,7 @@ title: Search pipeline metrics
 nav_order: 60
 has_children: false
 parent: Search pipelines
+grand_parent: Modifying searches
 ---
 
 # Search pipeline metrics

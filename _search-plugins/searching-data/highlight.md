@@ -1221,7 +1221,7 @@ In the response, each matching document contains a `highlight` object in which t
 
 Batch inference mode sends the content of all matching documents to the model in a single inference request, which reduces latency and increases throughput compared to single inference mode. Batch inference mode requires an externally hosted model that supports batch inference. For more information, see [Connecting to externally hosted models]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/).
 
-Batch inference mode runs in a [system-generated search processor]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/system-generated-search-processors/). To enable the processor, add the `semantic-highlighter` factory to the `cluster.search.enabled_system_generated_factories` cluster setting:
+Batch inference mode runs in a [system-generated search processor]({{site.url}}{{site.baseurl}}/search-plugins/modifying-searches/automatic-processing/). To enable the processor, add the `semantic-highlighter` factory to the `cluster.search.enabled_system_generated_factories` cluster setting:
 
 ```json
 PUT _cluster/settings

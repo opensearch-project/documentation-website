@@ -4,6 +4,7 @@ title: Score ranker
 has_children: false
 parent: User-defined search processors
 grand_parent: Search pipelines
+great_grand_parent: Modifying searches
 nav_order: 117
 ---
 
