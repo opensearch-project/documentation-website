@@ -27,7 +27,7 @@ To keep migration traffic off the public internet, see [Private networking]({{si
 
 ## Step 1: Clone the module
 
-The module is published in the [`opensearch-migrations` repository](https://github.com/opensearch-project/opensearch-migrations) under `deployment/terraform/aws`. Clone the release tag you want to deploy, replacing `<RELEASE_TAG>` with a published version (for example, `3.4.2`):
+The module is published in the [`opensearch-migrations` repository](https://github.com/opensearch-project/opensearch-migrations) under `deployment/terraform/aws`. Clone the release tag you want to deploy, replacing `<RELEASE_TAG>` with a published version (for example, `3.4.1`):
 
 ```bash
 git clone --branch <RELEASE_TAG> --depth 1 --single-branch \
@@ -186,7 +186,19 @@ terraform test
 
 When you no longer need Migration Assistant for rollback, replay, or comparison, remove it. Do not remove it immediately after cutover. For the readiness checklist, see [Removing migration infrastructure]({{site.url}}{{site.baseurl}}/migration-assistant/migration-phases/remove-migration-infrastructure/).
 
-From the module directory you deployed from (`opensearch-migrations/deployment/terraform/aws`), destroy the module. Terraform keeps the deployment's state in that directory. Destroying the module removes the EKS environment and any Helm release in the same state. Review the plan carefully before you confirm:
+From the module directory you deployed from (`opensearch-migrations/deployment/terraform/aws`), destroy the module. Terraform keeps the deployment's state in that directory.
+
+If you installed Migration Assistant using `deploy_helm = true`, destroy the Helm release first. Otherwise, Terraform removes the network routes before the release, the release's cleanup can no longer reach Amazon CloudWatch, and the destroy fails:
+
+```bash
+terraform destroy \
+  -target='helm_release.migration_assistant[0]' \
+  -var="region=<REGION>" \
+  -var="stage=<STAGE>"
+```
+{% include copy.html %}
+
+Then destroy the rest of the module. Destroying the module removes the EKS environment. Review the plan carefully before you confirm:
 
 ```bash
 terraform destroy \
