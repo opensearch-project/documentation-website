@@ -413,7 +413,9 @@ When using rescoring in fusion mode, note the following considerations:
 To migrate a hybrid query that uses a search pipeline to fusion mode, follow these steps:
 
 1. Upgrade all nodes in the cluster to OpenSearch 3.10 or later. OpenSearch rejects hybrid queries in fusion mode until all nodes run OpenSearch 3.10 or later.
-1. Add a `fusion` object to the `hybrid` query. To reuse the normalization and combination configuration from your search pipeline, specify `"fusion": "pipeline"`. Alternatively, specify the techniques and weights in the `fusion` object. For more information, see [Reading the configuration from a search pipeline](#reading-the-configuration-from-a-search-pipeline) and [Fusion parameters](#fusion-parameters).
+1. Add the `fusion` parameter to the `hybrid` query, and choose where the normalization and combination configuration comes from:
+    - To reuse the configuration from your search pipeline, specify the string form, `"fusion": "pipeline"`, or the object form, `"fusion": {"source": "pipeline"}`. Keep the search pipeline, either in the request or as the index's default search pipeline, because OpenSearch reads the configuration from it. For more information, see [Reading the configuration from a search pipeline](#reading-the-configuration-from-a-search-pipeline).
+    - To specify the techniques and weights in the request, use the object form and specify them in the `fusion` object. Remove the search pipeline from the request, whether you specify it in the `search_pipeline` query parameter or in the request body. If the pipeline is the index's default search pipeline, remove the `index.search.default_pipeline` setting or set it to another pipeline. Delete the old pipeline only after you complete these steps. For more information, see [Fusion parameters](#fusion-parameters) and [Default search pipeline]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/using-search-pipeline/#default-search-pipeline).
 1. Set the candidate window size:
     - If the query specifies `pagination_depth` and you do not set `window_size`, OpenSearch sets the window to `pagination_depth` or `100`, whichever is larger. You can keep `pagination_depth` in the query.
     - Otherwise, set `window_size` to at least the largest `from` + `size` value that your application requests.
@@ -425,23 +427,23 @@ To migrate a hybrid query that uses a search pipeline to fusion mode, follow the
 A hybrid query in fusion mode can return different results than the same query run using a search pipeline:
 
 - **Rankings**: Fusion mode combines the global top `window_size` results of each subquery, while a search pipeline combines the top results from each shard. Different candidates can produce a different combined ranking.
-- **Pagination**: In fusion mode, a page past the end of the candidate window is empty or partial, and the response has HTTP status 200. A query that uses a search pipeline returns an error with HTTP status 400 and the message `Reached end of search result, increase pagination_depth value to see more results` when `from` is greater than the number of combined results.
+- **Pagination**: For a top-level hybrid query in fusion mode that uses the default `_score`-descending sort order, a page that starts past the end of the candidate window is empty, and a page that is partly past the end is partial. Both responses have HTTP status 200. With other sort orders, or when the hybrid query is nested in another query, pages can include documents outside the candidate window. A query that uses a search pipeline returns an error with HTTP status 400 and the message `Reached end of search result, increase pagination_depth value to see more results` when `from` is greater than the number of combined results.
 - **Total hits**: In fusion mode, `hits.total` counts all documents that match any subquery, up to the `track_total_hits` threshold and subject to any enclosing query's filters. A query that uses a search pipeline can report a lower total.
 
-To return to a search pipeline, remove the `fusion` object from the query. To disable fusion mode for the entire cluster, see [Disabling fusion mode](#disabling-fusion-mode).
+To return to a search pipeline, remove the `fusion` parameter from the query. To disable fusion mode for the entire cluster, see [Disabling fusion mode](#disabling-fusion-mode).
 
 ## Limitations
 
 A hybrid query in fusion mode does not support the following features:
 
-- The `lower_bounds` and `upper_bounds` normalization parameters. To use score bounds, configure normalization in a search pipeline and omit the `fusion` object.
+- The `lower_bounds` and `upper_bounds` normalization parameters. To use score bounds, configure normalization in a search pipeline and omit the `fusion` parameter.
 - A `scroll` request. To paginate a large result set, use [Point in Time]({{site.url}}{{site.baseurl}}/search-plugins/searching-data/point-in-time/).
 - The `terminate_after` parameter.
 - The `indices_boost` parameter. To weight subqueries, see [Weighting subqueries](#weighting-subqueries).
 - The `stored_fields` parameter set to `_none_`. To omit stored fields, specify an empty array (`"stored_fields": []`).
 - [Derived fields]({{site.url}}{{site.baseurl}}/mappings/supported-field-types/derived/) defined in the search request.
 - Cross-cluster search.
-- The gRPC Search API. You cannot specify a `fusion` object in a gRPC search request.
+- The gRPC Search API. You cannot specify the `fusion` parameter in a gRPC search request.
 - [`template`]({{site.url}}{{site.baseurl}}/query-dsl/specialized/template/) and [`wrapper`]({{site.url}}{{site.baseurl}}/query-dsl/specialized/wrapper/) queries. OpenSearch rejects a request in which a hybrid query in fusion mode is defined inside a `template` or `wrapper` query, because neither query exposes the query that it holds, so OpenSearch cannot confirm that the hybrid query is part of the request's `query` object. Write the hybrid query directly instead. The [Search Template API]({{site.url}}{{site.baseurl}}/api-reference/search-apis/search-template/) is not affected, because OpenSearch renders a search template into a search body before it parses the query.
 
 In OpenSearch 3.10, fusion mode identifies a document by its index and ID, so it treats two documents that have the same `_id` but different routing values as one document. In an index that uses [custom routing]({{site.url}}{{site.baseurl}}/mappings/metadata-fields/routing/), both documents can therefore receive the same combined score, one of them can be missing from the results, or one of them can appear after the ranked documents with a score of `0`. OpenSearch does not return an error, and `hits.total` and aggregation counts remain correct. To avoid this, specify `routing` on the search request, which restricts every stage of the query to the routed shards, or use a search pipeline instead of fusion mode.
@@ -471,7 +473,7 @@ To determine whether a request ran the subqueries a second time, run it with `"p
 
 Fusion mode is enabled by default. To disable it, set the `plugins.neural_search.hybrid.fusion.enabled` cluster setting to `false`. The setting is dynamic, so you can change it without restarting nodes. For more information, see [Neural Search plugin settings]({{site.url}}{{site.baseurl}}/vector-search/settings/#neural-search-plugin-settings).
 
-When fusion mode is disabled, hybrid queries must use a search pipeline. OpenSearch rejects a hybrid query that contains a `fusion` object instead of running it using a search pipeline. To convert a fusion mode query to use a search pipeline, remove the `fusion` object and specify a search pipeline that contains a normalization processor or a score ranker processor. For an example, see [Configuring score-based hybrid search using a search pipeline]({{site.url}}{{site.baseurl}}/vector-search/ai-search/hybrid-search/index/#configuring-score-based-hybrid-search-using-a-search-pipeline).
+When fusion mode is disabled, hybrid queries must use a search pipeline. OpenSearch rejects a hybrid query that contains the `fusion` parameter instead of running it using a search pipeline. To convert a fusion mode query to use a search pipeline, remove the `fusion` parameter and specify a search pipeline that contains a normalization processor or a score ranker processor. For an example, see [Configuring score-based hybrid search using a search pipeline]({{site.url}}{{site.baseurl}}/vector-search/ai-search/hybrid-search/index/#configuring-score-based-hybrid-search-using-a-search-pipeline).
 
 ## Related settings
 

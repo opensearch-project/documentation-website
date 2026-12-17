@@ -31,7 +31,7 @@ To compare both approaches on your own data and judgment lists, see [Optimizing 
 A hybrid query must specify how to normalize and combine the query clause scores. You can configure either approach in one of the following places:
 
 - A [search pipeline]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/index/) containing a [normalization processor]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/normalization-processor/) for score-based combination or a [score ranker processor]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/score-ranker-processor/) for rank-based combination. The pipeline applies the same configuration to every request that uses it.
-- The `hybrid` query itself, by adding a `fusion` object. This method, called fusion mode, supports the same techniques and does not require a search pipeline. For more information, see [Fusion mode]({{site.url}}{{site.baseurl}}/vector-search/ai-search/hybrid-search/fusion-mode/).
+- The `hybrid` query itself, by adding the `fusion` parameter. This method, called fusion mode, supports the same techniques and does not require a search pipeline. For more information, see [Fusion mode]({{site.url}}{{site.baseurl}}/vector-search/ai-search/hybrid-search/fusion-mode/).
 
 ### Choosing between a search pipeline and fusion mode
 
