@@ -73,10 +73,10 @@ Parameter | Type   | Description | Default value
 `target` | String | The name of the target variable to predict. Identifies which feature the model will learn to predict during training. | `NA`
 `learning_rate` | Double | The initial step size used in an iterative optimization algorithm. | `0.01`
 `momentum_factor` | Double | The extra weight factors that accelerate the rate at which the weight is adjusted. This helps move the minimization routine out of local minima.  | `0`
-`epsilon` | Double | The value for stabilizing gradient inversion. | `1.00E-06`
-`beta1` | Double | The exponential decay rates for the moment estimates. |  `0.9`
-`beta2` | Double | The exponential decay rates for the moment estimates. |  `0.99`
-`decay_rate` | Double | The Root Mean Squared Propagation (RMSProp). | `0.9`
+`epsilon` | Double | A small constant added to the denominator of the parameter update to prevent division by zero. | `1.00E-06`
+`beta1` | Double | The exponential decay rate for the first-moment (mean) estimates of the gradient. |  `0.9`
+`beta2` | Double | The exponential decay rate for the second-moment (uncentered variance) estimates of the gradient. |  `0.99`
+`decay_rate` | Double | The decay rate of the moving average of squared gradients used by the Root Mean Square Propagation (RMSProp) optimizer. | `0.9`
 `momentum_type` | String | The defined Stochastic Gradient Descent (SGD) momentum type that helps accelerate gradient vectors in the right directions, leading to a fast convergence.| `STANDARD`
 `optimiser` | String | The optimizer used in the model. | `ADA_GRAD`
 `objective` | String | The objective function used. | `SQUARED_LOSS` 
@@ -436,10 +436,10 @@ A classification algorithm, logistic regression models the probability of a disc
 |---|---|---|---|
 | `learning_rate` | Double | The initial step size used in an iterative optimization algorithm. | `1` |
 | `momentum_factor` | Double | The extra weight factors that accelerate the rate at which the weight is adjusted. This helps move the minimization routine out of local minima. | `0` |
-| `epsilon` | Double | The value for stabilizing gradient inversion. | `0.1` |
-| `beta1` | Double | The exponential decay rates for the moment estimates. | `0.9` |
-| `beta2` | Double | The exponential decay rates for the moment estimates. | `0.99` |
-| `decay_rate` | Double | The Root Mean Squared Propagation (RMSProp). | `0.9` |
+| `epsilon` | Double | A small constant added to the denominator of the parameter update to prevent division by zero. | `0.1` |
+| `beta1` | Double | The exponential decay rate for the first-moment (mean) estimates of the gradient. | `0.9` |
+| `beta2` | Double | The exponential decay rate for the second-moment (uncentered variance) estimates of the gradient. | `0.99` |
+| `decay_rate` | Double | The decay rate of the moving average of squared gradients used by the Root Mean Square Propagation (RMSProp) optimizer. | `0.9` |
 | `momentum_type` | String | The Stochastic Gradient Descent (SGD) momentum that helps accelerate gradient vectors in the right directions, leading to a fast convergence. | `STANDARD` |
 | `optimiser` | String | The optimizer used in the model.  | `ADA_GRAD` |
 | `target` | String | The target field. | null |

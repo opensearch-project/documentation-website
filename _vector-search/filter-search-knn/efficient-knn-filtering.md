@@ -37,7 +37,7 @@ In this example, you will create an index and search for the three hotels with h
 
 Before you can run a k-NN search with a filter, you need to create an index with a `knn_vector` field. For this field, you need to specify `lucene` as the engine and `hnsw` as the `method` in the mapping.
 
-The following request creates a new index called `hotels-index` with a `knn-filter` field called `location`:
+The following request creates a new index called `hotels-index` with a `knn_vector` field called `location`:
 
 ```json
 PUT /hotels-index
