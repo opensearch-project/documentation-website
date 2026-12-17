@@ -204,7 +204,7 @@ As Metadata migration supports migrating from ES 6.8 on to the latest versions o
   "mappings": {
     "properties": {
       "field1": { "type": "text" },
-      "field2": { "type": "keyword" },
+      "field2": { "type": "keyword" }
     }
   }
 }
