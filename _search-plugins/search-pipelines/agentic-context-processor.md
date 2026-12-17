@@ -3,8 +3,9 @@ layout: default
 title: Agentic context
 nav_order: 2
 has_children: false
-parent: Search processors
+parent: User-defined search processors
 grand_parent: Search pipelines
+great_grand_parent: Modifying searches
 ---
 
 # Agentic context processor
