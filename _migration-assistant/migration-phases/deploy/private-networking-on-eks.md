@@ -107,7 +107,7 @@ Container images must be reachable without internet egress. Copy the Migration A
 
 ## Configuring private networking using a bootstrap script
 
-If you provision the EKS cluster using AWS CloudFormation instead, the bootstrap script copies images into private Amazon ECR by default. To also create the VPC endpoints that the cluster needs to pull images from inside the VPC, add `--create-vpc-endpoints`:
+If you provision the EKS cluster using AWS CloudFormation instead, the bootstrap script copies images into private Amazon ECR by default. To also create the VPC endpoints that the cluster needs to pull images from inside the VPC, add `--create-vpc-endpoints`. Replace `<RELEASE_TAG>` with the Migration Assistant release tag:
 
 ```bash
 ./aws-bootstrap.sh \
@@ -118,7 +118,7 @@ If you provision the EKS cluster using AWS CloudFormation instead, the bootstrap
   --vpc-id vpc-xxx \
   --subnet-ids subnet-aaa,subnet-bbb \
   --region us-east-2 \
-  --version 3.2.1
+  --version <RELEASE_TAG>
 ```
 {% include copy.html %}
 

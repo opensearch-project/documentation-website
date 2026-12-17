@@ -105,7 +105,7 @@ The following table describes the frequently used variables. For the complete li
 |:---------|:------------------|:--------|:--------|
 | `project` | Required | N/A | The GCP project ID. |
 | `region` | Optional | `us-central1` | The GCP region. |
-| `migration_release` | Optional | `3.3.4` | The Migration Assistant release tag applied to all images. The tag must exist in the Artifact Registry repository from Step 1. |
+| `migration_release` | Optional | `3.3.4` | The Migration Assistant release tag applied to all images. The tag must exist in the Artifact Registry repository from Step 1. The default is the module's value at the `3.4.2` tag. The command in this step sets `migration_release`, so the default applies only if you omit it. |
 | `node_machine_type` | Optional | `e2-standard-4` | The machine type for the cluster nodes. |
 | `create_vpc` | Optional | `true` | Controls whether to create a new VPC (`true`) or reuse an existing one (`false`). |
 | `master_authorized_cidrs` | Optional | `["0.0.0.0/0"]` | The IP ranges authorized to access the control plane. |
