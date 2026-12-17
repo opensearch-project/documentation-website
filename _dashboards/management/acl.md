@@ -72,7 +72,7 @@ To allow one user, `user-1` for example, to modify an object while giving read-o
     },
     "write": {
         "users": ["user-1"]
-    },
+    }
   }
 }
 ```
