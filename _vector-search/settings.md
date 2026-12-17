@@ -99,6 +99,8 @@ The following remote index build settings apply at the cluster level:
 
 - `knn.remote_index_build.size.max` (Dynamic, byte unit): The maximum segment size that the remote index build service accepts. Set this setting according to the constraints of your remote build service implementation. Default is `0`, which places no upper bound on segment size.
 
+- `knn.remote_index_build.project_link_to_base_layer.enabled` (Dynamic, Boolean): Asks the remote build service to link clusters that the GPU-built graph leaves disconnected. This keeps graphs of well-separated clusters searchable but adds some build time on the service. Build services that don't support this option ignore it. Default is `true`.
+
 #### Index settings
 
 The following remote index build settings apply at the index level. For information about updating these settings, see [Index settings]({{site.url}}{{site.baseurl}}/install-and-configure/configuring-opensearch/index-settings/):
