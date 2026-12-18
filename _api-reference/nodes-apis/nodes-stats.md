@@ -613,11 +613,13 @@ Select the arrow to view the example response.
         "rx_count" : 0,
         "rx_size_in_bytes" : 0,
         "tx_count" : 0,
-        "tx_size_in_bytes" : 0
+        "tx_size_in_bytes" : 0,
+        "event_loop_pending_tasks" : [ ]
       },
       "http" : {
         "current_open" : 5,
-        "total_opened" : 1108
+        "total_opened" : 1108,
+        "event_loop_pending_tasks" : [ ]
       },
       "breakers" : {
         "request" : {
@@ -893,6 +895,7 @@ Field | Data type | Description
 `http` | Object | HTTP statistics for the node.
 `http.current_open` | Integer | The number of currently open HTTP connections for the node.
 `http.total_opened` | Integer | The total number of HTTP connections the node has opened since it started.
+`http.event_loop_pending_tasks` | Array of integers | The pending task queue depths for up to the three busiest Netty HTTP worker threads, sorted from largest to smallest (excluding the task currently running on each worker). Idle workers are omitted, so a healthy node reports `[]`. Introduced in 3.11.
 [`breakers`](#breakers) | Object | Statistics about the circuit breakers for the node.
 [`script`](#script-and-script_cache)| Object | Script statistics for the node.
 [`script_cache`](#script-and-script_cache)| Object | Script cache statistics for the node.
@@ -1235,6 +1238,7 @@ Field | Field type | Description
 `rx_size_in_bytes` | `Integer` | The total size of RX packets the node received during internal communication, in bytes.
 `tx_count` | `Integer` | The total number of TX (transmit) packets the node sent during internal communication.
 `tx_size_in_bytes` | `Integer` | The total size of TX (transmit) packets the node sent during internal communication, in bytes.
+`event_loop_pending_tasks` | `Array of integers` | The pending task queue depths for up to the three busiest Netty transport worker threads, sorted from largest to smallest (excluding the task currently running on each worker). Idle workers are omitted, so a healthy node reports `[]`. Introduced in 3.11.
 
 ### `breakers`
 
