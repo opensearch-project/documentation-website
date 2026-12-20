@@ -34,9 +34,12 @@ Field | Data type | Required/Optional | Description
 `name`| String | Required | The name of the tool to update. |
 `type` | String | Optional | The tool type. This field is ignored because the type of a registered tool cannot be changed.
 `description` | String | Optional | The description of the tool.
-`parameters` | Object | Optional | The parameters for the tool. The parameters are dependent on the tool type. For information about specific tool types, see [Tools]({{site.url}}{{site.baseurl}}/ml-commons-plugin/agents-tools/tools/index/).
-`attributes` | Object | Optional | The configuration properties (attributes) for the tool. The most important attribute in this field is the tool's `input_schema`, which defines the expected parameter format for the tool. This schema is sent to the large language model (LLM) so it can properly format parameters when executing the tool.
+`parameters` | Object | Optional | The parameters for the tool. The parameters are dependent on the tool type. For information about specific tool types, see [Tools]({{site.url}}{{site.baseurl}}/ml-commons-plugin/agents-tools/tools/index/). If provided, replaces all of the tool's stored parameters.
+`attributes` | Object | Optional | The configuration properties (attributes) for the tool. The most important attribute in this field is the tool's `input_schema`, which defines the expected parameter format for the tool. This schema is sent to the large language model (LLM) so it can properly format parameters when executing the tool. If provided, replaces all of the tool's stored attributes.
 
+
+Starting with OpenSearch 3.11, `parameters` and `attributes` replace the stored objects instead of being merged into them. To change one key, send the complete object. For example, an update that only sends `"attributes": {"strict": false}` removes a custom `input_schema`, and the tool falls back to its default input schema. Fields that you don't include in the update, such as `description`, keep their stored values.
+{: .note}
 
 ## Example requests
 
