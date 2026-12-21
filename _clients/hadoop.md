@@ -35,7 +35,7 @@ pyspark --packages org.opensearch.client:opensearch-spark-40_2.13:2.0.0
 ```
 {% include copy.html %}
 
-Alternatively, add Spark as a dependency in your build file:
+Alternatively, add the connector as a dependency in your build file:
 
 ```xml
 <dependency>

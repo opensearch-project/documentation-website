@@ -37,7 +37,7 @@ The following table lists the available query parameters. All query parameters a
 
 ## Finished query cache
 
-When `use_finished_cache=true` is specified, the API also returns recently completed queries alongside the currently running ones. This is useful for correlating live queries with queries that have just completed, providing a more comprehensive view of recent query activity.
+When `use_finished_cache=true` is specified, the API also returns recently completed queries alongside the currently running ones. This is useful for correlating live queries with queries that have just completed.
 
 ### Cache lifecycle
 
