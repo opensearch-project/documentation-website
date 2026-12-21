@@ -134,7 +134,7 @@ If callouts are numeric, use a numbered list instead:
           - Where space is limited (for example, in a table), you can use "_See_ [link text]."
      - Ensure that the link text matches the section title text.
 
-          > "To get involved, see [Contributing](https://opensearch.org/source.html) on the OpenSearch website."
+          > "To get involved, see [Contributing](https://github.com/opensearch-project/OpenSearch/blob/main/CONTRIBUTING.md) in the OpenSearch repository."
 
 - **Embedded links**: Embedded links are woven into a sentence without formal introductory text. They're especially useful in tables or other elements where space is tight. The text around the embedded link must relate to the information in the link so that the reader understands the context. Do not use _here_ or _click here_ for link text because it creates accessibility problems.
 
