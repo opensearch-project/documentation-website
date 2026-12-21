@@ -53,7 +53,7 @@ GET /_plugins/_security/api/tenancy/config
 
 ```json
 {
-    "mulitenancy_enabled": true,
+    "multitenancy_enabled": true,
     "private_tenant_enabled": true,
     "default_tenant": "global tenant"
 }
@@ -68,7 +68,7 @@ PUT /_plugins/_security/api/tenancy/config
 {
     "default_tenant": "custom tenant 1",
     "private_tenant_enabled": false,
-    "mulitenancy_enabled": true
+    "multitenancy_enabled": true
 }
 ```
 {% include copy-curl.html security=true %}
@@ -77,7 +77,7 @@ PUT /_plugins/_security/api/tenancy/config
 
 ```json
 {
-    "mulitenancy_enabled": true,
+    "multitenancy_enabled": true,
     "private_tenant_enabled": false,
     "default_tenant": "custom tenant 1"
 }

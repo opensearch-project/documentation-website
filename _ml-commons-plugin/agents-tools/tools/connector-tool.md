@@ -14,15 +14,11 @@ grand_parent: Agents and tools
 {: .label .label-purple }
 <!-- vale on -->
 
-The `ConnectorTool` uses a [connector]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/connectors/) to call any REST API function. For example, you can use a `ConnectorTool` to call a Lambda function through its REST API interface.
+The `ConnectorTool` sends requests to an external service using the service's REST API. For example, you can use a `ConnectorTool` to call an AWS Lambda function.
 
-## Step 1: Register a connector with an execute action
+## Step 1: Create a connector containing an `execute` action
 
-The `ConnectorTool` can only run an `execute` action within a connector. Before you can create a `ConnectorTool`, you need to configure a connector and provide an `execute` action in the `actions` array. The `execute` action is used to invoke a function at a REST API endpoint. It is similar to the `predict` action, which is used to invoke a machine learning (ML) model. 
-
-For this example, you'll create a connector for a simple AWS Lambda function that accepts two integers and returns their sum. This function is hosted on a dedicated endpoint with a specific URL, which you'll provide in the `url` parameter. For more information, see [Lambda function URLs](https://docs.aws.amazon.com/lambda/latest/dg/lambda-urls.html).
-
-To create a connector, send the following request:
+To use the `ConnectorTool`, you must create a [connector]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/connectors/) containing an `execute` action. In this example, you'll create a connector for a Lambda function that accepts two integers and returns their sum. Provide the function URL in the `url` field. For more information, see [Lambda function URLs](https://docs.aws.amazon.com/lambda/latest/dg/lambda-urls.html). The `request_body` defines a template for the request sent to the function and contains the `${parameters.number1}` and `${parameters.number2}` placeholders:
 
 ```json
 POST _plugins/_ml/connectors/_create
@@ -55,7 +51,7 @@ POST _plugins/_ml/connectors/_create
 ```
 {% include copy-curl.html %} 
 
-OpenSearch responds with a connector ID:
+OpenSearch returns a connector ID:
 
 ```json
 {
@@ -63,9 +59,9 @@ OpenSearch responds with a connector ID:
 }
 ```
 
-## Step 2: Register a flow agent that will run the ConnectorTool
+## Step 2: Register a flow agent that runs the `ConnectorTool`
 
-For this example, the Lambda function adds the two input numbers and returns their sum in the `result` field:
+In this example, the Lambda function adds the two input numbers and returns their sum in the `result` field:
 
 ```json
 {
@@ -73,9 +69,9 @@ For this example, the Lambda function adds the two input numbers and returns the
 }
 ```
 
-By default, the `ConnectorTool` expects the response from the Lambda function to contain a field named `response`. However, in this example the Lambda function response doesn't include a `response` field. To retrieve the result from the `result` field instead, you need to provide a `response_filter`, specifying the [JSON path](https://github.com/json-path/JsonPath) to the `result` field (`$.result`). Using the `response_filter`, the `ConnectorTool` will retrieve the result with the specified JSON path and return it in the `response` field.
+By default, the `ConnectorTool` expects the Lambda function to return a field named `response`. To retrieve the result from the `result` field instead, specify the [JSON path](https://github.com/json-path/JsonPath) to the field (`$.result`) in the `response_filter` parameter. The `ConnectorTool` uses this path to extract the result.
 
-To configure the Lambda function workflow, create a flow agent. A flow agent runs a sequence of tools in order and returns the last tool's output. To create a flow agent, send the following register agent request, providing the connector ID from the previous step and a `response_filter`:
+To run the `ConnectorTool`, create a flow agent. A flow agent runs a sequence of tools in order and returns the last tool's output. To create a flow agent, send the following register agent request. Provide the connector ID returned in the previous step and a `response_filter`:
 
 ```json
 POST /_plugins/_ml/agents/_register
@@ -100,7 +96,7 @@ POST /_plugins/_ml/agents/_register
 
 For parameter descriptions, see [Register parameters](#register-parameters).
 
-OpenSearch responds with an agent ID:
+OpenSearch returns an agent ID:
 
 ```json
 {
@@ -110,7 +106,7 @@ OpenSearch responds with an agent ID:
 
 ## Step 3: Run the agent
 
-Then, run the agent by sending the following request:
+Run the agent by sending the following request. OpenSearch replaces the `${parameters.number1}` and `${parameters.number2}` placeholders with the `number1` and `number2` values in the request:
 
 ```json
 POST /_plugins/_ml/agents/az1XEJABXWrLmr4miAFj/_execute
@@ -123,7 +119,7 @@ POST /_plugins/_ml/agents/az1XEJABXWrLmr4miAFj/_execute
 ```
 {% include copy-curl.html %} 
 
-OpenSearch returns the output of the Lambda function execution. In the output, the field name is `response`, and the `result` field contains the Lambda function result:
+In the response, the `result` field contains the value returned by the Lambda function:
 
 ```json
 {
@@ -146,27 +142,13 @@ The following table lists all tool parameters that are available when registerin
 
 Parameter | Type | Required/Optional | Description
 :--- | :--- | :--- | :---
-`connector_id` | String | Required | A connector ID of a connector configured with an `execute` action that invokes an API.
+`connector_id` | String | Required | The ID of a connector that contains an `execute` action.
 `response_filter` | String | Optional | A [JSON path](https://github.com/json-path/JsonPath) to the response field that contains the result of invoking the API. If a `response_filter` is not specified, then the `ConnectorTool` expects the API response to be in a field named `response`.
 
 ## Execute parameters
 
-When running the agent, you can define any parameter needed for the API call in the `request_body` of your connector's `execute` action. In this example, the parameters are `number1` and `number2`:
-
-```json
-"actions": [
-    {
-      "action_type": "execute",
-      "method": "POST",
-      "url": "<YOUR LAMBDA FUNCTION URL>",
-      "headers": {
-        "content-type": "application/json"
-      },
-      "request_body": "{ \"number1\":\"${parameters.number1}\", \"number2\":\"${parameters.number2}\" }"
-    }
-  ]
-```
+The parameters that you pass when running the agent correspond to the placeholders in the `request_body` of the connector's `execute` action. For each `${parameters.<name>}` placeholder, provide a `<name>` parameter in the execute request. In this example, the parameters are `number1` and `number2`.
 
 ## Testing the tool
 
-You can run this tool either as part of an agent workflow or independently using the [Execute Tool API]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/execute-tool/). The Execute Tool API is useful for testing individual tools or performing standalone operations.
+You can run this tool either as part of an agent workflow or independently using the [Execute Tool API]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/execute-tool/). Use the Execute Tool API to test individual tools or perform standalone operations.
