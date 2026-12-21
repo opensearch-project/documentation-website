@@ -136,5 +136,5 @@ The following terms may be problematic _in some contexts_. This doesn't mean tha
 
 ## Trademark policy
 
-The "OpenSearch" word mark should be used in its exact form and not abbreviated or combined with any other word or words (for example, "OpenSearch" software rather than "OPNSRCH" or "OpenSearch-ified"). See the [OpenSearch Trademark Policy](https://opensearch.org/trademark-usage.html) for more information. Also refer to the policy and to the [OpenSearch Brand Guidelines](https://opensearch.org/brand.html) for guidance regarding the use of the OpenSearch logo. When using another party's logo, refer to that party's trademark guidelines.
+The "OpenSearch" word mark should be used in its exact form and not abbreviated or combined with any other word or words (for example, "OpenSearch" software rather than "OPNSRCH" or "OpenSearch-ified"). See the [OpenSearch Trademark Policy](https://opensearch.org/trademark-brand-policy/) for more information. Also refer to the policy and to the [OpenSearch Brand Guidelines](https://opensearch.org/wp-content/uploads/2025/02/OpenSearch-Brand-Guide.pdf) for guidance regarding the use of the OpenSearch logo. When using another party's logo, refer to that party's trademark guidelines.
 
