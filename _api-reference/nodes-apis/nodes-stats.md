@@ -895,7 +895,7 @@ Field | Data type | Description
 `http` | Object | HTTP statistics for the node.
 `http.current_open` | Integer | The number of currently open HTTP connections for the node.
 `http.total_opened` | Integer | The total number of HTTP connections the node has opened since it started.
-`http.event_loop_pending_tasks` | Array | The number of pending tasks queued on each of the busiest Netty HTTP worker threads, for up to three threads. Each element is an integer, and the elements are sorted in descending order. The count for a thread does not include the task that the thread is running. Idle threads are not included, so a healthy node returns an empty array (`[]`).
+`http.event_loop_pending_tasks` | Array of integers | The number of pending tasks queued on each of the busiest Netty HTTP worker threads, for up to three threads. The elements are sorted in descending order. The count for a thread does not include the task that the thread is running. Idle threads are not included, so a healthy node returns an empty array (`[]`).
 [`breakers`](#breakers) | Object | Statistics about the circuit breakers for the node.
 [`script`](#script-and-script_cache)| Object | Script statistics for the node.
 [`script_cache`](#script-and-script_cache)| Object | Script cache statistics for the node.
@@ -1238,7 +1238,7 @@ Field | Field type | Description
 `rx_size_in_bytes` | Integer | The total size of RX packets the node received during internal communication, in bytes.
 `tx_count` | Integer | The total number of TX (transmit) packets the node sent during internal communication.
 `tx_size_in_bytes` | Integer | The total size of TX (transmit) packets the node sent during internal communication, in bytes.
-`event_loop_pending_tasks` | Array of integers | The number of pending tasks queued on each of the busiest Netty transport worker threads, for up to three threads. Each element is an integer, and the elements are sorted in descending order. The count for a thread does not include the task that the thread is running. Idle threads are not included, so a healthy node returns an empty array (`[]`).
+`event_loop_pending_tasks` | Array of integers | The number of pending tasks queued on each of the busiest Netty transport worker threads, for up to three threads. The elements are sorted in descending order. The count for a thread does not include the task that the thread is running. Idle threads are not included, so a healthy node returns an empty array (`[]`).
 
 ### `breakers`
 
