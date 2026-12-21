@@ -1238,7 +1238,7 @@ Field | Field type | Description
 `rx_size_in_bytes` | Integer | The total size of RX packets the node received during internal communication, in bytes.
 `tx_count` | Integer | The total number of TX (transmit) packets the node sent during internal communication.
 `tx_size_in_bytes` | Integer | The total size of TX (transmit) packets the node sent during internal communication, in bytes.
-`event_loop_pending_tasks` | Array of integers | The number of pending tasks queued on each of the busiest Netty transport worker threads, for up to three threads. Each element is an integer, and the elements are sorted in descending order. The count for a thread does not include the task that the thread is running. Idle threads are not included, so a healthy node returns an empty array (`[]`). Introduced in 3.11.
+`event_loop_pending_tasks` | Array of integers | The number of pending tasks queued on each of the busiest Netty transport worker threads, for up to three threads. Each element is an integer, and the elements are sorted in descending order. The count for a thread does not include the task that the thread is running. Idle threads are not included, so a healthy node returns an empty array (`[]`).
 
 ### `breakers`
 
