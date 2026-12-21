@@ -13,13 +13,13 @@ To achieve FIPS compliance, OpenSearch requires:
 
 - FIPS-validated cryptographic providers for all cryptographic operations (Bouncy Castle FIPS is included in OpenSearch).
 - A JVM configured to use these FIPS-validated providers.
-- A JVM using a Java version for which [BC-FJA](https://www.bouncycastle.org/download/bouncy-castle-java-fips/) is certified. The validated module versions and the tested Java versions are listed on the module's [CMVP certificate](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/4943). Check that the `bc-fips` JAR in the `lib` directory is one of the listed versions.
+- A JVM using a Java version for which [BC-FJA](https://www.bouncycastle.org/download/bouncy-castle-java-fips/) is certified. The validated module versions and the tested Java versions are listed on the module's [CMVP certificate](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/4943). Verify that the `bc-fips` JAR in the `lib` directory is one of the listed versions.
 - FIPS-compliant keystores and truststores in BCFKS or PKCS11 format.
 - Strong passwords meeting FIPS minimum requirements (112 bits or approximately 14 characters).
 
 ## Enabling FIPS mode
 
-To run OpenSearch in FIPS mode, set the `OPENSEARCH_FIPS_MODE` environment variable to `true` before starting OpenSearch or any of its command line tools:
+To run OpenSearch in FIPS mode, set the `OPENSEARCH_FIPS_MODE=true` environment variable before starting OpenSearch or any of its command-line tools:
 
 ```bash
 export OPENSEARCH_FIPS_MODE=true
@@ -34,29 +34,28 @@ OpenSearch no longer reads the `OPENSEARCH_CRYPTO_STANDARD` environment variable
 
 If the JVM is already in approved-only mode because FIPS is configured at the JDK or operating system level, but `OPENSEARCH_FIPS_MODE` is not set, OpenSearch does not enforce its own FIPS checks.
 
-HTTP/3 is not available while Bouncy Castle FIPS runs in approved-only mode. QUIC encrypts with the BoringSSL library bundled with the native QUIC codec rather than with a Java security provider, so it would bypass the validated module. With `OPENSEARCH_FIPS_MODE=true`, OpenSearch does not start if `http.protocol.http3.enabled` is `true`; set it to `false`. If the JVM runs in approved-only mode without `OPENSEARCH_FIPS_MODE`, OpenSearch serves HTTP/1.1 and HTTP/2 only.
+The HTTP/3 transport is not available while Bouncy Castle FIPS runs in approved-only mode. QUIC encrypts traffic using the BoringSSL library bundled with the native QUIC codec. Because this library is not a Java security provider, QUIC traffic bypasses the validated module. When `OPENSEARCH_FIPS_MODE=true` is set, OpenSearch fails to start if [`http.protocol.http3.enabled`]({{site.url}}{{site.baseurl}}/install-and-configure/configuring-opensearch/network-settings/) is `true`. To start OpenSearch in FIPS mode, set `http.protocol.http3.enabled` to `false`. If the JVM runs in approved-only mode when `OPENSEARCH_FIPS_MODE=false` is set, OpenSearch uses only the HTTP/1.1 and HTTP/2 transports.
 
-## Security providers and the generated java.security file
+## Security providers and the generated `java.security` file
 
-OpenSearch does not register or remove security providers in code. Instead, the startup scripts generate a `java.security` file from the JDK that OpenSearch runs on and pass it to the JVM using `-Djava.security.properties==<file>`, so the generated file replaces the JDK's own file. The OpenSearch node and every command line tool use the same mechanism.
+The OpenSearch startup scripts configure security providers by generating a `java.security` file from the JDK that OpenSearch runs on. They pass the file to the JVM using `-Djava.security.properties==<file>`, so the generated file replaces the JDK `java.security` file. The OpenSearch node and every command-line tool use the same mechanism.
 
-The provider list depends on the mode:
+In FIPS mode, the JDK providers are removed. The providers and the settings that differ from the JDK defaults are read from `config/fips_java.security`. This file is an example. Only the Bouncy Castle providers in it are FIPS 140-3 validated. For a compliant deployment, review the file and replace the JDK providers that it lists.
 
-- **FIPS mode**: The JDK's providers are removed. The providers and the settings that differ from the JDK defaults come from `config/fips_java.security`. This file is an example: only the Bouncy Castle providers are FIPS 140-3 validated. For a compliant deployment, review the file and replace the JDK providers that it lists.
-- **Default mode**: The JDK's providers are kept, and Bouncy Castle FIPS is added after them. Keystores and truststores in BCFKS format work without FIPS mode.
+In default mode, the JDK providers are retained, and Bouncy Castle FIPS is added after them. You can therefore use keystores and truststores in BCFKS format without enabling FIPS mode.
 
-The startup scripts write the generated file to `config/java.security.generated`. If the `config` directory is not writable, for example because it is mounted read-only, the file is written to a directory named `opensearch-<uid>` that only the OpenSearch user can access. This directory is created in `OPENSEARCH_TMPDIR` or, if that variable is not set, in the Java temporary directory. In that case, OpenSearch prints one line explaining the reason to `stderr`. A file that already has the correct content is not rewritten, so an installation step can generate the file in advance, even if the `config` directory is read-only later.
+The startup scripts write the generated file to `config/java.security.generated`. If the `config` directory is not writable, for example because it is mounted read-only, the scripts write the file to a directory named `opensearch-<uid>` that only the OpenSearch user can access, and OpenSearch prints a message to `stderr` explaining why it used this directory. The scripts create this directory in `OPENSEARCH_TMPDIR` or, if that variable is not set, in the Java temporary directory. A file that already has the correct content is not rewritten, so an installation step can generate the file in advance, even if the `config` directory is later mounted read-only.
 
 If `OPENSEARCH_JAVA_OPTS` already sets `java.security.properties`, OpenSearch does not generate a file and uses the specified one.
 
-All processes that share a `config` directory, including command line tools such as `opensearch-keystore`, must use the same JDK and the same `OPENSEARCH_FIPS_MODE` value. Otherwise, a process can start with the file that another process generated. Running processes are not affected because the JVM reads the file only at startup.
+All processes that share a `config` directory, including command-line tools such as `opensearch-keystore`, must use the same JDK and the same `OPENSEARCH_FIPS_MODE` value. If they differ, a process can start with a `java.security` file generated for a different JDK or mode. Running processes are not affected because the JVM reads the file only at startup.
 {: .important}
 
-### Logging before startup
+## Configuring early TLS handshake logging
 
-In FIPS mode, Bouncy Castle JSSE logs every TLS handshake at the `INFO` level through `java.util.logging`. Until OpenSearch configures its logging, these messages are written to `stderr`. To route them through Log4j from the start, uncomment the following line in `config/jvm.options`:
+In FIPS mode, Bouncy Castle JSSE logs every TLS handshake at the `INFO` level using `java.util.logging`. Until OpenSearch configures its logging, these messages are written to `stderr`. To route them through Log4j from the start, uncomment the following line in `config/jvm.options`:
 
-```
+```text
 -Djava.util.logging.manager=org.apache.logging.log4j.jul.LogManager
 ```
 
@@ -207,19 +206,16 @@ org.bouncycastle.crypto.fips.FipsUnapprovedOperationError: password must be at l
 
 In FIPS mode, Bouncy Castle enforces a minimum password strength of 112 bits, which is approximately 14 characters.
 
-In FIPS mode, OpenSearch cannot open the keystore, so change its password in default mode. Stop OpenSearch, and then run the following command without FIPS mode:
+Because OpenSearch cannot open a keystore that has a weak password in FIPS mode, change the password in default mode. Stop OpenSearch, because all processes that share the `config` directory must use the same `OPENSEARCH_FIPS_MODE` value, and then run the following command:
 
 ```bash
 OPENSEARCH_FIPS_MODE=false ./bin/opensearch-keystore passwd
 ```
 {% include copy.html %}
 
-Enter the current password and then a new password of at least 14 characters. Then start OpenSearch with `OPENSEARCH_FIPS_MODE=true` again.
+When prompted, enter the current password and a new password of at least 14 characters. Then start OpenSearch, setting `OPENSEARCH_FIPS_MODE=true`.
 
-Stop OpenSearch before you run the command, because all processes that share the `config` directory must use the same `OPENSEARCH_FIPS_MODE` value.
-{: .note}
-
-If you no longer know the current password, create a new keystore with `./bin/opensearch-keystore create --password` and add the secrets again with `./bin/opensearch-keystore add <setting-name>`.
+If you no longer know the current password, create a new keystore by running `./bin/opensearch-keystore create --password` and add the secrets again by running `./bin/opensearch-keystore add <setting-name>`.
 
 Ensure that your new password is at least 14 characters long and includes a mix of uppercase characters, lowercase characters, numbers, and special characters. For security best practices, consider using a password manager to generate and store complex passwords.
 {: .note}
