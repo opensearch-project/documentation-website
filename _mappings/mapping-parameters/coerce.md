@@ -59,7 +59,7 @@ PUT /data_quality_demo/_doc/1
 ```
 {% include copy-curl.html %}
 
-To match the integer field type, the string `"10"` is is successfully converted to the integer `10`.
+To match the integer field type, the string `"10"` is successfully converted to the integer `10`.
 
 Attempt to index a document with coercion disabled:
 

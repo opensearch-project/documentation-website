@@ -32,7 +32,7 @@ spec:
   dashboards:
     additionalConfig:
       opensearch_security.auth.type: "proxy"
-      opensearch.requestHeadersWhitelist: |
+      opensearch.requestHeadersAllowlist: |
         ["securitytenant","Authorization","x-forwarded-for","x-auth-request-access-token", "x-auth-request-email", "x-auth-request-groups"]
       opensearch_security.multitenancy.enabled: "true"
 ```
