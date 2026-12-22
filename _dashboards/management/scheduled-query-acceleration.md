@@ -133,7 +133,7 @@ SHOW FLINT INDEXES IN spark_catalog.default;
 
 Use the following commands to manage scheduled jobs.
 
-### Enabling jobs
+### Disabling jobs
 
 To disable auto-refresh using an internal or external scheduler, set `auto_refresh` to `false`:
 

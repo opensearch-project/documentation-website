@@ -85,6 +85,29 @@ The Security plugin supports the following advanced settings:
 
 - `plugins.security.system_indices.permission.enabled` (Static): Enables the system index permissions feature. When set to `true`, the feature is enabled and users with permission to modify roles can create roles that include permissions that grant access to system indexes. When set to `false`, the permission is disabled and only admins with an admin certificate can make changes to system indexes. By default, the permission is set to `false` in a new cluster.
 
+## Password verification throttling settings
+
+Verifying an internal user's password requires CPU-intensive hash calculations. To reduce this overhead, you can limit the number of password checks that can run concurrently on a node. Additionally, you can cache failed credential checks so that repeated attempts with the same credentials don't require another password check. Both features are disabled by default.
+
+The Security plugin supports the following password verification throttling settings:
+
+- `plugins.security.auth.password_verification_throttling.enabled` (Dynamic): Enables the concurrent password verification limit and the failed credential cache when set to `true`. The other settings in this section apply only when this setting is `true`. Default is `false`.
+
+- `plugins.security.auth.max_concurrent_password_verifications` (Dynamic): The maximum number of internal user password checks that can run concurrently on a node. Set to `-1` to use half the number of available processors, with a minimum of `2`. Set to `0` to remove the limit. Default is `-1`.
+
+- `plugins.security.cache.incorrect_credential_ttl_minutes` (Dynamic): The number of minutes that a failed internal user credential check remains in the cache. Set to `0` to disable the failed credential cache. Default is `10`.
+
+- `plugins.security.cache.incorrect_credential_max_size` (Dynamic): The maximum number of failed internal user credential checks that a node can cache. Set to `0` to disable the failed credential cache. Default is `10000`.
+
+When the concurrent password verification limit is reached, the internal backend skips the password check, and the Security plugin tries the remaining authentication domains. If none of them authenticates the request, OpenSearch responds with `429 Too Many Requests` and a `Retry-After: 1` header. Clients can retry the request after the specified delay. Successful logins served from the authentication cache don't count toward the limit.
+
+Because a security configuration change clears the authentication cache, many logins might require a password check at the same time immediately after the change.
+
+If the internal backend skips the password check and a subsequent authentication backend rejects the login, OpenSearch counts the attempt as a failed login against the client's IP address, even if the internal user's password is correct. Consequently, clients that share an IP address might reach the [IP rate limit]({{site.url}}{{site.baseurl}}/security/configuration/api-rate-limiting/#ip-address-rate-limiting) after a security configuration change.
+{: .note}
+
+The failed credential cache stores a digest of the credentials, not the password itself. Any change to the internal users, such as a password change, clears the cache on all nodes. To clear the cached failed checks for a specific user, flush that user's cache using `DELETE /_plugins/_security/api/cache/user/<username>`.
+
 ## Expert-level settings
 
 An expert-level setting should only be configured and deployed by an admin who understands the feature completely. Misunderstandings of a feature can lead to security risks, cause the Security plugin to not operate properly, or cause data loss.
