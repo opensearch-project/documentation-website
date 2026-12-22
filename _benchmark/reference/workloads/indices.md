@@ -21,7 +21,7 @@ To create an index, specify its name. To add definitions to your index, use the 
 "indices": [
     {
       "name": "geonames",
-      "body": "geonames-index.json",
+      "body": "geonames-index.json"
     }
 ]
 ```
