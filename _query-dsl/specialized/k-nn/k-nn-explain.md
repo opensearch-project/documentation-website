@@ -250,6 +250,7 @@ GET my-knn-index/_search
       }
     ]
   }
+}
 ```
 </details>
 
