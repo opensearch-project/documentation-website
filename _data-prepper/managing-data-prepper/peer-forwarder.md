@@ -22,7 +22,7 @@ The following sections provide information about discovery modes.
 Static discovery mode allows a Data Prepper node to discover nodes using a list of IP addresses or domain names. See the following YAML file for an example of static discovery mode:
 
 ```yaml
-peer_forwarder:4
+peer_forwarder:
   discovery_mode: static
   static_endpoints: ["data-prepper1", "data-prepper2"]
 ```
