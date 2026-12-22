@@ -145,7 +145,7 @@ GET accounts/_search
   "query": {
     "query_string": {
       "query": "Lane Street",
-      "fields": [ "address" ],
+      "fields": [ "address" ]
     }
   }
 }
