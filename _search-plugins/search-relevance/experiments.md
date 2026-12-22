@@ -299,6 +299,27 @@ GET _plugins/_search_relevance/experiments/_search
 POST _plugins/_search_relevance/experiments/_search
 ```
 
+#### Request body fields
+
+Experiments are stored in a system index, so the experiment search does not require index permissions. Starting with OpenSearch 3.11, the experiment search accepts only the following request body fields.
+
+Field | Data type | Description
+:--- | :--- | :---
+`query` | Object | The query. Only the query types listed in this section are accepted.
+`from` | Integer | The starting index of the returned hits.
+`size` | Integer | The number of hits to return.
+`sort` | Array | The sort order. Only `_score` and field sorts without nested options are accepted.
+`_source` | Boolean, String, or Array | The source fields to return. Use this field to include the `results` data.
+`track_total_hits` | Boolean or Integer | Whether to count the total number of matching experiments, or up to which number to count.
+`timeout` | Time unit | The time to wait for the search to complete.
+
+The `query` field accepts the following query types: `bool`, `constant_score`, `dis_max`, `exists`, `ids`, `match`, `match_all`, `match_none`, `match_phrase`, `match_phrase_prefix`, `multi_match`, `prefix`, `query_string`, `range`, `simple_query_string`, `term`, `terms`, and `wildcard`. A `terms` query cannot use a terms lookup. The clauses of a `bool`, `constant_score`, or `dis_max` query must also use these query types.
+
+A field sort cannot contain a `nested` object or the `nested_path` or `nested_filter` parameters.
+
+If the request body contains any other field, query type, or sort, the request fails with a `400 Bad Request` error. The error message names the part that is not accepted and lists the accepted fields, query types, or sorts. The same rules apply to the source of an experiment list request (`GET _plugins/_search_relevance/experiments`).
+{: .note}
+
 #### Example request
 
 Search for experiments that use a specific query set in order to measure search relevance performance:
