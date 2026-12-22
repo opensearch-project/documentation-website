@@ -222,3 +222,105 @@ sink:
 #### Automatically refreshing secrets
 
 For each secret configuration, Data Prepper polls the latest value at a regular interval to support rotating secrets in AWS Secrets Manager. Refreshed values are used by plugins that can refresh their connections/authentication (for example, sinks). For multiple secret configurations, a jitter of up to `60s` is applied across all configurations during the initial polling.
+
+### Google Cloud extension plugin
+
+The `gcp` extension provides default Google Cloud credentials for Data Prepper plugins and the `secrets` configuration, which integrates with [Google Cloud Secret Manager](https://cloud.google.com/secret-manager/docs/overview) to securely manage sensitive configuration values in your pipelines. The following example shows a basic configuration:
+
+```yaml
+extensions:
+  gcp:
+    configurations:
+      default:
+        project_id: my-project
+        authentication:
+          adc:
+    secrets:
+      opensearch-credentials:
+        secret_id: data-prepper
+```
+{% include copy.html %}
+
+`default` is a fixed name, while each key under `secrets`, such as `opensearch-credentials`, is a secret configuration ID that you choose. Pipelines use this ID to reference the secret.
+
+When Data Prepper runs on Google Kubernetes Engine (GKE) with Workload Identity, ADC uses the Google Cloud service account linked to the Kubernetes service account. That service account needs the `roles/secretmanager.secretAccessor` role.
+
+#### Default Google Cloud configuration
+
+The `configurations` setting supports a single entry named `default`. Plugins and secret configurations that don't specify their own credentials use the credentials from `default`. If `default` doesn't set `authentication`, they use [Application Default Credentials (ADC)](https://cloud.google.com/docs/authentication/application-default-credentials). The `default` entry supports the following parameters.
+
+Option | Required | Type | Description
+:--- |:---|:---| :---
+`project_id` | No | String | The Google Cloud project ID. If not set and `authentication` is not `service_account_key`, the ADC project is used.
+`scopes` | No | String or list | The OAuth 2.0 scopes requested for the credentials. Specify one scope as a string or multiple scopes as a list. Default is `https://www.googleapis.com/auth/cloud-platform`.
+`authentication` | No | Object | The authentication method. Must set exactly one of `adc` or `service_account_key`. See [Google Cloud authentication](#google-cloud-authentication).
+
+#### Google Cloud authentication
+
+The `authentication` setting supports the following parameters.
+
+Option | Required | Type | Description
+:--- |:---|:---| :---
+`adc` | No | Object | Uses Application Default Credentials. Takes no parameters, so specify `adc:` with no value. ADC covers the `GOOGLE_APPLICATION_CREDENTIALS` environment variable (including Workload Identity Federation and impersonated service account files), gcloud user credentials, and the metadata server (GKE Workload Identity, Compute Engine, and Cloud Run).
+`service_account_key` | No | Object | Uses a service account key. Requires `client_email` and `private_key`. The optional `token_uri` must be an HTTPS URL with the host `oauth2.googleapis.com` on the default port. Default is `https://oauth2.googleapis.com/token`.
+
+Values under `extensions.gcp.configurations` can't use `{% raw %}${{...}}{% endraw %}` secret references, so using `service_account_key` there means storing a plaintext private key in `data-prepper-config.yaml`. Use `adc` in the default configuration instead.
+{: .warning}
+
+#### Google Cloud secrets
+
+The `secrets` configuration supports the following parameters.
+
+Option | Required | Type | Description
+:--- |:---|:---| :---
+`secret_id` | Yes | String | The secret ID, or the full secret name in the format `projects/<PROJECT_ID>/secrets/<SECRET_ID>`. A secret ID is resolved against the `project_id` in this configuration's `gcp` setting, then the `project_id` in `extensions.gcp.configurations.default`, and then the ADC project.
+`gcp` | No | Object | The credentials for this secret configuration. Supports the same parameters as the [default Google Cloud configuration](#default-google-cloud-configuration). If `authentication` is not set, the credentials from `extensions.gcp.configurations.default` are used, and then ADC. The `project_id` and `scopes` in this setting apply whichever credentials are used.
+`refresh_interval` | No | Duration | The poll interval for refreshing secret values. Must be at least `PT1H`. Default is `PT1H`.
+`disable_refresh` | No | Boolean | Disables regular polling for the latest secret values. Default is `false`. When `true`, `refresh_interval` is ignored.
+`skip_validation_on_start` | No | Boolean | When `true`, Data Prepper reads the secret when it is first used instead of at startup. Default is `false`.
+`retain_replaced_version` | No | Boolean | When a plugin writes a new secret value back to Secret Manager (for example, the [Jira]({{site.url}}{{site.baseurl}}/data-prepper/pipelines/configuration/sources/atlassian-jira/) and [Confluence]({{site.url}}{{site.baseurl}}/data-prepper/pipelines/configuration/sources/atlassian-confluence/) sources rotating OAuth tokens), Data Prepper adds a new secret version and destroys the version it replaced. Set this option to `true` to keep the replaced version. Google Cloud bills for every enabled or disabled version, so retained versions add to the cost. Default is `false`.
+
+The principal used by a secret configuration needs the following permissions:
+
+* Reading secrets: `secretmanager.versions.access`.
+* Writing secrets back: `secretmanager.versions.add`. Unless `retain_replaced_version` is `true`, also `secretmanager.versions.destroy`. The `roles/secretmanager.secretVersionManager` role includes both.
+
+Secret configurations can also be defined in the `extension` block of a pipeline configuration.
+
+#### Referencing Google Cloud secrets
+
+In `pipelines.yaml`, reference the latest version of a secret in plugin settings using:
+
+* Plaintext: `{% raw %}${{gcp_secrets:<secret-config-id>}}{% endraw %}`
+* JSON key: `{% raw %}${{gcp_secrets:<secret-config-id>:<key>}}{% endraw %}`
+
+The JSON key form requires the secret to contain a JSON object. Otherwise, Data Prepper fails to start. You can use the same setting types for secret substitution as with [AWS secrets](#reference-secrets).
+
+The following example stores the username and password for the [OpenSearch sink]({{site.url}}{{site.baseurl}}/data-prepper/pipelines/configuration/sinks/opensearch/) in the `data-prepper` secret, referenced by the `opensearch-credentials` secret configuration ID from the preceding configuration. The secret contains a JSON object:
+
+```json
+{
+  "username": "ingest-pipeline",
+  "password": "<password>"
+}
+```
+
+The pipeline references each key of the secret:
+
+```yaml
+log-pipeline:
+  source:
+    http:
+  sink:
+    - opensearch:
+        hosts: ["https://opensearch.example.com:9200"]
+        username: {% raw %}"${{gcp_secrets:opensearch-credentials:username}}"{% endraw %}
+        password: {% raw %}"${{gcp_secrets:opensearch-credentials:password}}"{% endraw %}
+        index: application-logs
+```
+{% include copy.html %}
+
+Google Cloud secrets are refreshed in the same way as [AWS secrets](#automatically-refreshing-secrets).
+
+Data Prepper supports only one cloud secrets provider per instance. If you configure both `aws_secrets` and `gcp_secrets`, only one is used, and references to the other are passed through as literal strings.
+{: .important}
