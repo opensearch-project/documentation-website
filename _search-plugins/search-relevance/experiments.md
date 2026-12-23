@@ -299,6 +299,20 @@ GET _plugins/_search_relevance/experiments/_search
 POST _plugins/_search_relevance/experiments/_search
 ```
 
+#### Request body fields
+
+Experiments are stored in a system index, so the experiment search does not require index permissions. The experiment search accepts only the following request body fields.
+
+Field | Data type | Description
+:--- | :--- | :---
+`query` | Object | The query. Accepted query types are `bool`, `constant_score`, `dis_max`, `exists`, `ids`, `match`, `match_all`, `match_none`, `match_phrase`, `match_phrase_prefix`, `multi_match`, `prefix`, `query_string`, `range`, `simple_query_string`, `term`, `terms`, and `wildcard`. A `terms` query cannot use a [terms lookup]({{site.url}}{{site.baseurl}}/query-dsl/term/terms/#terms-lookup). The clauses of a `bool`, `constant_score`, or `dis_max` query must also use these query types.
+`from` | Integer | The starting index of the returned hits.
+`size` | Integer | The number of hits to return.
+`sort` | Array | The sort order. Only `_score` and field sorts are accepted. A field sort cannot contain a `nested` object or the `nested_path` or `nested_filter` parameters.
+`_source` | Boolean, String, or Array | The source fields to return. Use this field to include the `results` data.
+`track_total_hits` | Boolean or Integer | Whether to count the total number of matching experiments, or up to which number to count.
+`timeout` | Time unit | The time to wait for the search to complete.
+
 #### Example request
 
 Search for experiments that use a specific query set in order to measure search relevance performance:
