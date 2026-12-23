@@ -31,6 +31,7 @@ Install the `ingest-attachment` plugin using the following command:
 | `properties` | No | All properties | An array of properties that should be stored. Can be `content`, `language`, `date`, `title`, `author`, `keywords`, `content_type`, or `content_length`. |
 | `indexed_chars` | No | `100_000` | The number of characters used for extraction to prevent fields from becoming too large. Use `-1` for no limit. |
 | `indexed_chars_field` | No | `null` | The field name used to overwrite the number of chars being used for extraction, for example, `indexed_chars`. |
+| `resource_name` | No | `null` | The document field that contains the original file name. The processor passes the file name to Apache Tika as a hint for detecting the attachment's content type. See [Using a file name to detect the content type](#using-a-file-name-to-detect-the-content-type). |
 | `ignore_missing` | No | `false` | When `true`, the processor exits without modifying the document when the specified field doesn't exist. |
 
 ## Example
@@ -185,7 +186,48 @@ PUT _ingest/pipeline/attachment
 }
 ```
 
-## Limit the extracted content
+## Using a file name to detect the content type
+
+Apache Tika can use a file name to distinguish CSV files from plain text files. To pass the file name to Tika, set `resource_name` to the name of the document field that contains the file name. For example, if each document stores its file name in the `filename` field, set `resource_name` to `filename`.
+
+The field must contain a string. If `resource_name` is not set, or if the field it specifies is missing, `null`, or an empty string, Tika detects the content type from the file content alone.
+
+The following [Simulate Pipeline API]({{site.url}}{{site.baseurl}}/ingest-pipelines/simulate-ingest/) request processes two documents that contain identical Base64-encoded CSV data. Only the first document includes the `filename` field:
+
+```json
+POST /_ingest/pipeline/_simulate
+{
+  "pipeline": {
+    "processors": [
+      {
+        "attachment": {
+          "field": "data",
+          "resource_name": "filename",
+          "properties": ["content", "content_type"]
+        }
+      }
+    ]
+  },
+  "docs": [
+    {
+      "_source": {
+        "data": "Y2l0eSxjb3VudApQdW5lLDIKRGVsaGksNAo=",
+        "filename": "counts.csv"
+      }
+    },
+    {
+      "_source": {
+        "data": "Y2l0eSxjb3VudApQdW5lLDIKRGVsaGksNAo="
+      }
+    }
+  ]
+}
+```
+{% include copy-curl.html %}
+
+In the response, `attachment.content_type` is `text/csv` for the first document and `text/plain` for the second document, each followed by a charset parameter. The extracted `attachment.content` is the same for both documents.
+
+## Limiting the extracted content
 
 To prevent extracting too many characters and overloading the node memory, the default limit is `100_000`.
 You can change this value using the setting `indexed_chars`. For example, you can use `-1` for unlimited characters, but you need to make sure you have enough HEAP space on your OpenSearch node to extract the content of large documents.
