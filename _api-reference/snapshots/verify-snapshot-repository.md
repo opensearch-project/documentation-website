@@ -92,6 +92,7 @@ In the preceding sample, one node is connected to the snapshot repository. If mo
     },
     "rEPtFT/B+cuuOHnQn0jy4s" : {
       "name" : "node-2"
+    }
   }
 }
 ````

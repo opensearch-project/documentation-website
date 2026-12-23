@@ -43,9 +43,9 @@ After running the pipeline, you should receive the following standard output:
 ```json
 {
     "log" : "07-25-2023 10:00:00 ERROR: Some error",
-    "Date" : "07-25-2023"
-    "Time" : "10:00:00"
-    "Log_Type" : "ERROR"
+    "Date" : "07-25-2023",
+    "Time" : "10:00:00",
+    "Log_Type" : "ERROR",
     "Message" : "error message"
 }
 ```
