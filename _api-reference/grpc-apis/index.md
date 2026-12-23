@@ -50,7 +50,7 @@ The `transport-grpc` module is included by default with OpenSearch installations
 
 ```yaml
 aux.transport.types: [transport-grpc]
-aux.transport.transport-grpc.port: '9400-9500' // optional
+aux.transport.transport-grpc.port: '9400-9500' # optional
 ```
 {% include copy.html %}
 
@@ -58,7 +58,7 @@ Alternatively, configure a secure transport protocol using the following setting
 
 ```yaml
 aux.transport.types: [secure-transport-grpc]
-aux.transport.transport-grpc.port: '9400-9500' // optional
+aux.transport.transport-grpc.port: '9400-9500' # optional
 ```
 {% include copy.html %}
 

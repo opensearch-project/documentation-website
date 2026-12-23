@@ -300,10 +300,10 @@ To configure the logging interval and the number of search tasks logged, add the
 
 ```yaml
 # Number of expensive search tasks to log
-cluster.task.consumers.top_n.size:100
+cluster.task.consumers.top_n.size: 100
 
 # Logging interval
-cluster.task.consumers.top_n.frequency:30s
+cluster.task.consumers.top_n.frequency: 30s
 ```
 {% include copy.html %}
 
