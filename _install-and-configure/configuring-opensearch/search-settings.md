@@ -63,6 +63,8 @@ OpenSearch supports the following search settings:
 
 - `search.keyword_index_or_doc_values_enabled` (Dynamic, Boolean): Determines whether to use the index or doc values when running `multi_term` queries on `keyword` fields. Default value is `false`.
 
+- `search.index_aware_search_request_processors.mapping_cache.size` (Static, string): The maximum heap memory that the node-level cache of parsed index mappings used by [index-aware search request processors]({{site.url}}{{site.baseurl}}/search-plugins/modifying-searches/automatic-processing-index-mappings/) can use, either as an absolute value (for example, `64mb`) or as a percentage of the heap (for example, `1%`). When the cache is full, OpenSearch evicts the least recently used index mapping. Set this value to `0` to disable the cache. Default is `1%`.
+
 ## Scripting settings
 
 Scripts used in searches are governed by the script size, compilation, and caching settings. For more information, see [Script and resource settings]({{site.url}}{{site.baseurl}}/install-and-configure/configuring-opensearch/script-and-resource-settings/).
