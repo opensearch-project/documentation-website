@@ -527,7 +527,7 @@ POST _plugins/_search_relevance/judgments/_search
 
 #### Required permissions
 
-Starting with OpenSearch 3.11, if the Security plugin is enabled, the judgment list search runs with your own index permissions. In addition to the Search Relevance cluster permissions, your role must have the `indices:data/read/search` permission on the `search-relevance-judgment` index. If the query contains a terms lookup, your role must also be able to read the lookup index. The predefined `search_relevance_full_access` and `search_relevance_read_access` roles include these permissions.
+If the Security plugin is enabled, the judgment list search runs with your own index permissions. In addition to the Search Relevance cluster permissions, your role must have the `indices:data/read/search` permission on the `search-relevance-judgment` index. If the query contains a [terms lookup]({{site.url}}{{site.baseurl}}/query-dsl/term/terms/#terms-lookup), your role must also be able to read the lookup index. The predefined `search_relevance_full_access` and `search_relevance_read_access` roles include these permissions.
 {: .note}
 
 #### Example request
