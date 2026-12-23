@@ -201,14 +201,14 @@ Name | Description
 
 You can limit the allowed ciphers and TLS protocols for the REST and transport layers. For example, you can only allow strong ciphers and limit the TLS versions to the most recent ones.
 
-If you do not configure these settings, the Security plugin uses its built-in list of allowed cipher suites and the `TLSv1.3`, `TLSv1.2`, and `TLSv1.1` protocols. In all cases, the Security plugin uses only the ciphers and protocols that the JVM supports and enables, and it ignores the rest. The JDK bundled with OpenSearch disables `TLSv1` and `TLSv1.1` in its `java.security` file, so these protocols are not used even if you list them. You can configure the ciphers and protocols using the following settings.
+The Security plugin uses only the ciphers and protocols that the JVM supports and enables, and it ignores the rest. The JDK bundled with OpenSearch disables `TLSv1` and `TLSv1.1` in its `java.security` file, so these protocols are not used even if you list them. You can configure the ciphers and protocols using the following settings.
 
-Name | Data type | Description
-:--- | :--- | :---
-`plugins.security.ssl.http.enabled_ciphers` | Array | Enabled TLS cipher suites for the REST layer. Only Java format is supported.
-`plugins.security.ssl.http.enabled_protocols` | Array | Enabled TLS protocols for the REST layer. Only Java format is supported.
-`plugins.security.ssl.transport.enabled_ciphers` | Array | Enabled TLS cipher suites for the transport layer. Only Java format is supported.
-`plugins.security.ssl.transport.enabled_protocols` | Array | Enabled TLS protocols for the transport layer. Only Java format is supported.
+Name | Data type | Description | Default
+:--- | :--- | :--- | :---
+`plugins.security.ssl.http.enabled_ciphers` | Array | Enabled TLS cipher suites for the REST layer. Only Java format is supported. | A built-in list of ECDHE, DHE, and TLS 1.3 cipher suites.
+`plugins.security.ssl.http.enabled_protocols` | Array | Enabled TLS protocols for the REST layer. Only Java format is supported. | `TLSv1.3`, `TLSv1.2`, and `TLSv1.1`. In FIPS mode, `TLSv1.3` and `TLSv1.2`.
+`plugins.security.ssl.transport.enabled_ciphers` | Array | Enabled TLS cipher suites for the transport layer. Only Java format is supported. | A built-in list of ECDHE, DHE, and TLS 1.3 cipher suites.
+`plugins.security.ssl.transport.enabled_protocols` | Array | Enabled TLS protocols for the transport layer. Only Java format is supported. | `TLSv1.3`, `TLSv1.2`, and `TLSv1.1`. In FIPS mode, `TLSv1.3` and `TLSv1.2`.
 
 ### Example settings
 
