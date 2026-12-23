@@ -46,7 +46,7 @@ In default mode, the JDK providers are retained, and Bouncy Castle FIPS is added
 
 The startup scripts write the generated file to `config/java.security.generated`. If the `config` directory is not writable, for example because it is mounted read-only, the scripts write the file to a directory named `opensearch-<uid>` that only the OpenSearch user can access, and OpenSearch prints a message to `stderr` explaining why it used this directory. The scripts create this directory in `OPENSEARCH_TMPDIR` or, if that variable is not set, in the Java temporary directory. A file that already has the correct content is not rewritten, so an installation step can generate the file in advance, even if the `config` directory is later mounted read-only.
 
-If `OPENSEARCH_JAVA_OPTS` already sets `java.security.properties`, OpenSearch does not generate a file and uses the specified one.
+If `OPENSEARCH_JAVA_OPTS` already sets `java.security.properties`, OpenSearch does not generate a file and uses the specified one. Ensure that this file declares the Bouncy Castle FIPS provider (`BCFIPS`), which provides the cryptographic algorithms in FIPS mode and the Bouncy Castle FIPS keystore (BCFKS) format.
 
 All processes that share a `config` directory, including command-line tools such as `opensearch-keystore`, must use the same JDK and the same `OPENSEARCH_FIPS_MODE` value. If they differ, a process can start with a `java.security` file generated for a different JDK or mode. Running processes are not affected because the JVM reads the file only at startup.
 {: .important}
@@ -166,6 +166,66 @@ After running the FIPS demo installer, the following properties are added to you
 ```
 
 These properties configure the JVM to use the FIPS-compliant truststore for all SSL/TLS connections if no other truststore is defined.
+
+## Security plugin in FIPS mode
+
+When `OPENSEARCH_FIPS_MODE` is set to `true`, the Security plugin enforces the following rules in addition to the preceding requirements.
+
+### Password hashing and password length
+
+- PBKDF2 is the only allowed password hashing algorithm. OpenSearch does not start unless `plugins.security.password.hashing.algorithm` is set to `pbkdf2` in `opensearch.yml`. Internal user hashes created with BCrypt or Argon2 cannot be verified in FIPS mode. Before you apply the security configuration, regenerate them with the following command:
+
+  ```bash
+  ./plugins/opensearch-security/tools/hash.sh -a pbkdf2
+  ```
+  {% include copy.html %}
+
+  Without `-a pbkdf2`, `hash.sh` creates a BCrypt hash. Specify the option whenever you generate a hash for `internal_users.yml`, for example, to change the admin password.
+
+- Passwords must contain at least 14 characters because Bouncy Castle FIPS rejects PBKDF2 passwords shorter than 112 bits. If `plugins.security.restapi.password_min_length` is not set, the default is `14`. If it is set to a lower value, OpenSearch does not start.
+- OpenSearch does not start if `plugins.security.password.hashing.pbkdf2.length` is lower than `112` or `plugins.security.password.hashing.pbkdf2.iterations` is lower than `1000`. The defaults are `256` and `600000`.
+
+### Demo configuration
+
+When `OPENSEARCH_FIPS_MODE` is set to `true`, `install_demo_configuration.sh` performs the following additional actions:
+
+- Replaces the default `internal_users.yml`, which contains BCrypt hashes, with a file containing PBKDF2 hashes. If you modified `internal_users.yml`, the script does not replace it.
+- Adds `plugins.security.password.hashing.algorithm: pbkdf2` to `opensearch.yml`.
+- Requires an `OPENSEARCH_INITIAL_ADMIN_PASSWORD` of at least 14 characters.
+
+The default demo passwords are shorter than 14 characters, so the demo users have different passwords in FIPS mode.
+
+| User | Password without FIPS mode | Password in FIPS mode |
+|:---|:---|:---|
+| `admin` | The value of `OPENSEARCH_INITIAL_ADMIN_PASSWORD` | The value of `OPENSEARCH_INITIAL_ADMIN_PASSWORD` (at least 14 characters) |
+| `kibanaserver` | `kibanaserver` | `kibanaserver@OpenSearch` |
+| `kibanaro`, `logstash`, `readall`, `snapshotrestore`, `anomalyadmin` | The default demo passwords | `<username>@OpenSearch` |
+
+OpenSearch Dashboards connects to OpenSearch as `kibanaserver`. In FIPS mode, set `opensearch.password: kibanaserver@OpenSearch` in `opensearch_dashboards.yml`.
+{: .note}
+
+### TLS
+
+- Only BCFKS keystores, BCFKS truststores, and PKCS#11 tokens are supported. JKS, JCEKS, and PKCS#12 stores are rejected.
+- TLS 1.1 is not offered. The default protocols are TLS 1.3 and TLS 1.2, including for LDAP and the external OpenSearch audit log sink.
+- Encrypted PEM private keys must use PBES2 (for example, AES with PBKDF2). Keys encrypted with a PBES1 scheme, such as `PBEWithMD5AndDES` or `PBEWithSHA1AndDESede`, cannot be read. PBES2 keys created by older OpenSSL versions, which use HMAC-SHA1 and 3DES or AES, can be read. The key password must contain at least 14 characters. To re-encrypt a key, run the following command:
+
+  ```bash
+  openssl pkcs8 -topk8 -v2 aes-256-cbc -v2prf hmacWithSHA256 -in <old-key> -out <new-key>
+  ```
+  {% include copy.html %}
+
+- If you validate certificate revocation using certificate revocation list (CRL) distribution points (`plugins.security.ssl.http.crl.validate: true` without `plugins.security.ssl.http.crl.disable_crldp`), add `org.bouncycastle.x509.enableCRLDP=true` to `config/fips_java.security`. The JDK property `com.sun.security.enableCRLDP`, which the Security plugin sets, has no effect on Bouncy Castle FIPS.
+
+### Field masking
+
+If you use field masking, set `plugins.security.masked_fields.algorithm.default` to a FIPS-approved algorithm, such as `SHA-256`. For more information, see [Use an alternative hash algorithm]({{site.url}}{{site.baseurl}}/security/access-control/field-masking/#advanced-use-an-alternative-hash-algorithm).
+
+### Known limitations
+
+- SAML authentication is not supported in FIPS mode.
+- Kerberos uses the JDK SunJGSS provider, which `config/fips_java.security` retains. Use only AES encryption types in `krb5.conf` and in the keytab. RC4 and DES encryption types are not approved.
+- TLS with a private key on a PKCS#11 token (`keystore_type: PKCS11`) uses the JDK SunJSSE provider, which `config/fips_java.security` retains, because Bouncy Castle JSSE cannot sign with a key that stays on the token. In FIPS mode, these connections use only TLS 1.3. OpenSearch does not start if `plugins.security.ssl.http.enabled_protocols` or `plugins.security.ssl.transport.enabled_protocols` does not include `TLSv1.3`. The protocols that you pass to `securityadmin.sh` using `-ep` must also include `TLSv1.3`.
 
 ## Troubleshooting FIPS
 

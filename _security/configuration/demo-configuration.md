@@ -19,7 +19,7 @@ The demo configuration tool performs the following tasks:
 
 Starting with OpenSearch 2.12, the demo configuration requires a custom admin password, which you supply in the `OPENSEARCH_INITIAL_ADMIN_PASSWORD` environment variable. The password must meet all of the following requirements:
 
-- Contains between 8 and 100 characters.
+- Contains between 8 and 100 characters. In FIPS mode, the minimum is 14 characters.
 - Contains at least one uppercase letter, one lowercase letter, one digit, and one special character.
 - Receives a rating of `strong` or higher from the [`zxcvbn`](https://github.com/dropbox/zxcvbn) password strength estimator.
 - Is not similar to the user name `admin`.

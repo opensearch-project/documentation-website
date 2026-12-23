@@ -45,21 +45,24 @@ Name | Description
 
 ## Keystore and truststore files
 
-As an alternative to certificates and private keys in PEM format, you can instead use keystore and truststore files in JKS or PKCS12/PFX format. For the Security plugin to operate, you need certificates and private keys.
+As an alternative to certificates and private keys in PEM format, you can use keystore and truststore files in JKS, PKCS#12 (PFX), or BCFKS format, or a PKCS#11 token. For the Security plugin to operate, you need certificates and private keys.
 
 The following settings configure the location and password of your keystore and truststore files. If you want, you can use different keystore and truststore files for the REST and the transport layer.
+
+If the keystore or truststore type is `PKCS11`, the corresponding `keystore_filepath` or `truststore_filepath` setting is not required, and the keystore or truststore password is the token PIN. The `keystore_alias` setting does not select the key on the token, so the token should contain only the key that the node uses.
+{: .note}
 
 
 ### Transport layer TLS
 
 Name | Description
 :--- | :---
-`plugins.security.ssl.transport.keystore_type` | The type of the keystore file, `JKS` or `PKCS12/PFX`. Optional. If not set, the type is detected from the file contents.
+`plugins.security.ssl.transport.keystore_type` | The type of the keystore file: `JKS`, `PKCS12`, `BCFKS`, or `PKCS11`. Optional. If not set, the type is detected from the file contents.
 `plugins.security.ssl.transport.keystore_filepath` | Path to the keystore file. Relative paths are resolved against the `config` directory. Required.
 `plugins.security.ssl.transport.keystore_alias` | The alias name of the keystore. Optional. Default is the first alias.
 `plugins.security.ssl.transport.keystore_password` | The password for the keystore file. Optional. Default is `changeit`.
 `plugins.security.ssl.transport.keystore_keypassword` | The password for the private key in the keystore. If not set, `keystore_password` is used. Optional.
-`plugins.security.ssl.transport.truststore_type` | The type of the truststore file, `JKS` or `PKCS12/PFX`. Optional. If not set, the type is detected from the file contents.
+`plugins.security.ssl.transport.truststore_type` | The type of the truststore file: `JKS`, `PKCS12`, `BCFKS`, or `PKCS11`. Optional. If not set, the type is detected from the file contents.
 `plugins.security.ssl.transport.truststore_filepath` | Path to the truststore file. Relative paths are resolved against the `config` directory. Required.
 `plugins.security.ssl.transport.truststore_alias` | The alias name of the truststore. Optional. Default is all certificates.
 `plugins.security.ssl.transport.truststore_password` | Truststore password. Default is `changeit`.
@@ -69,12 +72,12 @@ Name | Description
 Name | Description
 :--- | :---
 `plugins.security.ssl.http.enabled` | Whether to enable TLS on the REST layer. If enabled, only HTTPS is allowed. Optional. Default is `false`.
-`plugins.security.ssl.http.keystore_type` | The type of the keystore file, JKS or PKCS12/PFX. Optional. If not set, the type is detected from the file contents.
+`plugins.security.ssl.http.keystore_type` | The type of the keystore file: `JKS`, `PKCS12`, `BCFKS`, or `PKCS11`. Optional. If not set, the type is detected from the file contents.
 `plugins.security.ssl.http.keystore_filepath` | Path to the keystore file. Relative paths are resolved against the `config` directory. Required.
 `plugins.security.ssl.http.keystore_alias` | The alias name of the keystore. Optional. Default is the first alias.
 `plugins.security.ssl.http.keystore_password` | The password for the keystore file. Optional. Default is `changeit`.
 `plugins.security.ssl.http.keystore_keypassword` | The password for the private key in the keystore. If not set, `keystore_password` is used. Optional.
-`plugins.security.ssl.http.truststore_type` | The type of the truststore file, JKS or PKCS12/PFX. Optional. If not set, the type is detected from the file contents.
+`plugins.security.ssl.http.truststore_type` | The type of the truststore file: `JKS`, `PKCS12`, `BCFKS`, or `PKCS11`. Optional. If not set, the type is detected from the file contents.
 `plugins.security.ssl.http.truststore_filepath` | Path to the truststore file. Relative paths are resolved against the `config` directory. Required.
 `plugins.security.ssl.http.truststore_alias` | The alias name of the truststore. Optional. Default is all certificates.
 `plugins.security.ssl.http.truststore_password` | The password for the truststore. Default is `changeit`.
@@ -102,7 +105,7 @@ Name | Description
 
 Name | Description
 :--- | :---
-`plugins.security.ssl.transport.keystore_type` | The type of the keystore file, either `JKS` or `PKCS12/PFX`. Optional. If not set, the type is detected from the file contents.
+`plugins.security.ssl.transport.keystore_type` | The type of the keystore file: `JKS`, `PKCS12`, `BCFKS`, or `PKCS11`. Optional. If not set, the type is detected from the file contents.
 `plugins.security.ssl.transport.keystore_filepath` | The path to the keystore file. Relative paths are resolved against the `config` directory. Required.
 `plugins.security.ssl.transport.keystore_password` | The password for the keystore file. Optional. Default is `changeit`.
 `plugins.security.ssl.transport.server.keystore_alias` | The alias name of the server key. Optional. Default is the first alias.
@@ -112,7 +115,7 @@ Name | Description
 `plugins.security.ssl.transport.server.truststore_alias` | The alias name of the server. Optional. Default is all certificates.
 `plugins.security.ssl.transport.client.truststore_alias` | The alias name of the client. Optional. Default is all certificates.
 `plugins.security.ssl.transport.truststore_filepath` | The path to the `truststore` file. Relative paths are resolved against the `config` directory. Required.
-`plugins.security.ssl.transport.truststore_type` | The type of the `truststore` file, either `JKS` or `PKCS12/PFX`. Optional. If not set, the type is detected from the file contents.
+`plugins.security.ssl.transport.truststore_type` | The type of the truststore file: `JKS`, `PKCS12`, `BCFKS`, or `PKCS11`. Optional. If not set, the type is detected from the file contents.
 `plugins.security.ssl.transport.truststore_password` | The `truststore` password. Default is `changeit`.
 
 
@@ -198,14 +201,14 @@ Name | Description
 
 You can limit the allowed ciphers and TLS protocols for the REST and transport layers. For example, you can only allow strong ciphers and limit the TLS versions to the most recent ones.
 
-If you do not configure these settings, the Security plugin uses its built-in list of allowed cipher suites and the `TLSv1.3`, `TLSv1.2`, and `TLSv1.1` protocols. In all cases, the Security plugin uses only the ciphers and protocols that the JVM supports and enables, and it ignores the rest. The JDK bundled with OpenSearch disables `TLSv1` and `TLSv1.1` in its `java.security` file, so these protocols are not used even if you list them. You can configure the ciphers and protocols using the following settings.
+The Security plugin uses only the ciphers and protocols that the JVM supports and enables, and it ignores the rest. The JDK bundled with OpenSearch disables `TLSv1` and `TLSv1.1` in its `java.security` file, so these protocols are not used even if you list them. You can configure the ciphers and protocols using the following settings.
 
-Name | Data type | Description
-:--- | :--- | :---
-`plugins.security.ssl.http.enabled_ciphers` | Array | Enabled TLS cipher suites for the REST layer. Only Java format is supported.
-`plugins.security.ssl.http.enabled_protocols` | Array | Enabled TLS protocols for the REST layer. Only Java format is supported.
-`plugins.security.ssl.transport.enabled_ciphers` | Array | Enabled TLS cipher suites for the transport layer. Only Java format is supported.
-`plugins.security.ssl.transport.enabled_protocols` | Array | Enabled TLS protocols for the transport layer. Only Java format is supported.
+Name | Data type | Description | Default
+:--- | :--- | :--- | :---
+`plugins.security.ssl.http.enabled_ciphers` | Array | Enabled TLS cipher suites for the REST layer. Only Java format is supported. | A built-in list of ECDHE, DHE, and TLS 1.3 cipher suites.
+`plugins.security.ssl.http.enabled_protocols` | Array | Enabled TLS protocols for the REST layer. Only Java format is supported. | `["TLSv1.3", "TLSv1.2", "TLSv1.1"]`. In FIPS mode, `["TLSv1.3", "TLSv1.2"]`.
+`plugins.security.ssl.transport.enabled_ciphers` | Array | Enabled TLS cipher suites for the transport layer. Only Java format is supported. | A built-in list of ECDHE, DHE, and TLS 1.3 cipher suites.
+`plugins.security.ssl.transport.enabled_protocols` | Array | Enabled TLS protocols for the transport layer. Only Java format is supported. | `["TLSv1.3", "TLSv1.2", "TLSv1.1"]`. In FIPS mode, `["TLSv1.3", "TLSv1.2"]`.
 
 ### Example settings
 
@@ -343,11 +346,11 @@ The following table lists the available gRPC keystore and truststore settings.
 Name | Description
 :--- | :---
 `plugins.security.ssl.aux.secure-transport-grpc.enabled` | Whether to enable TLS for gRPC. If enabled, only HTTPS is allowed. Optional. Default is `false`.
-`plugins.security.ssl.aux.secure-transport-grpc.keystore_type` | The type of the keystore file, JKS or PKCS12/PFX. Optional. Default is JKS.
+`plugins.security.ssl.aux.secure-transport-grpc.keystore_type` | The type of the keystore file: `JKS`, `PKCS12`, `BCFKS`, or `PKCS11`. Optional. If not set, the type is detected from the file content.
 `plugins.security.ssl.aux.secure-transport-grpc.keystore_filepath` | The path to the keystore file, specified as a relative path from the `config` directory. The file must reside within the `config` directory. Required.
 `plugins.security.ssl.aux.secure-transport-grpc.keystore_alias` | The alias of the key pair to use from the provided keystore. Optional. Defaults to the first key pair added to the keystore.
 `plugins.security.ssl.aux.secure-transport-grpc.keystore_password` | The password for the keystore. Default is `changeit`.
-`plugins.security.ssl.aux.secure-transport-grpc.truststore_type` | The type of the truststore file, JKS or PKCS12/PFX. Default is JKS.
+`plugins.security.ssl.aux.secure-transport-grpc.truststore_type` | The type of the truststore file: `JKS`, `PKCS12`, `BCFKS`, or `PKCS11`. Optional. If not set, the type is detected from the file content.
 `plugins.security.ssl.aux.secure-transport-grpc.truststore_filepath` | The path to the truststore file, specified as a relative path from the `config` directory. The file must reside within the `config` directory. Required.
 `plugins.security.ssl.aux.secure-transport-grpc.truststore_alias` | The alias of the certificate to use from the provided truststore. Optional. Default is all certificates.
 `plugins.security.ssl.aux.secure-transport-grpc.truststore_password` | The password for the truststore. Default is `changeit`.
