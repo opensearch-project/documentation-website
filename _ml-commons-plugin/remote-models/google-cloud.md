@@ -158,5 +158,5 @@ When `protocol` is set to `google_cloud`, the `parameters` object supports the f
 
 ## Next steps
 
-- To find the blueprint for your model, including Gemini, embeddings, streaming, and batch inference, see [OpenSearch-provided connector blueprints]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/supported-connectors/).
+- To find the blueprint for your model, see [OpenSearch-provided connector blueprints]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/supported-connectors/).
 - To register and deploy a model that uses this connector, see [Connecting to externally hosted models]({{site.url}}{{site.baseurl}}/ml-commons-plugin/remote-models/index/).
