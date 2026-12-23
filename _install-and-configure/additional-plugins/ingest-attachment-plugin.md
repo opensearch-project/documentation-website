@@ -202,7 +202,7 @@ PUT _ingest/pipeline/attachment
       "attachment" : {
         "field" : "data",
         "indexed_chars" : 10,
-        "indexed_chars_field" : "max_chars",
+        "indexed_chars_field" : "max_chars"
       }
     }
   ]

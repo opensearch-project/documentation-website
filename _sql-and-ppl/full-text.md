@@ -182,7 +182,7 @@ GET accounts/_search
   "query": {
     "multi_match": {
       "query": "Lane Street",
-      "fields": [ "address" ],
+      "fields": [ "address" ]
     }
   }
 }
@@ -279,7 +279,7 @@ GET accounts/_search
   "query": {
     "query_string": {
       "query": "Lane Street",
-      "fields": [ "address" ],
+      "fields": [ "address" ]
     }
   }
 }
@@ -433,7 +433,7 @@ GET accounts/_search
   "query": {
     "simple_query_string": {
       "query": "Lane Street",
-      "fields": [ "address" ],
+      "fields": [ "address" ]
     }
   }
 }

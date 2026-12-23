@@ -162,7 +162,7 @@ POST _plugins/_forecast/forecasters
     "schema_version": 2,
     "horizon": 3,
     "history": 300,
-    "category_field": ["host_nest.host2"],
+    "category_field": ["host_nest.host2"]
 }
 ```
 {% include copy-curl.html %}
