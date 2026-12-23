@@ -317,7 +317,7 @@ The `query` field accepts the following query types: `bool`, `constant_score`, `
 
 A field sort cannot contain a `nested` object or the `nested_path` or `nested_filter` parameters.
 
-If the request body contains any other field, query type, or sort, the request fails with a `400 Bad Request` error. The error message names the part that is not accepted and lists the accepted fields, query types, or sorts. The same rules apply to the source of an experiment list request (`GET _plugins/_search_relevance/experiments`).
+If the request body contains any other field, query type, or sort, the request fails with a `400 Bad Request` error. The error message names the part that is not accepted and lists the accepted fields, query types, or sorts.
 {: .note}
 
 #### Example request
