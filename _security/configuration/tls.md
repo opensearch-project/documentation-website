@@ -49,6 +49,9 @@ As an alternative to certificates and private keys in PEM format, you can use ke
 
 The following settings configure the location and password of your keystore and truststore files. If you want, you can use different keystore and truststore files for the REST and the transport layer.
 
+If the keystore or truststore type is `PKCS11`, the corresponding `keystore_filepath` or `truststore_filepath` setting is not required, and the keystore or truststore password is the token PIN. The `keystore_alias` setting does not select the key on the token, so the token should contain only the key that the node uses.
+{: .note}
+
 
 ### Transport layer TLS
 

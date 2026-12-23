@@ -46,7 +46,7 @@ In default mode, the JDK providers are retained, and Bouncy Castle FIPS is added
 
 The startup scripts write the generated file to `config/java.security.generated`. If the `config` directory is not writable, for example because it is mounted read-only, the scripts write the file to a directory named `opensearch-<uid>` that only the OpenSearch user can access, and OpenSearch prints a message to `stderr` explaining why it used this directory. The scripts create this directory in `OPENSEARCH_TMPDIR` or, if that variable is not set, in the Java temporary directory. A file that already has the correct content is not rewritten, so an installation step can generate the file in advance, even if the `config` directory is later mounted read-only.
 
-If `OPENSEARCH_JAVA_OPTS` already sets `java.security.properties`, OpenSearch does not generate a file and uses the specified one.
+If `OPENSEARCH_JAVA_OPTS` already sets `java.security.properties`, OpenSearch does not generate a file and uses the specified one. Make sure that this file declares the Bouncy Castle FIPS provider (`BCFIPS`), which provides the cryptographic algorithms in FIPS mode and the BCFKS keystore format.
 
 All processes that share a `config` directory, including command-line tools such as `opensearch-keystore`, must use the same JDK and the same `OPENSEARCH_FIPS_MODE` value. If they differ, a process can start with a `java.security` file generated for a different JDK or mode. Running processes are not affected because the JVM reads the file only at startup.
 {: .important}
@@ -180,6 +180,8 @@ When `OPENSEARCH_FIPS_MODE` is set to `true`, the Security plugin enforces the f
   ```
   {% include copy.html %}
 
+  Without `-a pbkdf2`, `hash.sh` creates a BCrypt hash. Specify the option whenever you generate a hash for `internal_users.yml`, for example, to change the admin password.
+
 - Passwords must contain at least 14 characters because Bouncy Castle FIPS rejects PBKDF2 passwords with less than 112 bits. If `plugins.security.restapi.password_min_length` is not set, it is raised to `14`. If it is set to a lower value, OpenSearch does not start.
 - OpenSearch does not start if `plugins.security.password.hashing.pbkdf2.length` is lower than `112` or `plugins.security.password.hashing.pbkdf2.iterations` is lower than `1000`. The defaults are `256` and `600000`.
 
@@ -215,9 +217,13 @@ OpenSearch Dashboards connects to OpenSearch as `kibanaserver`. In FIPS mode, se
 
 - If you validate certificate revocation using CRL distribution points (`plugins.security.ssl.http.crl.validate: true` without `plugins.security.ssl.http.crl.disable_crldp`), add `org.bouncycastle.x509.enableCRLDP=true` to `config/fips_java.security`. The JDK property `com.sun.security.enableCRLDP`, which the Security plugin sets, has no effect on Bouncy Castle FIPS.
 
+### Field masking
+
+If you use field masking, set `plugins.security.masked_fields.algorithm.default` to a FIPS-approved algorithm, such as `SHA-256`. For more information, see [Use an alternative hash algorithm]({{site.url}}{{site.baseurl}}/security/access-control/field-masking/#advanced-use-an-alternative-hash-algorithm).
+
 ### Known limitations
 
-- **SAML**: If the service provider signs authentication requests and the identity provider encrypts assertions, only the first login succeeds. The SAML library uses one RSA key for signing and decryption, and Bouncy Castle FIPS does not allow a key that has been used for decryption to sign again.
+- **SAML**: SAML authentication is not supported in FIPS mode.
 - **Kerberos**: Kerberos uses the JDK's SunJGSS provider, which `config/fips_java.security` keeps. Use only AES encryption types in `krb5.conf` and in the keytab. RC4 and DES encryption types are not approved.
 - **PKCS#11 keys**: TLS with a private key on a PKCS#11 token (`keystore_type: PKCS11`) uses the JDK's SunJSSE provider, which `config/fips_java.security` keeps, because Bouncy Castle JSSE cannot sign with a key that stays on the token. In FIPS mode these connections use TLS 1.3 only. OpenSearch does not start if `plugins.security.ssl.http.enabled_protocols` or `plugins.security.ssl.transport.enabled_protocols` does not include `TLSv1.3`, and protocols passed to `securityadmin.sh` with `-ep` must include it as well.
 
