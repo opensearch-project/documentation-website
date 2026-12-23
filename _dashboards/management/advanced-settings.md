@@ -30,7 +30,7 @@ The **Admin** section appears only when saved object permission control is enabl
 
 Setting | Description
 :--- | :---
-`enableGlobalSettingControl`  | When enabled, only dashboard admins can edit global settings. All other users see global settings as read-only. Default is `Off`.  |
+`enableGlobalSettingControl`  | When enabled, only dashboard admins can edit global settings. All other users see global settings as read-only. Requires a page reload. Default is `Off`.  |
 
 ### General settings
 
@@ -49,7 +49,7 @@ Setting | Description
 `defaultDataSource`  | Defines the data source to access if no data source is set. This setting is available only when multiple data sources are enabled (`data_source.enabled: true` in `opensearch_dashboards.yml`). Default is `null`.  |
 `defaultIndex`  | Defines the default index for all indexes in an OpenSearch cluster. If no indexes are added, `defaultIndex` is set to `null`. However, if one or more indexes are added, `defaultIndex` is assigned the value of the first index in the list. Default is `null`.  |
 `defaultRoute`  | Defines the gateway point. Use this setting to change the landing page for OpenSearch Dashboards. The setting must be a relative URL. Default is `/app/home`. |
-`enableAIFeatures`  | Enables or disables all AI-powered features in OpenSearch Dashboards. When saved object permission control is enabled, only dashboard admins can modify this setting. Requires a page reload. Default is `On`.  |
+`enableAIFeatures`  | Enables or disables all AI-powered features in OpenSearch Dashboards, such as generating queries from natural language in the query editor. When saved object permission control is enabled, only dashboard admins can modify this setting. Requires a page reload. Default is `On`.  |
 `fields:popularLimit` | Defines the number of N fields to be displayed. Default is `10`.  |
 `filterEditor:suggestValues` | Defines whether the filter editor suggests field values. Default is `On`.  |
 `filters:pinnedByDefault`  | Defines whether filters are automatically pinned. To keep a filter visible across all applications, you can select the filter and then the **Pin across all apps** option. Default is `Off.`  |
@@ -62,7 +62,7 @@ Setting | Description
 `histogram:barTarget`  |  Defines a specified number of bars for date histograms that use the `auto` interval. Default is `50`.  |
 `histogram:maxBars`  | Defines the maximum number of bars to show in date histograms. Default is `100`.  |
 `history:limit` | Defines how many of the most recent values to store in the history. Default is `10`.  |
-`home:useNewHomePage`  | Enables or disables the new home page. Requires a page reload. Default is `Off`.  |
+`home:useNewHomePage`  | Enables or disables the new home page. This setting also changes the rest of OpenSearch Dashboards: the header is more compact, and the left navigation is organized into groups. Requires a page reload. When Explore is enabled, this setting is always `On` and cannot be changed. Default is `Off`.  |
 `indexPattern:placeholder`  | Defines the placeholder value to use when creating index patterns.  |
 `metaFields` | Enables fields that are not part of the `_source` field to be merged into the document. Default is `_source`, `_id`, `_type`, `_index`, and `_score`.  |
 `metrics:max_buckets` | Defines the maximum number of buckets that a single data source can return. Default is `2000`.  |
@@ -73,7 +73,6 @@ Setting | Description
 `savedObjects:listingLimit`  | Defines the number of objects to fetch when viewing a listing page. Default is `1000`.  |
 `savedObjects:perPage`  | Defines the number of objects to display on each page of the load dialog. Default is `20`.  |
 `search:queryLanguage`  | Defines the query language for OpenSearch Dashboards. Default is `DQL`.  |
-`search:queryLanguageBlocklist`  | Defines additional query languages that are blocked from being used in the query editor. DQL and Lucene cannot be blocked. Default is `none`.  |
 `shortDots:enable`  | Enables or disables the shortening of long fields. Default is `Off`.  |
 `sort:options`  | Defines the options for the sort parameter. Default is `boolean`.  |
 `state:storeInSessionStorage`  | Enables or disables URL session storage. Default is `Off`.  |
@@ -92,7 +91,7 @@ Setting | Description
 `pageNavigation`  | Defines the navigation pane style. Default is `Modern`.  |
 `theme:darkMode` | Enables or disables dark mode. Default is `Off`. Dark mode is available only in OpenSearch Dashboards versions 2.10 and later. |
 `theme:enableUserControl`  | Enables users to control the theme and dark mode using the **Appearance** menu in the top navigation. When enabled, administrators can no longer set `theme:darkMode` and `theme:version` globally. Requires a page reload. Default is `Off`.  |
-`theme:version`  | Defines the theme to use for the current and subsequent versions of OpenSearch Dashboards. Valid values are `v7`, `Next (preview)`, and `v9 (preview)`. Requires a page reload. Default is `Next (preview)`.  |
+`theme:version`  | Defines the theme to use for the current and subsequent versions of OpenSearch Dashboards. Valid values are `v7`, `Next (preview)`, and `v9 (preview)`. Requires a page reload. When Explore is enabled, this setting is always `v9 (preview)` and cannot be changed. Default is `Next (preview)`.  |
 
 ### Banner settings
 
@@ -127,16 +126,29 @@ Setting | Description
 
 ### Explore settings
 
-The **Explore** section appears only when the Explore plugin is enabled (`explore.enabled: true` in `opensearch_dashboards.yml`). The following table describes the **Explore** settings.
+The **Explore** section appears only when the Explore plugin is enabled (`explore.enabled: true` in `opensearch_dashboards.yml`).
+
+Enabling Explore also sets `query:enhancements:enabled` and `home:useNewHomePage` to `On` and `theme:version` to `v9 (preview)`. You cannot change these three settings while Explore is enabled.
+{: .note}
+
+The following table describes the **Explore** settings.
 
 Setting | Description
 :--- | :---
 `explore:asyncQueryPollInterval`  | Defines the time, in milliseconds, between status checks for queries that run asynchronously. Lower values show partial results sooner but send more requests. Default is `5000`.  |
 `explore:defaultLogsColumns`  | Defines the columns that appear by default on the **Logs** page. Default is `body`, `severityText`, and `resource.attributes.service.name`.  |
-`explore:defaultTraceColumns`  | (Experimental) Defines the columns that appear by default on the **Traces** page. Default is `spanId`, `status.code`, `attributes.http.status_code`, `resource.attributes.service.name`, `kind`, `name`, `durationNano`, and `durationInNanos`.  |
-`explore:enableStreamingResults`  | Enables or disables streaming of PPL query results. When enabled, rows appear as the engine returns them, along with a live count of rows found and an option to stop the query. Queries that sort or aggregate data still return all results at once. Default is `Off`.  |
-`explore:experimental`  | Enables or disables experimental features in Explore, including field statistics and the histogram breakdown selector. Default is `Off`.  |
-`explore:logsBuilderModeOnly`  | Restricts the **Logs** query editor to the visual query builder. When enabled, code editing and AI-generated queries are disabled. This is a workspace-level setting and can only be configured in workspace settings. Default is `Off`.  |
+`explore:defaultTraceColumns`  | (Experimental) Defines the columns that appear by default on the **Traces** page, which requires `explore.discoverTraces.enabled: true` in `opensearch_dashboards.yml`. Default is `spanId`, `status.code`, `attributes.http.status_code`, `resource.attributes.service.name`, `kind`, `name`, `durationNano`, and `durationInNanos`.  |
+`explore:enableStreamingResults`  | Enables or disables streaming of PPL query results. When enabled, rows appear as the engine returns them, along with a live count of rows found and an option to stop the query. Queries that sort or aggregate data still return all results at once. Requires `queryEnhancements.ppl.streaming.enabled: true` in `opensearch_dashboards.yml`; otherwise, this setting has no effect. Default is `Off`.  |
+`explore:experimental`  | Enables or disables the **Patterns** tab, the **Fields** tab, and the histogram **Breakdown** selector. For a description of each feature, see [Experimental features](#experimental-features). Default is `Off`.  |
+`explore:logsBuilderModeOnly`  | Restricts the **Logs** query editor to the visual query builder. When enabled, code editing and AI-generated queries are disabled. This is a workspace-level setting and can only be configured in workspace settings. Requires `explore.logsQueryBuilder.enabled: true` in `opensearch_dashboards.yml`; otherwise, this setting has no effect. Default is `Off`.  |
+
+#### Experimental features
+
+The `explore:experimental` setting controls the following features:
+
+- The **Patterns** tab on the **Logs** page groups log messages that have a similar structure. It supports PPL and SQL queries.
+- The **Fields** tab on the **Logs** page lists the fields in the dataset with the type, document count, and number of distinct values for each one. Expand a field to see details such as its top values, minimum and maximum, or date range, depending on the field type. This tab supports PPL queries only.
+- The **Breakdown** selector above the histogram splits the histogram by the values of a string field that you choose.
 
 ### Notifications settings
 
@@ -161,16 +173,62 @@ Setting | Description
 `courier:ignoreFilterIfFieldNotInIndex`  | Enables or disables support for dashboards that contain visualizations using different indexes. When disabled, all filters are applied to all visualizations. When enabled, visualization filters are ignored if the visualization's index does not contain the field being filtered. Default is `Off`.  |
 `courier:maxConcurrentShardRequests`  | Defines the maximum number of concurrent shard requests that OpenSearch Dashboards can initiate for `_msearch` requests. Set to `0` to disable the setting and to use the default value set by OpenSearch. Default is `0`.  |
 `courier:setRequestPreference`  | Defines which shards handle your search requests. Options include **Session ID**, **Custom**, and **None**. **Session ID** restricts operations so that all search requests run on the same shard and reuses shard caches across requests, which can improve performance. **Custom** is used to define your own preference. Use `courier:customRequestPreference` to customize your preference value. **None** means that no preference is set. This option can provide better performance because requests can be spread across all shard copies. However, results might be inconsistent because different shards might be in different refresh states. Default is `Session ID`.  |
-`query:dataframe:hydrationStrategy`  | (Experimental) Defines how often the data frame schema is updated. Valid values are **On data source change** (`perSource`), which updates the schema when the data source changes, and **Per query** (`perQuery`), which updates the schema for each query. **Per query** ensures that the schema matches the result set but can be expensive. Requires `query:enhancements:enabled`. Default is `perSource`.  |
-`query:enhancements:enabled`  | (Experimental) Enables or disables query enhancements, such as the PPL and SQL query languages in the query editor. When disabled, only production-ready query languages are available. Requires a page reload. Default is `Off`.  |
+`query:enhancements:enabled`  | (Experimental) Enables or disables query enhancements. When enabled, you can query data using PPL and SQL in the query editor, select indexes and index patterns in the dataset selector, and save the selected dataset as part of a saved query. When disabled, only production-ready query languages are available. Requires a page reload. When Explore is enabled, this setting is always `On` and cannot be changed. Default is `Off`.  |
 `query:enhancements:indexPruning`  | Defines whether the time range selected in the date picker is sent as separate fields in addition to the filter in the query text so that the cluster can skip indexes that cannot contain data in that range. Results are the same either way. Disable this setting if a field mapped only in skipped indexes must resolve. Whether the cluster prunes indexes is controlled by the `plugins.query.pruning.enabled` cluster setting. Default is `On`.  |
-`query:enhancements:pplLint:rules`  | Configures PPL lint rules. The `rules` array contains entries with an `id` (rule name), `enabled` (`true` or `false`), and an optional `severity` (`error`, `warning`, or `info`). The `command-suggestion` entry toggles the "Did you mean ...?" hint for mistyped commands and does not take a severity. The `mode` field controls how performance rules identify a slow command: `thorough` runs additional explain requests to isolate the exact command, while `fast` skips them. Default `mode` is `fast`.  |
+`query:enhancements:pplLint:rules`  | Defines which problems the query editor flags in PPL queries and how severe each one is. Requires `queryEnhancements.ppl.lint.enabled: true` in `opensearch_dashboards.yml`; otherwise, this setting has no effect. For the format and the list of rules, see [PPL lint rules](#ppl-lint-rules).  |
 `query:enhancements:runtimePplGrammar`  | (Experimental) Defines whether autocomplete and validation use the PPL grammar fetched from the data source at runtime. When disabled, the grammar bundled with OpenSearch Dashboards is used. Requires `query:enhancements:enabled` and a page reload. Default is `On`.  |
-`query:enhancements:suggestValues`  | (Experimental) Enables or disables value suggestions through the query enhancements APIs. Values are fetched using a SQL query and sorted by frequency. Requires `query:enhancements:enabled` and a page reload. Default is `On`.  |
-`query:enhancements:suggestValuesLimit`  | (Experimental) Defines the maximum number of values fetched for value suggestions. Requires `query:enhancements:enabled` and a page reload. Default is `200`.  |
+`query:enhancements:suggestValues`  | (Experimental) Enables or disables suggestions for field values in the query editor. OpenSearch Dashboards queries the data source for the most frequent values of a field and suggests those first. Requires `query:enhancements:enabled` and a page reload. Default is `On`.  |
+`query:enhancements:suggestValuesLimit`  | (Experimental) Defines the maximum number of values fetched for each field when `query:enhancements:suggestValues` is enabled. Requires `query:enhancements:enabled` and a page reload. Default is `200`.  |
 `search:includeAllFields`  | (Experimental) Defines whether the `"fields": ["*"]` property is added to the search request body. Default is `Off`.  |
 `search:includeFrozen`  | Specifies whether to include frozen indexes in search results. If enabled, frozen indexes are included in search results. Searching through frozen indexes can increase the search time. Default is `Off`.  |
 `search:maxRecentDatasets`  | Defines the maximum number of datasets shown in the recent datasets list of the dataset selector. Default is `4`.  |
+
+#### PPL lint rules
+
+The `query:enhancements:pplLint:rules` setting is a JSON object. Each entry in the `rules` array contains the following fields:
+
+- `id`: The rule name.
+- `enabled`: Whether the rule runs (`true` or `false`).
+- `severity`: (Optional) `error`, `warning`, or `info`. The severity of `division-by-zero`, `agg-on-text`, and `type-mismatch-numeric` cannot be lower than `warning`.
+
+Rules that you leave out of the array keep their default values. For example, the following value enables `head-without-sort` and disables `rex-scan-cost`:
+
+```json
+{
+  "mode": "fast",
+  "rules": [
+    { "id": "head-without-sort", "enabled": true, "severity": "warning" },
+    { "id": "rex-scan-cost", "enabled": false }
+  ]
+}
+```
+{% include copy.html %}
+
+The `mode` field applies to the `operation-not-pushed` and `operation-pushed-as-script` rules. In `fast` mode (the default), these rules flag a command only when they can identify it without sending additional requests. In `thorough` mode, they send additional explain requests to find the exact command.
+
+The following table describes the available rules.
+
+Rule | What it flags | Default | Default severity
+:--- | :--- | :--- | :---
+`head-without-sort`  | `head` is used without a preceding `sort`, so the query can return different rows each time it runs.  | Off  | `info`  |
+`division-by-zero`  | A value is divided by zero, which returns `null` instead of an error.  | On  | `warning`  |
+`unsupported-window-function-in-eventstats`  | A window function is not supported in `eventstats` or `streamstats`.  | On  | `error`  |
+`multisearch-min-subsearch`  | `multisearch` has fewer than two subsearches.  | On  | `error`  |
+`disabled-join-type`  | A `right`, `full`, or `cross` join is used, but the `plugins.calcite.all_join_types.allowed` cluster setting is not known to be enabled.  | Off  | `warning`  |
+`dedup-consecutive-unsupported`  | `dedup` is used with `consecutive=true`, which runs on an older query engine and can be slower.  | Off  | `warning`  |
+`union-min-datasets`  | `union` has fewer than two datasets.  | On  | `error`  |
+`replace-wildcard-asymmetry`  | The replacement string in `replace` contains wildcards (`*`), but not the same number as the search pattern.  | On  | `error`  |
+`field-validation`  | A field does not exist in the dataset and is not created earlier in the query.  | On  | `error`  |
+`agg-on-text`  | A numeric aggregation is applied to a text field.  | On  | `warning`  |
+`flat-object-subfield`  | The query references a `flat_object` field or one of its subfields, which PPL cannot search.  | Off  | `error`  |
+`type-mismatch-numeric`  | A numeric field is compared to a text value, so no records match.  | On  | `warning`  |
+`invalid-capture-group-name`  | A regular expression contains an invalid capture group name.  | On  | `error`  |
+`operation-not-pushed`  | A filter, aggregation, or sort runs after the index scan, so OpenSearch must read and return all of its input rows first.  | Off  | `warning`  |
+`operation-pushed-as-script`  | A filter or sort runs as a script on every candidate document instead of as a native index query.  | Off  | `info`  |
+`enabled-false-object`  | The query references a field inside an object mapped with `enabled: false`. PPL returns `null` for these fields.  | On  | `warning`  |
+`wildcard-source-zero-match`  | The wildcard pattern in `source` does not match any index.  | On  | `warning`  |
+`rex-scan-cost`  | `rex`, `parse`, or `grok` extracts a pattern from a text field, which processes every input row even when nothing matches.  | On  | `info`  |
+`command-suggestion`  | A command is mistyped. The editor shows a "Did you mean ...?" hint.  | On  | N/A  |
 
 ### Timeline settings
 
