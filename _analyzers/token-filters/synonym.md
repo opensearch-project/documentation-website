@@ -15,12 +15,22 @@ The `synonym` token filter can be configured with the following parameters.
 
 Parameter | Required/Optional | Data type | Description
 :--- | :--- | :--- | :--- 
-`synonyms` | Either `synonyms` or `synonyms_path` must be specified | String | A list of synonym rules defined directly in the configuration.
+`synonyms` | Either `synonyms` or `synonyms_path` must be specified | Array of strings | A list of synonym rules defined directly in the configuration. The rules are stored in the index settings, which are part of the cluster state, so store large rule sets in a file specified in `synonyms_path`.
 `synonyms_path` | Either `synonyms` or `synonyms_path` must be specified | String |  The file path to a file containing synonym rules (either an absolute path or a path relative to the config directory).
 `lenient` | Optional | Boolean | Whether to ignore exceptions when loading the rule configurations. If `true`, OpenSearch skips the synonym terms that cannot be parsed and keeps the rest of the rule. For more information, see [Synonym rules containing stop words](#synonym-rules-containing-stop-words). Default is `false`.
-`format` | Optional | String | Specifies the format used to determine how OpenSearch defines and interprets synonyms. Valid values are:<br>- `solr` <br>- [`wordnet`](https://wordnet.princeton.edu/). <br> Default is `solr`.
+`format` | Optional | String | The format of the synonym rules. Valid values are:<br>- `solr` <br>- [`wordnet`](https://wordnet.princeton.edu/). <br> Default is `solr`.
 `expand` | Optional | Boolean |  Whether to expand equivalent synonym rules. Default is `true`.<br><br>For example: <br>If `synonyms` are defined as `"quick, fast"` and `expand` is set to `true`, then the synonym rules are configured as follows:<br>- `quick => quick`<br>- `quick => fast`<br>- `fast => quick`<br>- `fast => fast`<br><br>If `expand` is set to `false`, the synonym rules are configured as follows:<br>- `quick => quick`<br>- `fast => quick`
 `synonym_analyzer` | Optional | String | The name of the analyzer that parses the synonym rules. Specify any analyzer available to the index: a built-in analyzer (such as `standard`, `simple`, `stop`, `whitespace`, or `keyword`), a language analyzer, an analyzer registered by a plugin, or a custom analyzer defined in the same index. If the named analyzer cannot be resolved, OpenSearch parses the rules using the analysis chain in which this filter is defined and returns no error. By default, the analysis chain is used. For more information, see [Parsing synonym rules](#parsing-synonym-rules).
+`updateable` | Optional | Boolean | When set to `true`, you can reload the rules in the `synonyms_path` file using the [Refresh Search Analyzer API]({{site.url}}{{site.baseurl}}/im-plugin/refresh-analyzer/) without closing and reopening the index. An analyzer containing an updatable filter can be used only as a search analyzer. For more information, see [Reloading synonym rules](#reloading-synonym-rules). Default is `false`.
+
+## Solr rule format
+
+In the default `solr` format, each rule is a string in one of the following forms:
+
+- A comma-separated list of equivalent terms, such as `ev, electric car`. The `expand` parameter determines the mapping between the terms.
+- An explicit mapping, such as `electric vehicle, ev => electric car`. OpenSearch replaces each term on the left of `=>` with the terms on the right. The `expand` parameter does not apply to explicit mappings.
+
+In a file specified in `synonyms_path`, each rule is on a separate line, and lines starting with `#` are comments.
 
 ## Example: Solr format
 
@@ -57,7 +67,7 @@ PUT /my-synonym-index
 ```
 {% include copy-curl.html %}
 
-## Generated tokens
+### Generated tokens
 
 Use the following request to examine the tokens generated using the analyzer:
 
@@ -206,7 +216,7 @@ PUT /my-wordnet-index
 ```
 {% include copy-curl.html %}
 
-## Generated tokens
+### Generated tokens
 
 Use the following request to examine the tokens generated using the analyzer:
 
@@ -276,6 +286,56 @@ The response contains the generated tokens:
   ]
 }
 ```
+
+## Reloading synonym rules
+
+To change the synonym rules without closing and reopening the index, store the rules in a file and set `updateable` to `true`. The following example request creates an index that reads the rules from the `analysis/synonyms.txt` file in the `config` directory of each node and applies the filter only at search time:
+
+```json
+PUT /products
+{
+  "settings": {
+    "analysis": {
+      "filter": {
+        "my_synonym_filter": {
+          "type": "synonym",
+          "synonyms_path": "analysis/synonyms.txt",
+          "updateable": true
+        }
+      },
+      "analyzer": {
+        "my_synonym_analyzer": {
+          "type": "custom",
+          "tokenizer": "standard",
+          "filter": [
+            "lowercase",
+            "my_synonym_filter"
+          ]
+        }
+      }
+    }
+  },
+  "mappings": {
+    "properties": {
+      "description": {
+        "type": "text",
+        "analyzer": "standard",
+        "search_analyzer": "my_synonym_analyzer"
+      }
+    }
+  }
+}
+```
+{% include copy-curl.html %}
+
+After you edit the file on every node, reload the rules:
+
+```json
+POST /_plugins/_refresh_search_analyzers/products
+```
+{% include copy-curl.html %}
+
+Searches on the `description` field then use the updated rules. If you specify an analyzer containing an updatable filter in the `analyzer` mapping parameter, OpenSearch rejects the request because documents that are already indexed are not reanalyzed. For more information, see [Refresh search analyzer]({{site.url}}{{site.baseurl}}/im-plugin/refresh-analyzer/).
 
 ## Parsing synonym rules
 
@@ -361,10 +421,11 @@ The response contains the synonym `flask`:
 }
 ```
 
-If the skipped term is the one that other terms map to, the rule adds no synonyms. The following table shows how OpenSearch handles other rules when `lenient` is `true` and `the` is a stop word.
+If the skipped term is the one that other terms map to, the rule adds no synonyms. The following table shows the results of other rules when `lenient` is `true` and `the` is a stop word.
 
 Rule | `expand` | Result
 :--- | :--- | :---
 `flask, thermos => the flask` | `true` | No synonyms are added because the replacement term contains a stop word.
+`flask, the flask => thermos` | `true` | OpenSearch skips `the flask` and maps `flask` to `thermos`.
 `the flask, flask, thermos` | `false` | No synonyms are added because, when `expand` is `false`, all terms map to the first term, which contains a stop word.
 `flask, the flask, thermos` | `false` | `thermos` maps to `flask`.
