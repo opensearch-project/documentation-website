@@ -45,7 +45,7 @@ Name | Description
 
 ## Keystore and truststore files
 
-As an alternative to certificates and private keys in PEM format, you can instead use keystore and truststore files in JKS or PKCS12/PFX format. For the Security plugin to operate, you need certificates and private keys.
+As an alternative to certificates and private keys in PEM format, you can use keystore and truststore files in JKS, PKCS12 (PFX), or BCFKS format, or a PKCS#11 token. For the Security plugin to operate, you need certificates and private keys.
 
 The following settings configure the location and password of your keystore and truststore files. If you want, you can use different keystore and truststore files for the REST and the transport layer.
 
