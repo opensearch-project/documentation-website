@@ -31,6 +31,7 @@ Install the `ingest-attachment` plugin using the following command:
 | `properties` | No | All properties | An array of properties that should be stored. Can be `content`, `language`, `date`, `title`, `author`, `keywords`, `content_type`, or `content_length`. |
 | `indexed_chars` | No | `100_000` | The number of characters used for extraction to prevent fields from becoming too large. Use `-1` for no limit. |
 | `indexed_chars_field` | No | `null` | The field name used to overwrite the number of chars being used for extraction, for example, `indexed_chars`. |
+| `resource_name` | No | `null` | The document field that contains the original file name. The processor passes the file name to Apache Tika as a hint for detecting the attachment's content type. |
 | `ignore_missing` | No | `false` | When `true`, the processor exits without modifying the document when the specified field doesn't exist. |
 
 ## Example
@@ -184,6 +185,47 @@ PUT _ingest/pipeline/attachment
   ]
 }
 ```
+
+## Use a file name to detect the content type
+
+Apache Tika can use a file name to distinguish CSV files from plain text. Set `resource_name` to the name of the document field that contains the file name, not to the file name itself.
+
+The file name must be a string. If you omit `resource_name` or the specified field is missing, `null`, or an empty string, Tika detects the content type without a file name.
+
+The following [Simulate Pipeline API]({{site.url}}{{site.baseurl}}/ingest-pipelines/simulate-ingest/) request processes two documents with identical Base64-encoded data. Only the first document includes the `filename` field:
+
+```json
+POST /_ingest/pipeline/_simulate
+{
+  "pipeline": {
+    "processors": [
+      {
+        "attachment": {
+          "field": "data",
+          "resource_name": "filename",
+          "properties": ["content", "content_type"]
+        }
+      }
+    ]
+  },
+  "docs": [
+    {
+      "_source": {
+        "data": "Y2l0eSxjb3VudApQdW5lLDIKRGVsaGksNAo=",
+        "filename": "counts.csv"
+      }
+    },
+    {
+      "_source": {
+        "data": "Y2l0eSxjb3VudApQdW5lLDIKRGVsaGksNAo="
+      }
+    }
+  ]
+}
+```
+{% include copy-curl.html %}
+
+In the response, `attachment.content_type` starts with `text/csv` for the document with `counts.csv` and `text/plain` for the document without a file name. The extracted `attachment.content` is the same for both documents.
 
 ## Limit the extracted content
 
