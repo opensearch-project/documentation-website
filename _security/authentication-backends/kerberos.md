@@ -56,7 +56,7 @@ If set to `true`, the Security plugin sends a response with status code 401 and 
 
 Name | Description | Default
 :--- | :--- | :---
-`krb_debug` | Setting it to `true` enables the debug output of the JAAS Kerberos login module that the Security plugin uses to log in the acceptor principal from the keytab. The JDK prints this output to `stdout`. It does not cover the SPNEGO negotiation and ticket validation of each request; for those, add `-Dsun.security.krb5.debug=true` and `-Dsun.security.spnego.debug=true` to `config/jvm.options`. Use these settings if you encounter problems with your Kerberos integration. | `false`
-`strip_realm_from_principal` | When set it to `true`, the Security plugin strips the realm from the user name. | `true`
+`krb_debug` | Whether to enable debug output for the Java Authentication and Authorization Service (JAAS) Kerberos login module, which the Security plugin uses to log in the acceptor principal from the keytab. The JDK prints this output to `stdout`. This output does not include SPNEGO negotiation or per-request ticket validation. To debug those, add `-Dsun.security.krb5.debug=true` and `-Dsun.security.spnego.debug=true` to `config/jvm.options`. Use these settings if you encounter problems with your Kerberos integration. | `false`
+`strip_realm_from_principal` | When set to `true`, the Security plugin strips the realm from the user name. | `true`
 
 Because Kerberos/SPNEGO authenticates users on an HTTP level, no additional `authentication_backend` is needed. Set this value to `noop`.

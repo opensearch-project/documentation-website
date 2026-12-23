@@ -45,7 +45,7 @@ Name | Description
 
 ## Keystore and truststore files
 
-As an alternative to certificates and private keys in PEM format, you can use keystore and truststore files in JKS, PKCS12 (PFX), or BCFKS format, or a PKCS#11 token. For the Security plugin to operate, you need certificates and private keys.
+As an alternative to certificates and private keys in PEM format, you can use keystore and truststore files in JKS, PKCS#12 (PFX), or BCFKS format, or a PKCS#11 token. For the Security plugin to operate, you need certificates and private keys.
 
 The following settings configure the location and password of your keystore and truststore files. If you want, you can use different keystore and truststore files for the REST and the transport layer.
 
@@ -206,9 +206,9 @@ The Security plugin uses only the ciphers and protocols that the JVM supports an
 Name | Data type | Description | Default
 :--- | :--- | :--- | :---
 `plugins.security.ssl.http.enabled_ciphers` | Array | Enabled TLS cipher suites for the REST layer. Only Java format is supported. | A built-in list of ECDHE, DHE, and TLS 1.3 cipher suites.
-`plugins.security.ssl.http.enabled_protocols` | Array | Enabled TLS protocols for the REST layer. Only Java format is supported. | `TLSv1.3`, `TLSv1.2`, and `TLSv1.1`. In FIPS mode, `TLSv1.3` and `TLSv1.2`.
+`plugins.security.ssl.http.enabled_protocols` | Array | Enabled TLS protocols for the REST layer. Only Java format is supported. | `["TLSv1.3", "TLSv1.2", "TLSv1.1"]`. In FIPS mode, `["TLSv1.3", "TLSv1.2"]`.
 `plugins.security.ssl.transport.enabled_ciphers` | Array | Enabled TLS cipher suites for the transport layer. Only Java format is supported. | A built-in list of ECDHE, DHE, and TLS 1.3 cipher suites.
-`plugins.security.ssl.transport.enabled_protocols` | Array | Enabled TLS protocols for the transport layer. Only Java format is supported. | `TLSv1.3`, `TLSv1.2`, and `TLSv1.1`. In FIPS mode, `TLSv1.3` and `TLSv1.2`.
+`plugins.security.ssl.transport.enabled_protocols` | Array | Enabled TLS protocols for the transport layer. Only Java format is supported. | `["TLSv1.3", "TLSv1.2", "TLSv1.1"]`. In FIPS mode, `["TLSv1.3", "TLSv1.2"]`.
 
 ### Example settings
 
