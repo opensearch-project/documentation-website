@@ -9,6 +9,8 @@ nav_order: 40
 
 The `cjk_width` token filter normalizes Chinese, Japanese, and Korean (CJK) tokens by converting full-width ASCII characters to their standard (half-width) ASCII equivalents and half-width katakana characters to their full-width equivalents.
 
+To apply the same normalization before tokenization, use the [`cjk_width` character filter]({{site.url}}{{site.baseurl}}/analyzers/character-filters/cjk-width/).
+
 ### Converting full-width ASCII characters
 
 In CJK texts, ASCII characters (such as letters and numbers) can appear in full-width form, occupying the space of two half-width characters. Full-width ASCII characters are typically used in East Asian typography for alignment with the width of CJK characters. However, for the purposes of indexing and searching, these full-width characters need to be normalized to their standard (half-width) ASCII equivalents.
