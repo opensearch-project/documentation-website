@@ -104,7 +104,7 @@ processor:
   - add_entries:
       entries:
         - key: "key_three"
-          format: "${key_one}-${key_two}
+          format: "${key_one}-${key_two}"
 ```
 {% include copy-curl.html %}
 
@@ -378,7 +378,7 @@ processor:
       entries:
         - source: "message"
           from: "[a-zA-Z0-9_]+"
-          to:""
+          to: ""
         - source: "message"
           from: "[ ]+"
           to: "_"  
