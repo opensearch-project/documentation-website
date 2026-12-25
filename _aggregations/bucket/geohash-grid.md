@@ -22,7 +22,7 @@ The `geohash_grid` aggregation takes the following parameters.
 | :--- | :--- | :--- | :--- |
 | `field` | Required | String | The field to aggregate on. Must be mapped as `geo_point` or `geo_shape`. |
 | `precision` | Optional | Integer or String | The geohash length controlling cell size. Valid integer values are 1--12. You can also specify an approximate distance (for example, `1km` or `10m`), and OpenSearch selects the precision level whose cells do not exceed that size. Default is `5`. |
-| `bounds` | Optional | Object | A bounding box that restricts which points are considered. Only points within the box are aggregated. Accepts all [geo_point formats]({{site.url}}{{site.baseurl}}/opensearch/supported-field-types/geo-point#formats). |
+| `bounds` | Optional | Object | A bounding box that restricts which points and shapes are considered. Only points within the box are aggregated. Only shapes that intersect the box are aggregated, and each shape is counted only in cells that overlap the box. Cells that are only partially within the box are included, but cells that only touch its boundary are not. The box corners accept all [geo_point formats]({{site.url}}{{site.baseurl}}/opensearch/supported-field-types/geo-point#formats). |
 | `size` | Optional | Integer | The maximum number of buckets to return. When there are more buckets than `size`, buckets with the highest document counts are returned. Default is `10000`. |
 | `shard_size` | Optional | Integer | The maximum number of buckets returned from each shard. Default is max(10, `size` × number of shards). |
 
