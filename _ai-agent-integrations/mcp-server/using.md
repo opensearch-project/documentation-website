@@ -215,7 +215,7 @@ To connect to LangGraph, follow these steps:
     from langgraph.prebuilt import create_react_agent
 
     async def main():
-        async with MultiServerMCPClient({
+        client = MultiServerMCPClient({
             "opensearch": {
                 "transport": "stdio",
                 "command": "uvx",
@@ -227,28 +227,28 @@ To connect to LangGraph, follow these steps:
                     "OPENSEARCH_SSL_VERIFY": "false",
                 },
             }
-        }) as mcp_client:
-            tools = mcp_client.get_tools()
+        })
+        tools = await client.get_tools()
 
-            # Create a ReAct agent with the OpenSearch tools.
-            # Replace ChatOpenAI with any LangChain-compatible LLM.
-            llm = ChatOpenAI(model="gpt-4o")
-            agent = create_react_agent(llm, tools)
+        # Create a ReAct agent with the OpenSearch tools.
+        # Replace ChatOpenAI with any LangChain-compatible LLM.
+        llm = ChatOpenAI(model="gpt-4o")
+        agent = create_react_agent(llm, tools)
 
-            # Single query
-            result = await agent.ainvoke({
-                "messages": [{"role": "user", "content": "List all indexes and tell me which one is largest."}]
-            })
-            print(result["messages"][-1].content)
+        # Single query
+        result = await agent.ainvoke({
+            "messages": [{"role": "user", "content": "List all indexes and tell me which one is largest."}]
+        })
+        print(result["messages"][-1].content)
 
-            # Multi-step reasoning
-            result = await agent.ainvoke({
-                "messages": [{"role": "user", "content": (
-                    "Find all indexes that contain 'log' in their name, "
-                    "then search the largest one for ERROR level entries from the last 24 hours."
-                )}]
-            })
-            print(result["messages"][-1].content)
+        # Multi-step reasoning
+        result = await agent.ainvoke({
+            "messages": [{"role": "user", "content": (
+                "Find all indexes that contain 'log' in their name, "
+                "then search the largest one for ERROR level entries from the last 24 hours."
+            )}]
+        })
+        print(result["messages"][-1].content)
 
     asyncio.run(main())
     ```
@@ -256,17 +256,16 @@ To connect to LangGraph, follow these steps:
 
 ### LangChain (without LangGraph)
 
-To connect to LangChain for a single-agent setup without the graph abstraction, use the same packages from the LangGraph section and create a tool-calling agent:
+To connect to LangChain for a single-agent setup without the graph abstraction, install the `langchain` package in addition to the packages from the LangGraph section, and create an agent:
 
 ```python
 import asyncio
 from langchain_mcp_adapters.client import MultiServerMCPClient
 from langchain_openai import ChatOpenAI
-from langchain.agents import create_tool_calling_agent, AgentExecutor
-from langchain_core.prompts import ChatPromptTemplate
+from langchain.agents import create_agent
 
 async def main():
-    async with MultiServerMCPClient({
+    client = MultiServerMCPClient({
         "opensearch": {
             "transport": "stdio",
             "command": "uvx",
@@ -278,19 +277,20 @@ async def main():
                 "OPENSEARCH_SSL_VERIFY": "false",
             },
         }
-    }) as mcp_client:
-        tools = mcp_client.get_tools()
+    })
+    tools = await client.get_tools()
 
-        llm = ChatOpenAI(model="gpt-4o")
-        prompt = ChatPromptTemplate.from_messages([
-            ("system", "You are a helpful assistant with access to OpenSearch tools."),
-            ("human", "{input}"),
-            ("placeholder", "{agent_scratchpad}"),
-        ])
-        agent = create_tool_calling_agent(llm, tools, prompt)
-        agent_executor = AgentExecutor(agent=agent, tools=tools, verbose=True)
+    llm = ChatOpenAI(model="gpt-4o")
+    agent = create_agent(
+        llm,
+        tools,
+        system_prompt="You are a helpful assistant with access to OpenSearch tools.",
+    )
 
-        await agent_executor.ainvoke({"input": "How many documents are in the 'orders' index?"})
+    result = await agent.ainvoke({
+        "messages": [{"role": "user", "content": "How many documents are in the 'orders' index?"}]
+    })
+    print(result["messages"][-1].content)
 
 asyncio.run(main())
 ```
