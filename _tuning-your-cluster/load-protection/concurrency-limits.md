@@ -32,7 +32,7 @@ Each limiter supports the following settings:
 
 - `concurrency_limit.action.<limiter_name>.limit.initial` (Dynamic, integer): The starting concurrency limit. Must be at least `1` and at most `limit.max`. Default is `20`.
 
-- `concurrency_limit.action.<limiter_name>.limit.max` (Dynamic, integer): The maximum concurrency limit that the algorithm can reach. Must be at least `1` and at least `limit.initial`. Default is `200`.
+- `concurrency_limit.action.<limiter_name>.limit.max` (Dynamic, integer): The maximum concurrency limit that the algorithm can reach. Must be at least `1` and at least `limit.initial`. The `gradient2` algorithm does not enforce values lower than `20` (see [Algorithms](#algorithms)). Default is `200`.
 
 - `concurrency_limit.action.<limiter_name>.warmup_duration` (Dynamic, time unit): The period after configuration during which the limiter calibrates without rejecting requests. Must be at least `0`. Default is `5m`.
 
@@ -106,9 +106,9 @@ OpenSearch does not add a `Retry-After` header to these responses. Configure cli
 
 ## Algorithms
 
-The `algorithm` setting selects how the limit adapts. All three algorithms are provided by the [Netflix concurrency-limits](https://github.com/Netflix/concurrency-limits) library. The limit always stays between `limit.initial` and `limit.max`.
+The `algorithm` setting selects how the limit adapts. All three algorithms are provided by the [Netflix concurrency-limits](https://github.com/Netflix/concurrency-limits) library. The limit starts at `limit.initial` and can later become lower than this value. The `vegas` and `aimd` algorithms keep the limit between `1` and `limit.max`. The `gradient2` algorithm uses a fixed minimum of `20`: if `limit.initial` or `limit.max` is lower than `20`, the limit increases to `20` when the algorithm first adjusts it, even if this exceeds `limit.max`.
 
-Each completed request produces one _sample_, consisting of the request's round-trip time and whether the request succeeded. The algorithms adjust the limit based on these samples: a successful completion allows the limit to increase, and a downstream `rejected_execution_exception`, such as a thread pool rejection, counts as a drop and reduces the limit. Other failures do not affect the limit.
+Each completed request produces one _sample_, consisting of the request's round-trip time and whether the request succeeded. The algorithms adjust the limit based on these samples: a successful completion allows the limit to increase, and a downstream `rejected_execution_exception`, such as a thread pool rejection, counts as a drop and reduces the limit. The `gradient2` algorithm uses only the round-trip time, so drops do not reduce its limit. Other failures do not affect the limit.
 
 ### Vegas
 
