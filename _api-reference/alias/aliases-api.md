@@ -50,6 +50,7 @@ Field | Data type | Description | Required
 `aliases` | Array | Array of alias names. | Yes if you don't supply an `alias` field in the body.
 `filter` | Object | A filter to use with the alias, so the alias points to a filtered part of the index. | No
 `is_hidden` | Boolean | Specifies whether the alias should be hidden from results that include wildcard expressions | No
+`scoring_mode` | String | The corpus statistics that searches through a filtered alias use for relevance scores. Valid values are `unfiltered_stats` (default), `no_stats`, and `filtered_stats` (experimental). Requires `filter`. For more information, see [Scoring through a filtered alias]({{site.url}}{{site.baseurl}}/im-plugin/index-alias/#scoring-through-a-filtered-alias). | No
 `must_exist` | Boolean | Specifies whether the alias to remove must exist. | No
 `is_write_index` | Boolean | Specifies whether the index should be a write index. An alias can only have one write index at a time. If a write request is submitted to a alias that links to multiple indexes, OpenSearch executes the request only on the write index. **Important**: Aliases that don't explicitly set `is_write_index: true` for an index and only reference one index will have that index behave as the write index until another index is referenced. At that point, there will be no write index and writes will be rejected. | No
 `routing` | String | Used to assign a custom value to a shard for specific operations. | No
