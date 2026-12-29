@@ -64,6 +64,7 @@ Field | Type | Description
 `index_routing` | String | Assigns a custom value to a shard only for index operations. 
 `search_routing` | String | Assigns a custom value to a shard only for search operations. 
 `filter` | Object | A filter to use with the alias so that the alias points to a filtered part of the index.
+`scoring_mode` | String | The corpus statistics that searches through a filtered alias use for relevance scores. Valid values are `unfiltered_stats` (default), `no_stats`, and `filtered_stats` (experimental). Requires `filter`. For more information, see [Scoring through a filtered alias]({{site.url}}{{site.baseurl}}/im-plugin/index-alias/#scoring-through-a-filtered-alias).
 
 ## Example request: Add a simple alias
 

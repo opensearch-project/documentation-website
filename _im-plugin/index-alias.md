@@ -181,6 +181,76 @@ POST /_aliases
 ```
 {% include copy-curl.html %}
 
+## Scoring through a filtered alias
+**Introduced 3.11**
+{: .label .label-purple }
+
+By default, a search through a filtered alias returns only the documents that the filter admits, but it scores them with corpus statistics from the whole shard. These statistics include the documents that the filter excludes. For example, a term that occurs often in excluded documents has a higher document frequency, so it contributes less to the scores of the documents that the alias returns.
+
+To choose which statistics a filtered alias uses, set `scoring_mode` on the alias. The filter applies in every mode. The following table lists the valid values.
+
+Value | Description
+:--- | :---
+`unfiltered_stats` | Scores with statistics from the whole shard, including documents that the filter excludes. This is the default.
+`no_stats` | Scores without corpus statistics. Every matching document receives the same constant score.
+`filtered_stats` | Scores with BM25 statistics computed only over the documents that the filter admits, so documents that the filter excludes do not change the scores. Experimental. For more information, see [Filtered statistics](#filtered-statistics).
+
+You can set `scoring_mode` wherever you define an alias: the Manage Aliases API, the Create or Update Alias API, create index requests, and index templates and component templates. The mode is retained when an index is rolled over or restored. An alias without a `filter` cannot set `scoring_mode`, and OpenSearch rejects an unknown value.
+
+The following request creates an alias that returns only the `ERROR` documents of `application-logs` and scores them without corpus statistics:
+
+```json
+POST /_aliases
+{
+  "actions": [
+    {
+      "add": {
+        "index": "application-logs",
+        "alias": "error-logs-constant",
+        "filter": {
+          "term": {
+            "level": "ERROR"
+          }
+        },
+        "scoring_mode": "no_stats"
+      }
+    }
+  ]
+}
+```
+{% include copy-curl.html %}
+
+When a search reaches one index through several aliases, the strictest mode applies: `filtered_stats` takes precedence over `no_stats`, and `no_stats` takes precedence over `unfiltered_stats`.
+
+A cluster accepts `scoring_mode` only when all nodes run version 3.11 or later. During a rolling upgrade, send requests that set a scoring mode to an upgraded node. A node on an earlier version cannot join a cluster in which an alias or a template sets a scoring mode.
+
+### Filtered statistics
+
+This is an experimental feature and is not recommended for use in a production environment. For updates on the progress of the feature or if you want to leave feedback, see the associated [GitHub pull request](https://github.com/opensearch-project/OpenSearch/pull/23413).
+{: .warning}
+
+The `filtered_stats` mode requires the `opensearch.experimental.feature.visible_subset_statistics.enabled` feature flag, which is disabled by default. To enable it, add the following line to `opensearch.yml` on every node:
+
+```yaml
+opensearch.experimental.feature.visible_subset_statistics.enabled: true
+```
+{% include copy.html %}
+
+For other ways to enable a feature flag, see [Experimental feature flags]({{site.url}}{{site.baseurl}}/install-and-configure/configuring-opensearch/experimental/).
+
+When the feature flag is disabled, OpenSearch behaves as follows:
+
+- A request that sets `filtered_stats` on an alias fails with an error that names the feature flag. This applies to the Manage Aliases API, create index requests, and templates.
+- An alias that already uses `filtered_stats`, because it was created while the flag was enabled, scores as `no_stats`. Searches through the alias continue to work.
+
+With `filtered_stats`, the statistics cover the documents that the alias filter admits. They apply under both `query_then_fetch` and `dfs_query_then_fetch`. Note the following behavior:
+
+- Only fields that score with BM25 use the filtered statistics. A field that uses another similarity retains statistics from the whole shard. The filter still limits which documents the search returns.
+- A plugin can also restrict the documents that a search reads, for example with a document-level rule. When a search through a `filtered_stats` alias carries such a restriction, the statistics cover only the documents that both the alias filter and the restriction admit. This also applies to a Point in Time created through the alias.
+- Queries that combine statistics across terms before scoring, such as `multi_match` with `cross_fields` and `fuzzy` queries with the default rewrite, can still use statistics from the whole shard.
+- The `_termvectors` API with `term_statistics` and the `significant_terms` aggregation report statistics from the whole shard because they do not use the scoring path. The term selection of `more_like_this` and the `cutoff_frequency` option also read statistics from the whole shard.
+- A shard computes the filtered statistics for each request. The cost increases with the number of documents that the alias admits.
+
 ## Inspecting and querying aliases
 
 The following table lists common alias requests.
