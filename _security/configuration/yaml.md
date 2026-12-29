@@ -306,6 +306,41 @@ _meta:
   config_version: 2
 ```
 
+### Restricting an index permission to an alias
+**Introduced 3.11**
+{: .label .label-purple }
+
+By default, an index permission on an alias also applies to the indexes behind the alias. A user who can read a filtered alias can also search its backing index directly, and the alias filter does not apply to that search.
+
+To limit a permission to requests that name the alias, set `restrict_to_alias` to `true` in the index permission. The default is `false`. The following role lets users read the `cardiology_view` alias, but not the indexes behind it:
+
+```yml
+cardiology_reader:
+  index_permissions:
+  - index_patterns:
+    - "cardiology_view"
+    fls:
+    - "dept"
+    - "patient_id"
+    allowed_actions:
+    - "read"
+    restrict_to_alias: true
+```
+
+A permission with `restrict_to_alias: true` behaves as follows:
+
+- Requests that name the alias or data stream are authorized as usual. The alias filter, and the DLS, FLS, and field masking rules of the permission, apply to these requests.
+- For the actions of the permission, the member indexes of a matching alias and the backing indexes of a matching data stream are not available to the user. A request that names one of these indexes directly, such as a search, count, multi-search, get, multi-get, explain, or field capabilities request, is denied. This also applies when another permission of the same role, or another role of the user, grants access to that index.
+- For the actions of the permission, other aliases and data streams whose member or backing indexes include an index of the restricted alias are also not available to the user, even when another role or permission grants them. As a result, a user with this permission cannot use another alias over the same indexes for those actions, even an alias with a narrower filter. Aliases over other indexes are not affected.
+- The restriction applies only to the actions of the permission. For other actions that another permission grants, the member indexes remain available.
+
+The `restrict_to_alias` option requires the `v4` authorization mode, which authorizes aliases by name. For more information, see [The `v4` authorization mode]({{site.url}}{{site.baseurl}}/security/access-control/authorization-basics/#the-v4-authorization-mode). In the default authorization mode, a request through an alias is authorized against the alias's member indexes, so a request through a restricted alias is denied. The Security plugin logs a warning that lists the roles that use the option. Data streams are authorized by name in both modes.
+
+In the `v4` mode, the following requests resolve the alias to its member indexes, so they return no data from the backing index:
+
+- A request with a wildcard expression that matches the alias name, such as `GET cardiology_*/_search`, returns no hits.
+- A field capabilities request on the alias returns no indexes.
+
 ## tenants.yml
 
 You can use this file to specify and add any number of OpenSearch Dashboards tenants to your OpenSearch cluster. For more information about tenants, see [OpenSearch Dashboards multi-tenancy]({{site.url}}{{site.baseurl}}/security/multi-tenancy/tenant-index/).

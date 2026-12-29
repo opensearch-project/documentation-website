@@ -220,6 +220,22 @@ The Security plugin evaluates DLS in one of two modes and automatically chooses 
 | Lucene-level DLS | The DLS query doesn't contain a TLQ. | Lucene-level DLS modifies Lucene queries and data structures directly. This is the most efficient mode but does not allow certain advanced constructs in DLS queries, including TLQs. |
 | Filter-level DLS | The DLS query contains a TLQ. | In this mode, OpenSearch applies DLS by modifying queries that OpenSearch receives. This allows for term-level lookup queries in DLS queries, but you can only use the `get`, `search`, `mget`, and `msearch` operations to retrieve data from the protected index. Additionally, cross-cluster searches are limited with this mode. |
 
+## Relevance scores with filter-level DLS
+**Introduced 3.11**
+{: .label .label-purple }
+
+By default, relevance scores use corpus statistics from the whole shard, including documents that DLS hides from the user. When `plugins.security.dls.visible_subset_statistics` is `true`, filter-level DLS computes BM25 statistics only over the documents that the DLS query admits. A user then receives the same scores as in an index that contains only the documents that the user can read. The setting does not change which documents match.
+
+The setting is dynamic and is `false` by default. It requires the experimental `opensearch.experimental.feature.visible_subset_statistics.enabled` feature flag on every node. For more information, see [Filtered statistics]({{site.url}}{{site.baseurl}}/im-plugin/index-alias/#filtered-statistics).
+
+The setting applies only to searches for which DLS is evaluated at the filter level: in the `filter_level` mode, or in the `adaptive` mode when the DLS query contains a TLQ. In the `lucene_level` mode, the setting has no effect, and the node logs a warning when the setting is enabled. The setting also has no effect on the following searches, which behave as when the setting is `false`:
+
+- Searches for which DLS is evaluated at the Lucene level.
+- Hybrid queries.
+- Searches that reach remote clusters.
+- Searches through an alias that uses the `filtered_stats` scoring mode, and searches of a Point in Time created through such an alias. The statistics of these searches follow the alias filter. The other indexes of the same search retain statistics from the whole shard. A search that names the index directly is not affected by this exception.
+- Searches on a node on which the core feature flag is disabled. The node logs a warning.
+
 ## DLS and multiple roles
 
 OpenSearch combines all DLS queries with the logical `OR` operator. However, when a role that uses DLS is combined with another security role that doesn't use DLS, the query results are filtered to display only documents matching the DLS from the first role. When `plugins.security.dfm_empty_overrides_all` is `true`, a role without DLS removes the DLS restriction if any of its index permissions apply to the index, even if those permissions don't include read access (for example, a role that grants only `write` or `indices:monitor/*` permissions on the index).

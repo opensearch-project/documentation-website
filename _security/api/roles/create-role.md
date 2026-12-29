@@ -42,7 +42,7 @@ The request body is required. When you specify a role name, the body is a JSON o
 | Field | Data type | Description | Required |
 | :--- | :--- | :--- | :--- |
 | `cluster_permissions` | Array of strings | The cluster-level actions that the role permits. Specify individual actions, such as `indices:admin/create`, or action groups, such as `cluster_composite_ops`. | No |
-| `index_permissions` | Array of objects | The index-level permissions that the role grants. Each object contains `index_patterns`, `allowed_actions`, and, optionally, `dls`, `fls`, and `masked_fields`. | No |
+| `index_permissions` | Array of objects | The index-level permissions that the role grants. Each object contains `index_patterns`, `allowed_actions`, and, optionally, `dls`, `fls`, `masked_fields`, and `restrict_to_alias`. | No |
 | `tenant_permissions` | Array of objects | The tenant-level permissions that the role grants. Each object contains `tenant_patterns` and `allowed_actions`. | No |
 | `description` | String | A description of the role. | No |
 | `hidden` | Boolean | Whether the role is hidden from the API and OpenSearch Dashboards. Default is `false`. | No |
@@ -57,6 +57,7 @@ The `index_permissions` objects contain the following fields.
 | `dls` | String | A query, as a string, that limits the documents the role can read. For more information, see [Document-level security]({{site.url}}{{site.baseurl}}/security/access-control/document-level-security/). | No |
 | `fls` | Array of strings | The document fields that the role can read. Prefix a field with `~` to exclude it instead. For more information, see [Field-level security]({{site.url}}{{site.baseurl}}/security/access-control/field-level-security/). | No |
 | `masked_fields` | Array of strings | The document fields to anonymize. For more information, see [Field masking]({{site.url}}{{site.baseurl}}/security/access-control/field-masking/). | No |
+| `restrict_to_alias` | Boolean | Whether the permission applies to an alias or data stream only for requests that name it. When `true`, the member indexes of a matching alias, the backing indexes of a matching data stream, and other aliases over those indexes are not available to the user for the actions of the permission, even when another role or permission grants them. Requires the `v4` authorization mode. The API returns an error for a value that is not a Boolean. Default is `false`. For more information, see [Restricting an index permission to an alias]({{site.url}}{{site.baseurl}}/security/configuration/yaml/#restricting-an-index-permission-to-an-alias). | No |
 
 The `tenant_permissions` objects contain the following fields.
 
@@ -107,6 +108,27 @@ PUT _plugins/_security/api/roles/test-role
 }
 ```
 {% include copy-curl.html security=true %}
+
+## Example request: Create a role restricted to an alias
+
+The following request creates a role that can read the `cardiology_view` alias but not the indexes behind it:
+
+```json
+PUT _plugins/_security/api/roles/cardiology_reader
+{
+  "index_permissions": [
+    {
+      "index_patterns": ["cardiology_view"],
+      "allowed_actions": ["read"],
+      "fls": ["dept", "patient_id"],
+      "restrict_to_alias": true
+    }
+  ]
+}
+```
+{% include copy-curl.html %}
+
+A user with this role can run `GET cardiology_view/_search`. A search, get, or field capabilities request on the backing index returns an error, even when another role of the user grants `read` on that index.
 
 ## Example response
 
