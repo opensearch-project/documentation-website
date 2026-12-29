@@ -16,7 +16,7 @@ Several popular large language model (LLM) frameworks integrate with OpenSearch 
     - [Vector store support](https://developers.llamaindex.ai/python/framework-api-reference/storage/vector_store/opensearch/)
  
 - FlowiseAI: 
-    - [Vector store support](https://docs.flowiseai.com/integrations/langchain/vector-stores/opensearch)
+    - [Vector store support](https://github.com/FlowiseAI/FlowiseDocs/blob/main/en/integrations/langchain/vector-stores/opensearch.md)
  
 - Langflow: 
     - [Vector store support](https://docs.langflow.org/components-vector-stores)
