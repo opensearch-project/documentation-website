@@ -22,7 +22,7 @@ The `geohash_grid` aggregation takes the following parameters.
 | :--- | :--- | :--- | :--- |
 | `field` | Required | String | The field to aggregate on. Must be mapped as `geo_point` or `geo_shape`. |
 | `precision` | Optional | Integer or String | The geohash length controlling cell size. Valid integer values are 1--12. You can also specify an approximate distance (for example, `1km` or `10m`), and OpenSearch selects the precision level whose cells do not exceed that size. Default is `5`. |
-| `bounds` | Optional | Object | A bounding box that restricts which points are considered. Only points within the box are aggregated. Accepts all [geo_point formats]({{site.url}}{{site.baseurl}}/opensearch/supported-field-types/geo-point#formats). |
+| `bounds` | Optional | Object | A bounding box that restricts the aggregation to points within the box and shapes that intersect the box. A document containing a shape is added to the bucket of each cell that both the shape and the box overlap. A cell that is partially within the box is included, but a cell that only touches the box boundary is not. Specify the box corners in any of the [geo_point formats]({{site.url}}{{site.baseurl}}/opensearch/supported-field-types/geo-point#formats). |
 | `size` | Optional | Integer | The maximum number of buckets to return. When there are more buckets than `size`, buckets with the highest document counts are returned. Default is `10000`. |
 | `shard_size` | Optional | Integer | The maximum number of buckets returned from each shard. Default is max(10, `size` × number of shards). |
 
@@ -201,7 +201,7 @@ GET /national_parks/_search
 ```
 {% include copy-curl.html %}
 
-A geoshape can appear in multiple buckets when it spans more than one grid cell:
+A geoshape can appear in multiple buckets when it spans more than one grid cell, so the bucket `doc_count` values can add up to more than the number of matching documents, as shown in the following response:
 
 <details open markdown="block">
   <summary>
