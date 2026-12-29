@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="270" viewBox="0 0 940 270" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <title>How the lookup command adds a field from a lookup index to search results</title>
+  <desc>Search results with id 1000, 1001, and 1002 are matched to lookup index rows by comparing id to uid. Rows 1000 and 1002 match and receive the department values IT and DATA. Row 1001 has no match and receives null.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5a5a5a"/>
+    </marker>
+  </defs>
+
+  <!-- Command -->
+  <text x="470" y="28" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="14" fill="#1a1a1a">lookup employee_lookup_table uid AS id</text>
+
+  <!-- Titles -->
+  <text x="125" y="70" text-anchor="middle" font-weight="bold" fill="#1a1a1a">Search results</text>
+  <text x="125" y="88" text-anchor="middle" font-size="12" fill="#5a5a5a">employee_source_table</text>
+  <text x="410" y="70" text-anchor="middle" font-weight="bold" fill="#1a1a1a">Lookup index</text>
+  <text x="410" y="88" text-anchor="middle" font-size="12" fill="#5a5a5a">employee_lookup_table</text>
+  <text x="770" y="70" text-anchor="middle" font-weight="bold" fill="#1a1a1a">Result</text>
+
+  <!-- Search results table: x 35-215 -->
+  <g>
+    <rect x="35" y="100" width="180" height="32" fill="#005eb8"/>
+    <text x="80" y="121" text-anchor="middle" fill="#ffffff" font-weight="bold">id</text>
+    <text x="170" y="121" text-anchor="middle" fill="#ffffff" font-weight="bold">name</text>
+    <rect x="35" y="132" width="180" height="32" fill="#ffffff" stroke="#c4c4c4"/>
+    <rect x="35" y="164" width="180" height="32" fill="#ffffff" stroke="#c4c4c4"/>
+    <rect x="35" y="196" width="180" height="32" fill="#ffffff" stroke="#c4c4c4"/>
+    <line x1="125" y1="132" x2="125" y2="228" stroke="#c4c4c4"/>
+    <text x="80" y="153" text-anchor="middle">1000</text><text x="170" y="153" text-anchor="middle">Jake</text>
+    <text x="80" y="185" text-anchor="middle">1001</text><text x="170" y="185" text-anchor="middle">Maria</text>
+    <text x="80" y="217" text-anchor="middle">1002</text><text x="170" y="217" text-anchor="middle">John</text>
+  </g>
+
+  <!-- Lookup index table: x 320-500 -->
+  <g>
+    <rect x="320" y="100" width="180" height="32" fill="#005eb8"/>
+    <text x="365" y="121" text-anchor="middle" fill="#ffffff" font-weight="bold">uid</text>
+    <text x="455" y="121" text-anchor="middle" fill="#ffffff" font-weight="bold">department</text>
+    <rect x="320" y="132" width="180" height="32" fill="#ffffff" stroke="#c4c4c4"/>
+    <rect x="320" y="164" width="180" height="32" fill="#ffffff" stroke="#c4c4c4"/>
+    <line x1="410" y1="132" x2="410" y2="196" stroke="#c4c4c4"/>
+    <text x="365" y="153" text-anchor="middle">1000</text><text x="455" y="153" text-anchor="middle">IT</text>
+    <text x="365" y="185" text-anchor="middle">1002</text><text x="455" y="185" text-anchor="middle">DATA</text>
+  </g>
+
+  <!-- Match connectors: id = uid -->
+  <line x1="215" y1="148" x2="320" y2="148" stroke="#008b7d" stroke-width="2"/>
+  <line x1="215" y1="212" x2="320" y2="180" stroke="#008b7d" stroke-width="2"/>
+  <text x="267" y="122" text-anchor="middle" font-size="12" fill="#008b7d">id = uid</text>
+  <text x="125" y="252" text-anchor="middle" font-size="12" fill="#5a5a5a">1001 has no match</text>
+
+  <!-- Arrow to result -->
+  <line x1="515" y1="180" x2="610" y2="180" stroke="#5a5a5a" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Result table: x 625-915 -->
+  <g>
+    <rect x="625" y="100" width="290" height="32" fill="#005eb8"/>
+    <text x="665" y="121" text-anchor="middle" fill="#ffffff" font-weight="bold">id</text>
+    <text x="755" y="121" text-anchor="middle" fill="#ffffff" font-weight="bold">name</text>
+    <text x="860" y="121" text-anchor="middle" fill="#ffffff" font-weight="bold">department</text>
+    <rect x="625" y="132" width="290" height="32" fill="#ffffff" stroke="#c4c4c4"/>
+    <rect x="625" y="164" width="290" height="32" fill="#ffffff" stroke="#c4c4c4"/>
+    <rect x="625" y="196" width="290" height="32" fill="#ffffff" stroke="#c4c4c4"/>
+    <rect x="805" y="132" width="110" height="96" fill="#e3f4f1" stroke="#008b7d" stroke-width="2"/>
+    <line x1="705" y1="132" x2="705" y2="228" stroke="#c4c4c4"/>
+    <line x1="805" y1="164" x2="915" y2="164" stroke="#c4c4c4"/>
+    <line x1="805" y1="196" x2="915" y2="196" stroke="#c4c4c4"/>
+    <text x="665" y="153" text-anchor="middle">1000</text><text x="755" y="153" text-anchor="middle">Jake</text><text x="860" y="153" text-anchor="middle">IT</text>
+    <text x="665" y="185" text-anchor="middle">1001</text><text x="755" y="185" text-anchor="middle">Maria</text><text x="860" y="185" text-anchor="middle" font-style="italic" fill="#5a5a5a">null</text>
+    <text x="665" y="217" text-anchor="middle">1002</text><text x="755" y="217" text-anchor="middle">John</text><text x="860" y="217" text-anchor="middle">DATA</text>
+  </g>
+  <text x="915" y="252" text-anchor="end" font-size="12" fill="#008b7d">Added from the lookup index</text>
+</svg>
