@@ -67,12 +67,12 @@ The module provisions only the consumer side of each connection. You are respons
 
 ## Isolated (air-gapped) deployments
 
-To keep migration traffic off the public internet, set `isolated = true` (`create_vpc` defaults to `true`):
+To keep migration traffic off the public internet, set `isolated = true` (`create_vpc` defaults to `true`). Use the same `<REGION>` and `<STAGE>` values that you used to provision the deployment:
 
 ```bash
 terraform apply \
-  -var="region=us-east-1" \
-  -var="stage=dev" \
+  -var="region=<REGION>" \
+  -var="stage=<STAGE>" \
   -var="isolated=true"
 ```
 {% include copy.html %}
@@ -87,15 +87,15 @@ Isolated mode also makes the Kubernetes API endpoint private, which changes how 
 Unlike the NAT gateway and endpoint changes, the control plane change does not depend on `create_vpc`. Setting `isolated = true` for an existing VPC still disables the public API endpoint, even though the module makes no other network changes.
 {: .warning }
 
-To keep the data leg isolated while reaching the API from outside the VPC, set `cluster_endpoint_public_access` explicitly. An explicit value always overrides the value derived from `isolated`, and it affects only the control plane. Narrow `cluster_public_access_cidrs` when setting this override, because `cluster_public_access_cidrs` defaults to `0.0.0.0/0`:
+To keep the data leg isolated while reaching the API from outside the VPC, set `cluster_endpoint_public_access` explicitly. An explicit value always overrides the value derived from `isolated`, and it affects only the control plane. Narrow `cluster_public_access_cidrs` when setting this override, because `cluster_public_access_cidrs` defaults to `0.0.0.0/0`. Replace `<CIDR>` with the address range allowed to reach the API (for example, `203.0.113.10/32`):
 
 ```bash
 terraform apply \
-  -var="region=us-east-1" \
-  -var="stage=dev" \
+  -var="region=<REGION>" \
+  -var="stage=<STAGE>" \
   -var="isolated=true" \
   -var="cluster_endpoint_public_access=true" \
-  -var='cluster_public_access_cidrs=["203.0.113.10/32"]'
+  -var='cluster_public_access_cidrs=["<CIDR>"]'
 ```
 {% include copy.html %}
 
@@ -107,7 +107,7 @@ Container images must be reachable without internet egress. Copy the Migration A
 
 ## Configuring private networking using a bootstrap script
 
-If you provision the EKS cluster using AWS CloudFormation instead, the bootstrap script copies images into private Amazon ECR by default. To also create the VPC endpoints that the cluster needs to pull images from inside the VPC, add `--create-vpc-endpoints`:
+If you provision the EKS cluster using AWS CloudFormation instead, the bootstrap script copies images into private Amazon ECR by default. To also create the VPC endpoints that the cluster needs to pull images from inside the VPC, add `--create-vpc-endpoints`. Replace `<RELEASE_TAG>` with the Migration Assistant release tag:
 
 ```bash
 ./aws-bootstrap.sh \
@@ -118,7 +118,7 @@ If you provision the EKS cluster using AWS CloudFormation instead, the bootstrap
   --vpc-id vpc-xxx \
   --subnet-ids subnet-aaa,subnet-bbb \
   --region us-east-2 \
-  --version 3.2.1
+  --version <RELEASE_TAG>
 ```
 {% include copy.html %}
 
