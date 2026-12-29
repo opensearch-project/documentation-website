@@ -114,6 +114,8 @@ These rules also apply to system and protected indexes. A wildcard expression do
 
 In the `v4` mode, aliases and data streams are authorized by name. To access an alias or data stream by name, a user must have privileges for that alias or data stream; privileges for all of its backing indexes are not sufficient. The alias is not replaced with its backing indexes, so the filter of a filtered alias continues to apply.
 
+Privileges for an alias still apply to its backing indexes. To limit a permission to requests that name the alias, use the `restrict_to_alias` option. For more information, see [Restricting an index permission to an alias]({{site.url}}{{site.baseurl}}/security/configuration/yaml/#restricting-an-index-permission-to-an-alias).
+
 For alias administration, the user must also have the `indices:admin/aliases` permission for every alias to which an action applies. The same requirement applies to actions that create an alias implicitly, such as a Create Index request that defines aliases in the `aliases` field.
 
 ### Analyze API requests that don't specify an index
