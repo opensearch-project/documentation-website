@@ -16,7 +16,7 @@ If you're starting a new project, add the `opensearch` crate to Cargo.toml:
 
 ```toml
 [dependencies]
-opensearch = "2.4.0"
+opensearch = "3.0.0"
 ```
 {% include copy.html %}
 
@@ -134,7 +134,7 @@ let client = OpenSearch::new(transport);
 To sign requests using AWS Signature Version 4, enable the `aws-auth` feature of the `opensearch` crate and add the `aws-config` dependency to Cargo.toml:
 
 ```toml
-opensearch = { version = "2.4.0", features = ["aws-auth"] }
+opensearch = { version = "3.0.0", features = ["aws-auth"] }
 aws-config = "1"
 ```
 {% include copy.html %}
@@ -391,6 +391,34 @@ let response = client
 ```
 {% include copy.html %}
 
+## Typed responses
+
+The typed client, `OpenSearch::typed`, returns the response type of the API from `send`, so that the fields of a response are read without parsing JSON by hand. Documents are decoded into a type of your own with `source_as`.
+
+```rust
+let response = client
+    .typed()
+    .search(SearchParts::Index(&[index]))
+    .body(json!(
+        "query": {
+            "range": {
+                "gradDate": {
+                    "gte": "2019-01-01",
+                    "lte": "2019-12-31"
+                }
+            }
+        }
+    ))
+    .send()
+    .await?;
+
+for hit in &response.hits.hits {
+    if let Some(student) = hit.source_as::<Student>()? {
+        println!("{}", student.first_name);
+    }
+}
+```
+
 ## Sample program
 
 This sample program combines the code from the preceding sections. It connects to a cluster that has the Security plugin enabled. To connect to a cluster without the Security plugin, change the lines marked with `// Without security` comments.
@@ -406,7 +434,7 @@ edition = "2021"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-opensearch = "2.4.0"
+opensearch = "3.0.0"
 tokio = { version = "1", features = ["full"] }
 serde = { version = "~1", features = ["derive"] }
 serde_json = "~1"
