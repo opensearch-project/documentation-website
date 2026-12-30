@@ -83,6 +83,8 @@ The processors that you configure in a search pipeline, as in the preceding [exa
 
 OpenSearch can also create processors automatically when a search request uses certain features. These system-generated processors run before or after the user-defined processors in the pipeline. For more information, see [Automatic processing based on the request]({{site.url}}{{site.baseurl}}/search-plugins/modifying-searches/automatic-processing/).
 
+Plugins can also provide index-aware search request processors, which run after the pipeline's request processors and change the request based on the mappings of the target indexes. For more information, see [Automatic processing based on index mappings]({{site.url}}{{site.baseurl}}/search-plugins/modifying-searches/automatic-processing-index-mappings/).
+
 ## Search pipeline metrics
 
 For information about retrieving search pipeline statistics, see [Search pipeline metrics]({{site.url}}{{site.baseurl}}/search-plugins/search-pipelines/search-pipeline-metrics/).
