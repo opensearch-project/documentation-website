@@ -27,7 +27,7 @@ The OpenSearch MCP Server provides the following capabilities:
 - MCP interface: Supports any MCP-compatible client, including Claude Desktop, Cursor, and Kiro.
 - Tools: Includes tools for listing indexes, retrieving mappings, running search queries, checking cluster health, and counting documents. Additional tool categories (search relevance and skills-based analysis) can be enabled as needed.
 - Transport options: Supports standard input/output (`stdio`) for local desktop clients and a streaming transport for remote deployments. The streaming transport supports Streamable HTTP and the legacy Server-Sent Events (SSE) transport.
-- Authentication: Supports basic authentication, AWS IAM roles, AWS profile credentials, header-based authentication, mutual TLS (mTLS), and anonymous access.
+- Authentication: Supports basic authentication, AWS IAM roles, AWS profile credentials, header-based authentication, mutual TLS (mTLS), and anonymous access. MCP clients that connect over HTTP can also use [OAuth]({{site.url}}{{site.baseurl}}/ai-agent-integrations/mcp-server/using/#oauth-for-mcp-over-http).
 - Cluster configuration: Supports single-cluster mode using environment variables or multi-cluster mode using a YAML configuration file.
 - Service compatibility: Works with self-managed OpenSearch, Amazon OpenSearch Service, and Amazon OpenSearch Serverless collections.
 
