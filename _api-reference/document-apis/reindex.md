@@ -199,8 +199,8 @@ Field | Data type | Description
 `created` | Integer | The number of new documents created in the destination index. These are documents that didn't previously exist in the destination.
 `deleted` | Integer | The number of documents deleted from the destination index. This occurs when scripts set `ctx.op = "delete"`.
 `batches` | Integer | The number of scroll batches processed during the reindex operation. Each batch contains multiple documents as configured by the `size` parameter.
-`version_conflicts` | Integer | The number of version conflicts encountered. Version conflicts occur when the destination document has a higher version than the source document (when using external versioning).
-`noops` | Integer | The number of documents that were skipped during processing. This happens when scripts set `ctx.op = "noop"` or when no changes are needed.
+`version_conflicts` | Integer | The number of version conflicts encountered. A version conflict can occur when `op_type` is set to `create` and a document with the same ID already exists in the destination, or when the destination document's version doesn't meet the specified versioning requirements.
+`noops` | Integer | The number of documents skipped because the script set `ctx.op = "noop"`.
 `retries` | Object | The retry statistics object containing retry counts for different operation types. Retries occur automatically when temporary failures are encountered.
 `retries.bulk` | Integer | The number of bulk operation retries attempted during the reindex operation.
 `retries.search` | Integer | The number of search operation retries attempted during the reindex operation.
@@ -626,9 +626,10 @@ Scripts can modify the following document metadata fields:
 Set the `ctx.op` field to control what happens to each document:
 
 - `ctx.op = "index"`: Index the document normally (default behavior).
-- `ctx.op = "create"`: Only create the document if it doesn't exist.
 - `ctx.op = "noop"`: Skip the document (useful for conditional processing).
 - `ctx.op = "delete"`: Delete the document from the destination index.
+
+To prevent the reindex operation from overwriting existing documents, set `op_type` to `create` in the [`dest` object](#the-dest-object).
 
 ### Transforming field values
 
