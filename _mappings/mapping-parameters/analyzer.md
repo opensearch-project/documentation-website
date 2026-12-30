@@ -24,7 +24,7 @@ We recommend testing analyzers before deploying them to production environments.
 
 ## Search quote analyzer
 
-The `search_quote_analyzer` parameter allows you to specify a different analyzer specifically for phrase queries. This proves especially valuable when you need to handle stop words differently for phrase searches compared to regular term searches.
+The `search_quote_analyzer` parameter allows you to specify a different analyzer specifically for phrase queries. This proves especially valuable when you need to handle stop words differently for phrase searches compared to regular full-text searches.
 
 For effective phrase query handling with stop words, configure three analyzer settings:
 
@@ -34,9 +34,9 @@ For effective phrase query handling with stop words, configure three analyzer se
 
 ## Example
 
-The following example demonstrates how to use the `search_quote_analyzer` to handle stop words differently in phrase queries compared to term queries.
+The following example demonstrates how to use the `search_quote_analyzer` to handle stop words differently in phrase queries compared to unquoted queries.
 
-First, create an index with all three analyzer types. The `index_analyzer` preserves all terms during indexing, including stop words like "the" and "a". The `search_analyzer` removes stop words from regular term queries. The `search_quote_analyzer` uses the same analyzer that was used during document indexing, ensuring exact phrase matching works correctly:
+First, create an index with all three analyzer types. The `index_analyzer` preserves all terms during indexing, including stop words like "the" and "a". The `search_analyzer` removes stop words from unquoted queries. The `search_quote_analyzer` uses the same analyzer that was used during document indexing, ensuring exact phrase matching works correctly:
 
 ```json
 PUT /product_catalog
@@ -175,7 +175,7 @@ GET /product_catalog/_search
 ```
 {% include copy-curl.html %}
 
-Because the query is not enclosed in quotation marks, it is a term-level query, which is equivalent to the following query:
+Because the query is not enclosed in quotation marks, it is equivalent to the following `match` query in this example:
 
 ```json
 GET /product_catalog/_search
@@ -188,7 +188,7 @@ GET /product_catalog/_search
 }
 ```
 
-Term-level queries use the `search_analyzer`, which tokenizes the text and removes stop words. As a result, the query is analyzed into the tokens `[smart, watch]` and matches both documents:
+In this example, both queries use the `search_analyzer`, which tokenizes the text and removes stop words. As a result, the query is analyzed into the tokens `[smart, watch]` and matches both documents:
 
 ```json
 {
