@@ -5,6 +5,7 @@ nav_order: 50
 parent: Search Relevance Workbench
 grand_parent: Optimizing search quality
 has_children: false
+has_math: true
 ---
 
 # Evaluating search quality
@@ -179,7 +180,19 @@ The following is an example of the detailed results:
                             "value": 0.0
                         },
                         {
+                            "metric": "Recall@8",
+                            "value": 0.0
+                        },
+                        {
                             "metric": "MAP@8",
+                            "value": 0.0
+                        },
+                        {
+                            "metric": "MRR",
+                            "value": 0.0
+                        },
+                        {
+                            "metric": "DCG@8",
                             "value": 0.0
                         },
                         {
@@ -196,16 +209,33 @@ The following is an example of the detailed results:
 
 </details>
 
-The results include the original request parameters along with the following metric values:
+The results include the original request parameters along with the following metric values, calculated separately for each query. Each value is rounded to two decimal places when it is stored, so summaries across queries are built from the rounded values.
 
-- `Coverage@k`: The proportion of scored documents from the judgment set, calculated as the number of documents with scores divided by the total number of documents.
+### Graded and binary metrics
 
+`NDCG@k` and `DCG@k` use the judgment ratings directly, so a document rated 3 counts for more than a document rated 1. `Precision@k`, `Recall@k`, `MAP@k`, and `MRR` only need to know whether a document is relevant. For these metrics, a document is relevant when its rating is greater than 0 and at least a relevance threshold that is calculated separately for each query from that query's judgments:
 
-- `Precision@k`: The proportion of documents with nonzero judgment scores out of k (or out of the total number of returned documents, if lower).
+$$
+\text{threshold} = \max(0.5 \times \text{highest rating},\ \text{90th percentile of ratings})
+$$
 
-- `MAP@k`: The Mean Average Precision, which calculates the average precision across all documents. For more information, see [Average precision](https://en.wikipedia.org/wiki/Evaluation_measures_(information_retrieval)#Average_precision).
+The 90th percentile uses the nearest-rank method over all of the query's ratings, including ratings of 0. Because the threshold depends on the judgment distribution, adding or removing judgments for a query, including judgments with a rating of 0, can change which documents count as relevant and can change `Precision@k`, `Recall@k`, `MAP@k`, and `MRR`. `NDCG@k` and `DCG@k` are not affected by the threshold. The threshold was introduced in OpenSearch 3.6; earlier versions treat any rating greater than 0 as relevant.
 
-- `NDCG@k`: The Normalized Discounted Cumulative Gain, which compares the actual ranking of results against a perfect ranking, with higher weights given to top results. This measures the quality of result ordering.
+### Metrics
+
+The following table describes each metric and when to use it.
+
+| Metric | What it measures | When to use it |
+| :--- | :--- | :--- |
+| `Coverage@k` | The proportion of returned documents (up to k) that have a judgment. | Check this first. When coverage is low, the other metrics treat unjudged documents as not relevant and can understate quality. |
+| `Precision@k` | The proportion of relevant documents in the top k results. If fewer than k documents are returned, the denominator is the number of returned documents. | When users mostly look at the first page of results and you want to know how much of it is relevant. |
+| `Recall@k` | The proportion of all relevant documents in the judgment list that appear in the top k results. | When finding every relevant document matters, for example, in legal or research search. Judged documents that are not in the index still count toward the total. |
+| `MAP@k` | Mean Average Precision: the sum of the precision values at each rank in the top k where a relevant document appears, divided by the total number of relevant documents in the judgment list. | When both finding relevant documents and ranking them early matter. |
+| `MRR` | Mean Reciprocal Rank: 1 divided by the rank of the first relevant document in the top k results, or 0 if there is none. | When users need one good answer, for example, known-item or navigational search. |
+| `DCG@k` | Discounted Cumulative Gain: the sum of (2<sup>rating</sup> − 1) / log<sub>2</sub>(rank + 1) over the top k results. Unjudged documents contribute 0. | When you want a graded score that is not normalized. Values depend on the rating scale and are not comparable across queries. |
+| `NDCG@k` | Normalized DCG: `DCG@k` divided by the `DCG@k` of the ideal ordering of all judged documents for the query. Ranges from 0 to 1. | The general-purpose ranking metric when you have graded judgments. Use it to compare configurations on the same query set. |
+
+For more information about these measures, see [Evaluation measures (information retrieval)](https://en.wikipedia.org/wiki/Evaluation_measures_(information_retrieval)).
 
 To review these results visually, see [Exploring search evaluation results]({{site.url}}{{site.baseurl}}/search-plugins/search-relevance/explore-experiment-results/).
 
