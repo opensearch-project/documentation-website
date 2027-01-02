@@ -382,7 +382,7 @@ GET /_plugins/_ml/mcp/tools/_list
 ```
 {% include copy-curl.html %}
 
-To update a tool, provide the tool name and the fields to change. Fields that you omit keep their current values. For example, the following request updates only the description of the `SearchIndexTool` tool:
+To update a tool, provide the tool name and the fields to change. Fields that you omit keep their current values. If you provide `parameters` or `attributes`, the object replaces the stored one, so to change one key, send the complete object. For more information, see [Update MCP tools]({{site.url}}{{site.baseurl}}/ml-commons-plugin/api/mcp-server-apis/update-mcp-tools/). For example, the following request updates only the description of the `SearchIndexTool` tool:
 
 ```json
 POST /_plugins/_ml/mcp/tools/_update
